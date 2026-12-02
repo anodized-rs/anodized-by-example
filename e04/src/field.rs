@@ -11,6 +11,15 @@
 
 //! Field arithmetic modulo \\(p = 2\^{255} - 19\\), using \\(64\\)-bit
 //! limbs with \\(128\\)-bit products.
+//!
+//! Contracts for const methods, trait methods, and mutable state are provided
+//! by the adapters in [`crate::specs::field`].
+
+use crate::specs::{
+    self,
+    field::{limbs_lt, value},
+};
+use anodized::{arithmetic::int, spec};
 
 use core::fmt::Debug;
 use core::ops::Neg;
@@ -167,6 +176,7 @@ impl<'a> Mul<&'a FieldElement51> for &FieldElement51 {
         /// Helper function to multiply two 64-bit integers with 128
         /// bits of output.
         #[inline(always)]
+        #[spec(ensures: |r| int::from(r) == int::from(x) * int::from(y))]
         fn m(x: u64, y: u64) -> u128 { (x as u128) * (y as u128) }
 
         // Alias self, _rhs for more readable formulas
@@ -313,6 +323,8 @@ impl ConditionallySelectable for FieldElement51 {
     }
 }
 
+// Keep const operations outside the impl instrumented by Anodized 0.8:
+// its generated contract closures cannot be evaluated in const functions.
 impl FieldElement51 {
     pub(crate) const fn from_limbs(limbs: [u64; 5]) -> FieldElement51 {
         FieldElement51(limbs)
@@ -330,57 +342,6 @@ impl FieldElement51 {
         2251799813685247,
         2251799813685247,
     ]);
-
-    /// Invert the sign of this field element
-    ///
-    /// # Requires
-    /// Each limb of `self` MUST be ≤ 2^55 - 304
-    ///
-    /// # Postcondition
-    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
-    pub fn negate(&mut self) {
-        // See commentary in the Sub impl
-        let neg = FieldElement51::reduce(core::array::from_fn(|i| SIXTEEN_P[i] - self.0[i]));
-        self.0 = neg.0;
-    }
-
-    /// Given 64-bit input limbs, reduce to enforce the bound 2^(51 + epsilon) for all
-    /// limbs, where epsilon = 1e-10.
-    #[inline(always)]
-    fn reduce(mut limbs: [u64; 5]) -> FieldElement51 {
-        const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
-
-        // Since the input limbs are bounded by 2^64, the biggest
-        // carry-out is bounded by 2^13.
-        //
-        // The biggest carry-in is c4 * 19, resulting in
-        //
-        // 2^51 + 19*2^13 < 2^51.0000000001
-        //
-        // Because we don't need to canonicalize, only to reduce the
-        // limb sizes, it's OK to do a "weak reduction", where we
-        // compute the carry-outs in parallel.
-
-        let c0 = limbs[0] >> 51;
-        let c1 = limbs[1] >> 51;
-        let c2 = limbs[2] >> 51;
-        let c3 = limbs[3] >> 51;
-        let c4 = limbs[4] >> 51;
-
-        limbs[0] &= LOW_51_BIT_MASK;
-        limbs[1] &= LOW_51_BIT_MASK;
-        limbs[2] &= LOW_51_BIT_MASK;
-        limbs[3] &= LOW_51_BIT_MASK;
-        limbs[4] &= LOW_51_BIT_MASK;
-
-        limbs[0] += c4 * 19;
-        limbs[1] += c0;
-        limbs[2] += c1;
-        limbs[3] += c2;
-        limbs[4] += c3;
-
-        FieldElement51(limbs)
-    }
 
     /// Load a `FieldElement51` from the low 255 bits of a 256-bit
     /// input.
@@ -423,9 +384,67 @@ impl FieldElement51 {
         , (load8_at(bytes, 24) >> 12) & low_51_bit_mask
         ])
     }
+}
+
+#[spec]
+impl FieldElement51 {
+    /// Invert the sign of this field element
+    ///
+    /// # Requires
+    /// Each limb of `self` MUST be ≤ 2^55 - 304
+    ///
+    /// # Postcondition
+    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
+    ///
+    /// The old/new-state contract is on [`crate::specs::field::negate`].
+    pub fn negate(&mut self) {
+        // See commentary in the Sub impl
+        let neg = FieldElement51::reduce(core::array::from_fn(|i| SIXTEEN_P[i] - self.0[i]));
+        self.0 = neg.0;
+    }
+
+    /// Given 64-bit input limbs, reduce to enforce the bound 2^(51 + epsilon) for all
+    /// limbs, where epsilon = 1e-10.
+    #[inline(always)]
+    #[spec(captures: input_limbs = limbs, ensures: |r| [value(&r) % specs::p() == specs::limbs(&input_limbs, 51) % specs::p(), limbs_lt(&r, 52), value(&r) < 2 * specs::p()])]
+    fn reduce(mut limbs: [u64; 5]) -> FieldElement51 {
+        const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
+
+        // Since the input limbs are bounded by 2^64, the biggest
+        // carry-out is bounded by 2^13.
+        //
+        // The biggest carry-in is c4 * 19, resulting in
+        //
+        // 2^51 + 19*2^13 < 2^51.0000000001
+        //
+        // Because we don't need to canonicalize, only to reduce the
+        // limb sizes, it's OK to do a "weak reduction", where we
+        // compute the carry-outs in parallel.
+
+        let c0 = limbs[0] >> 51;
+        let c1 = limbs[1] >> 51;
+        let c2 = limbs[2] >> 51;
+        let c3 = limbs[3] >> 51;
+        let c4 = limbs[4] >> 51;
+
+        limbs[0] &= LOW_51_BIT_MASK;
+        limbs[1] &= LOW_51_BIT_MASK;
+        limbs[2] &= LOW_51_BIT_MASK;
+        limbs[3] &= LOW_51_BIT_MASK;
+        limbs[4] &= LOW_51_BIT_MASK;
+
+        limbs[0] += c4 * 19;
+        limbs[1] += c0;
+        limbs[2] += c1;
+        limbs[3] += c2;
+        limbs[4] += c3;
+
+        FieldElement51(limbs)
+    }
 
     /// Serialize this `FieldElement51` to a 32-byte array.  The
     /// encoding is canonical.
+    #[spec(ensures: |r| specs::bytes(&r) == value(&self) % specs::p())]
     #[rustfmt::skip] // keep alignment of s[*] calculations
     pub fn to_bytes(self) -> [u8; 32] {
         // Let h = limbs[0] + limbs[1]*2^51 + ... + limbs[4]*2^204.
@@ -518,6 +537,11 @@ impl FieldElement51 {
     ///
     /// # Postcondition
     /// The entries of the output are all < 2^(51 + epsilon), where epsilon = 1e-9
+    #[spec(
+        requires: [k > 0, limbs_lt(self, 54)],
+        captures: exponent = k,
+        ensures: |r| [value(&r) % specs::p() == specs::repeated_square(value(self), exponent), limbs_lt(&r, 52)],
+    )]
     pub fn pow2k(&self, mut k: u32) -> FieldElement51 {
         debug_assert!(k > 0);
 
@@ -545,6 +569,10 @@ impl FieldElement51 {
     ///
     /// # Postcondition
     /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-11
+    #[spec(
+        requires: limbs_lt(self, 54),
+        ensures: |r| [value(&r) % specs::p() == value(self) * value(self) % specs::p(), limbs_lt(&r, 52)],
+    )]
     pub fn square(&self) -> FieldElement51 {
         FieldElement51(square_limbs(self.0))
     }
@@ -556,6 +584,10 @@ impl FieldElement51 {
     ///
     /// # Postcondition
     /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-11
+    #[spec(
+        requires: limbs_lt(self, 54),
+        ensures: |r| [value(&r) % specs::p() == 2 * value(self) * value(self) % specs::p(), limbs_lt(&r, 53)],
+    )]
     pub fn square2(&self) -> FieldElement51 {
         let mut square = square_limbs(self.0);
         for limb in &mut square {
@@ -575,11 +607,17 @@ impl FieldElement51 {
 ///
 /// # Postcondition
 /// Each entry of the output is < 2^(51 + epsilon) where epsilon = 1e-11
-#[rustfmt::skip] // keep alignment of c* calculations
 #[inline(always)]
+#[spec(
+    requires: specs::bounded(&a, 54),
+    captures: input_limbs = a,
+    ensures: |r| [specs::limbs(&r, 51) % specs::p() == specs::limbs(&input_limbs, 51) * specs::limbs(&input_limbs, 51) % specs::p(), specs::bounded(&r, 52)],
+)]
+#[rustfmt::skip] // keep alignment of c* calculations
 fn square_limbs(mut a: [u64; 5]) -> [u64; 5] {
     /// Multiply two 64-bit integers with 128 bits of output.
     #[inline(always)]
+    #[spec(ensures: |r| int::from(r) == int::from(x) * int::from(y))]
     fn m(x: u64, y: u64) -> u128 {
         (x as u128) * (y as u128)
     }

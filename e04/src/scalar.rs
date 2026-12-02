@@ -19,6 +19,11 @@ use subtle::{Choice, ConditionallySelectable};
 use zeroize::Zeroize;
 
 use crate::constants;
+use crate::specs::{
+    self,
+    scalar::{limbs_lt, value},
+};
+use anodized::{arithmetic::int, spec};
 
 /// The `Scalar52` struct represents an element in
 /// \\(\mathbb Z / \ell \mathbb Z\\) as 5 \\(52\\)-bit limbs.
@@ -53,15 +58,18 @@ impl IndexMut<usize> for Scalar52 {
 
 /// u64 * u64 = u128 multiply helper
 #[inline(always)]
+#[spec(ensures: |r| int::from(r) == int::from(x) * int::from(y))]
 fn m(x: u64, y: u64) -> u128 {
     (x as u128) * (y as u128)
 }
 
+#[spec]
 impl Scalar52 {
     /// The scalar \\( 0 \\).
     pub const ZERO: Scalar52 = Scalar52([0, 0, 0, 0, 0]);
 
     /// Unpack a 32 byte / 256 bit scalar into 5 52-bit limbs.
+    #[spec(ensures: |r| [value(&r) == specs::bytes(bytes), limbs_lt(&r, 52)])]
     #[rustfmt::skip] // keep alignment of s[*] calculations
     pub fn from_bytes(bytes: &[u8; 32]) -> Scalar52 {
         let mut words = [0u64; 4];
@@ -85,6 +93,7 @@ impl Scalar52 {
     }
 
     /// Reduce a 64 byte / 512 bit scalar mod l
+    #[spec(ensures: |r| [value(&r) == specs::bytes(bytes) % specs::l(), limbs_lt(&r, 52)])]
     #[rustfmt::skip] // keep alignment of lo[*] and hi[*] calculations
     pub fn from_bytes_wide(bytes: &[u8; 64]) -> Scalar52 {
         let mut words = [0u64; 8];
@@ -116,8 +125,12 @@ impl Scalar52 {
     }
 
     /// Pack the limbs of this `Scalar52` into 32 bytes
-    #[rustfmt::skip] // keep alignment of s[*] calculations
     #[allow(clippy::identity_op)]
+    #[spec(
+        requires: [limbs_lt(&self, 52), value(&self) < specs::pow2(256)],
+        ensures: |r| specs::bytes(&r) == value(&self),
+    )]
+    #[rustfmt::skip] // keep alignment of s[*] calculations
     pub fn to_bytes(self) -> [u8; 32] {
         let mut s = [0u8; 32];
 
@@ -158,6 +171,10 @@ impl Scalar52 {
     }
 
     /// Compute `a + b` (mod l)
+    #[spec(
+        requires: [limbs_lt(a, 52), limbs_lt(b, 52), value(a) < specs::l(), value(b) < specs::l()],
+        ensures: |r| [value(&r) == (value(a) + value(b)) % specs::l(), limbs_lt(&r, 52)],
+    )]
     pub fn add(a: &Scalar52, b: &Scalar52) -> Scalar52 {
         let mut sum = Scalar52::ZERO;
         let mask = (1u64 << 52) - 1;
@@ -174,6 +191,10 @@ impl Scalar52 {
     }
 
     /// Compute `a - b` (mod l)
+    #[spec(
+        requires: [limbs_lt(a, 52), limbs_lt(b, 52), value(a) < value(b) + specs::l(), value(b) <= specs::l()],
+        ensures: |r| [(value(&r) + value(b)) % specs::l() == value(a) % specs::l(), value(&r) < specs::l(), limbs_lt(&r, 52)],
+    )]
     pub fn sub(a: &Scalar52, b: &Scalar52) -> Scalar52 {
         let mut difference = Scalar52::ZERO;
         let mask = (1u64 << 52) - 1;
@@ -204,6 +225,7 @@ impl Scalar52 {
     }
 
     /// Compute a raw in-place carrying right shift over the limbs.
+    /// The old/new-state contract is on [`crate::specs::scalar::shr1_assign`].
     #[inline(always)]
     pub fn shr1_assign(&mut self) -> u64 {
         let mut carry: u64 = 0;
@@ -218,6 +240,10 @@ impl Scalar52 {
 
     /// Compute `a * b`
     #[inline(always)]
+    #[spec(
+        requires: [limbs_lt(a, 52), limbs_lt(b, 52)],
+        ensures: |r| [specs::wide(&r) == value(a) * value(b), specs::wide_bounded(&r, 107)],
+    )]
     #[rustfmt::skip] // keep alignment of z[*] calculations
     pub (crate) fn mul_internal(a: &Scalar52, b: &Scalar52) -> [u128; 9] {
         let mut z = [0u128; 9];
@@ -237,6 +263,10 @@ impl Scalar52 {
 
     /// Compute `a^2`
     #[inline(always)]
+    #[spec(
+        requires: limbs_lt(a, 52),
+        ensures: |r| [specs::wide(&r) == value(a) * value(a), specs::wide_bounded(&r, 107)],
+    )]
     #[rustfmt::skip] // keep alignment of return calculations
     fn square_internal(a: &Scalar52) -> [u128; 9] {
         let aa = [
@@ -261,16 +291,31 @@ impl Scalar52 {
 
     /// Compute `limbs/R` (mod l), where R is the Montgomery modulus 2^260
     #[inline(always)]
+    #[spec(
+        requires: [specs::wide_bounded(limbs, 127), specs::wide(limbs) < specs::radix() * specs::l()],
+        ensures: |r| [value(&r) * specs::radix() % specs::l() == specs::wide(limbs) % specs::l(), value(&r) < specs::l(), limbs_lt(&r, 52)],
+    )]
     #[rustfmt::skip] // keep alignment of n* and r* calculations
     pub (crate) fn montgomery_reduce(limbs: &[u128; 9]) -> Scalar52 {
 
         #[inline(always)]
+        #[spec(
+            requires: int::from(sum) + specs::pow2(104) <= specs::pow2(128),
+            ensures: |(carry, adjustment)| [
+            int::from(adjustment) == int::from(sum) * int::from(constants::LFACTOR) % specs::pow2(52),
+            int::from(carry) * specs::pow2(52) == int::from(sum) + int::from(adjustment) * int::from(constants::L.0[0]),
+            ],
+        )]
         fn part1(sum: u128) -> (u128, u64) {
             let p = (sum as u64).wrapping_mul(constants::LFACTOR) & ((1u64 << 52) - 1);
             ((sum + m(p, constants::L[0])) >> 52, p)
         }
 
         #[inline(always)]
+        #[spec(ensures: |(carry, word)| [
+        int::from(carry) * specs::pow2(52) + int::from(word) == int::from(sum),
+        word < (1u64 << 52),
+        ])]
         fn part2(sum: u128) -> (u128, u64) {
             let w = (sum as u64) & ((1u64 << 52) - 1);
             (sum >> 52, w)
@@ -299,6 +344,10 @@ impl Scalar52 {
 
     /// Compute `a * b` (mod l)
     #[inline(never)]
+    #[spec(
+        requires: [limbs_lt(a, 52), limbs_lt(b, 52), value(a) * value(b) < specs::radix() * specs::l()],
+        ensures: |r| [value(&r) == value(a) * value(b) % specs::l(), limbs_lt(&r, 52)],
+    )]
     pub fn mul(a: &Scalar52, b: &Scalar52) -> Scalar52 {
         let ab = Scalar52::montgomery_reduce(&Scalar52::mul_internal(a, b));
         Scalar52::montgomery_reduce(&Scalar52::mul_internal(&ab, &constants::RR))
@@ -307,6 +356,10 @@ impl Scalar52 {
     /// Compute `a^2` (mod l)
     #[inline(never)]
     #[allow(dead_code)] // XXX we don't expose square() via the Scalar API
+    #[spec(
+        requires: [limbs_lt(self, 52), value(self) * value(self) < specs::radix() * specs::l()],
+        ensures: |r| [value(&r) == value(self) * value(self) % specs::l(), limbs_lt(&r, 52)],
+    )]
     pub fn square(&self) -> Scalar52 {
         let aa = Scalar52::montgomery_reduce(&Scalar52::square_internal(self));
         Scalar52::montgomery_reduce(&Scalar52::mul_internal(&aa, &constants::RR))
@@ -314,18 +367,30 @@ impl Scalar52 {
 
     /// Compute `(a * b) / R` (mod l), where R is the Montgomery modulus 2^260
     #[inline(never)]
+    #[spec(
+        requires: [limbs_lt(a, 52), limbs_lt(b, 52), value(a) * value(b) < specs::radix() * specs::l()],
+        ensures: |r| [value(&r) * specs::radix() % specs::l() == value(a) * value(b) % specs::l(), value(&r) < specs::l(), limbs_lt(&r, 52)],
+    )]
     pub fn montgomery_mul(a: &Scalar52, b: &Scalar52) -> Scalar52 {
         Scalar52::montgomery_reduce(&Scalar52::mul_internal(a, b))
     }
 
     /// Compute `(a^2) / R` (mod l) in Montgomery form, where R is the Montgomery modulus 2^260
     #[inline(never)]
+    #[spec(
+        requires: [limbs_lt(self, 52), value(self) * value(self) < specs::radix() * specs::l()],
+        ensures: |r| [value(&r) * specs::radix() % specs::l() == value(self) * value(self) % specs::l(), value(&r) < specs::l(), limbs_lt(&r, 52)],
+    )]
     pub fn montgomery_square(&self) -> Scalar52 {
         Scalar52::montgomery_reduce(&Scalar52::square_internal(self))
     }
 
     /// Puts a Scalar52 in to Montgomery form, i.e. computes `a*R (mod l)`
     #[inline(never)]
+    #[spec(
+        requires: limbs_lt(self, 52),
+        ensures: |r| [value(&r) == value(self) * specs::radix() % specs::l(), limbs_lt(&r, 52)],
+    )]
     pub fn as_montgomery(&self) -> Scalar52 {
         Scalar52::montgomery_mul(self, &constants::RR)
     }
@@ -333,6 +398,10 @@ impl Scalar52 {
     /// Takes a Scalar52 out of Montgomery form, i.e. computes `a/R (mod l)`
     #[allow(clippy::wrong_self_convention)]
     #[inline(never)]
+    #[spec(
+        requires: limbs_lt(self, 52),
+        ensures: |r| [value(&r) * specs::radix() % specs::l() == value(self) % specs::l(), value(&r) < specs::l(), limbs_lt(&r, 52)],
+    )]
     pub fn from_montgomery(&self) -> Scalar52 {
         let mut limbs = [0u128; 9];
         for i in 0..5 {

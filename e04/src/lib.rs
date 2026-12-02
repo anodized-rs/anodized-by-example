@@ -21,9 +21,14 @@
 //! will be used if available.
 
 #![no_std]
+#![cfg_attr(anodized_charon, feature(register_tool))]
+#![cfg_attr(anodized_charon, register_tool(charon))]
 
 pub mod field;
 
 pub mod scalar;
 
 pub mod constants;
+
+/// Mathematical models and specified adapters for the backend.
+pub mod specs;

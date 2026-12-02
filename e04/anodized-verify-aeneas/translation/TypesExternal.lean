@@ -19,6 +19,13 @@ set_option maxHeartbeats 1000000
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
 
+/-- [anodized_logic::arithmetic::int]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 6:0-6:14
+    Name pattern: [anodized_logic::arithmetic::int]
+    Visibility: public -/
+@[rust_type "anodized_logic::arithmetic::int"]
+axiom anodized_logic.arithmetic.int : Type
+
 /-- [subtle::Choice]
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 120:0-120:17
     Name pattern: [subtle::Choice]

@@ -11,11 +11,12 @@ default = ["zeroize"]
 zeroize = ["dep:zeroize"]
 
 [dependencies]
+anodized = { workspace = true }
 subtle = { version = "2.6.0", default-features = false, features = ["const-generics"] }
 zeroize = { version = "1", default-features = false, optional = true }
 
 [dev-dependencies]
 proptest = "1"
 
-[lints]
-workspace = true
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(anodized_charon)', 'cfg(anodized_panic)'] }
