@@ -1,0 +1,2409 @@
+{
+  "aeneas_version": "nightly-2026.11.09-5a392f4",
+  "charon_version": "0.1.315",
+  "crate": "e04",
+  "functions": [
+    {
+      "def_id": 117,
+      "lean_name": "Slice.Insts.CoreFmtDebug.fmt",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "core::fmt::{impl core::fmt::Debug for [T]}::fmt",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/fmt/mod.rs",
+        "begin_line": 3127,
+        "end_line": 3127
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 310,
+      "lean_name": "core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.rev",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "core::iter::range::{impl core::iter::traits::iterator::Iterator<A> for core::ops::range::Range<A>}::rev",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/iter/range.rs",
+        "begin_line": 1184,
+        "end_line": 1184
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 107,
+      "lean_name": "subtle.Choice.Insts.CoreConvertFromU8.from",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "subtle::{impl core::convert::From<u8> for subtle::Choice}::from",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs",
+        "begin_line": 238,
+        "end_line": 238
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 93,
+      "lean_name": "subtle.ConditionallySelectable.conditional_assign.default",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "subtle::ConditionallySelectable::conditional_assign",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs",
+        "begin_line": 442,
+        "end_line": 442
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 94,
+      "lean_name": "subtle.ConditionallySelectable.conditional_swap.default",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "subtle::ConditionallySelectable::conditional_swap",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs",
+        "begin_line": 469,
+        "end_line": 469
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 95,
+      "lean_name": "U64.Insts.SubtleConditionallySelectable.conditional_select",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "subtle::{impl subtle::ConditionallySelectable for u64}::conditional_select",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs",
+        "begin_line": 544,
+        "end_line": 544
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 96,
+      "lean_name": "U64.Insts.SubtleConditionallySelectable.conditional_assign",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "subtle::{impl subtle::ConditionallySelectable for u64}::conditional_assign",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs",
+        "begin_line": 544,
+        "end_line": 544
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 97,
+      "lean_name": "U64.Insts.SubtleConditionallySelectable.conditional_swap",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "subtle::{impl subtle::ConditionallySelectable for u64}::conditional_swap",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs",
+        "begin_line": 544,
+        "end_line": 544
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 125,
+      "lean_name": "zeroize.Zeroize.Blanket.zeroize",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "zeroize::{impl zeroize::Zeroize for Z}::zeroize",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs",
+        "begin_line": 282,
+        "end_line": 282
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 88,
+      "lean_name": "Array.Insts.ZeroizeZeroize.zeroize",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "zeroize::{impl zeroize::Zeroize for [Z; N]}::zeroize",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs",
+        "begin_line": 352,
+        "end_line": 352
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 36,
+      "lean_name": "e04.field.FieldElement51.from_limbs",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::from_limbs",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 317,
+        "end_line": 319
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 23,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreCloneClone.clone",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::clone::Clone for e04::field::FieldElement51}::clone",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 51,
+        "end_line": 51
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 24,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreFmtDebug.fmt",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::fmt::Debug for e04::field::FieldElement51}::fmt",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 55,
+        "end_line": 57
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 25,
+      "lean_name": "e04.field.FieldElement51.Insts.ZeroizeZeroize.zeroize",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl zeroize::Zeroize for e04::field::FieldElement51}::zeroize",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 62,
+        "end_line": 64
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 26,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51.add_assign_loop.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::AddAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}::add_assign",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 76,
+        "end_line": 78
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51.add_assign"
+    },
+    {
+      "def_id": 26,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51.add_assign_loop",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::AddAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}::add_assign",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 76,
+        "end_line": 78
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51.add_assign"
+    },
+    {
+      "def_id": 26,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51.add_assign",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::AddAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}::add_assign",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 75,
+        "end_line": 79
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": true
+    },
+    {
+      "def_id": 27,
+      "lean_name": "e04.Shared0FieldElement51.Insts.CoreOpsArithAddSharedAFieldElement51FieldElement51.add",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Add<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::add",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 89,
+        "end_line": 93
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 38,
+      "lean_name": "e04.field.FieldElement51.reduce",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::reduce",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 350,
+        "end_line": 383
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 223,
+      "lean_name": "e04.field.SubShared0FieldElement51SharedAFieldElement51FieldElement51.sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub::{impl core::ops::function::FnMut<(usize,), u64> for e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub::{closure}<'a, '_1, '_2, '_3, '_4, '_5>}::call_mut",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 135,
+        "end_line": 137
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 299,
+      "lean_name": "e04.field.SubShared0FieldElement51SharedAFieldElement51FieldElement51.sub.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub::{impl core::ops::function::FnOnce<(usize,), u64> for e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub::{closure}<'a, '_1, '_2, '_3, '_4, '_5>}::call_once",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 135,
+        "end_line": 137
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 29,
+      "lean_name": "e04.Shared0FieldElement51.Insts.CoreOpsArithSubSharedAFieldElement51FieldElement51.sub",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 122,
+        "end_line": 138
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 28,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithSubAssignSharedAFieldElement51.sub_assign",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::SubAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}::sub_assign",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 105,
+        "end_line": 108
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 92,
+      "lean_name": "e04.field.MulShared0FieldElement51SharedAFieldElement51FieldElement51.mul.m",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Mul<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::mul::m",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 170,
+        "end_line": 170
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 31,
+      "lean_name": "e04.Shared0FieldElement51.Insts.CoreOpsArithMulSharedAFieldElement51FieldElement51.mul",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Mul<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::mul",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 166,
+        "end_line": 264
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 30,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithMulAssignSharedAFieldElement51.mul_assign",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::MulAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}::mul_assign",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 149,
+        "end_line": 152
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 225,
+      "lean_name": "e04.field.FieldElement51.negate.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::negate::{impl core::ops::function::FnMut<(usize,), u64> for e04::field::{e04::field::FieldElement51}::negate::{closure}<'_0>}::call_mut",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 343,
+        "end_line": 343
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 301,
+      "lean_name": "e04.field.FieldElement51.negate.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::negate::{impl core::ops::function::FnOnce<(usize,), u64> for e04::field::{e04::field::FieldElement51}::negate::{closure}<'_0>}::call_once",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 343,
+        "end_line": 343
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 37,
+      "lean_name": "e04.field.FieldElement51.negate",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::negate",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 341,
+        "end_line": 345
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 32,
+      "lean_name": "e04.Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51.neg",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Neg<e04::field::FieldElement51> for &'_0 e04::field::FieldElement51}::neg",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 277,
+        "end_line": 281
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 34,
+      "lean_name": "e04.field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_assign",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}::conditional_assign",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 307,
+        "end_line": 313
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 35,
+      "lean_name": "e04.field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_swap",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}::conditional_swap",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 299,
+        "end_line": 305
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 33,
+      "lean_name": "e04.field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_select",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}::conditional_select",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 285,
+        "end_line": 297
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 101,
+      "lean_name": "e04.field.FieldElement51.from_bytes.load8_at",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::from_bytes::load8_at",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 401,
+        "end_line": 410
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 39,
+      "lean_name": "e04.field.FieldElement51.from_bytes",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::from_bytes",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 400,
+        "end_line": 425
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 40,
+      "lean_name": "e04.field.FieldElement51.to_bytes",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::to_bytes",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 430,
+        "end_line": 512
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 44,
+      "lean_name": "e04.field.square_limbs.m",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::square_limbs::m",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 583,
+        "end_line": 585
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 20,
+      "lean_name": "e04.field.square_limbs",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::square_limbs",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 580,
+        "end_line": 673
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 41,
+      "lean_name": "e04.field.FieldElement51.pow2k_loop.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::pow2k",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 526,
+        "end_line": 536
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.field.FieldElement51.pow2k"
+    },
+    {
+      "def_id": 41,
+      "lean_name": "e04.field.FieldElement51.pow2k_loop",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::pow2k",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 526,
+        "end_line": 536
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.field.FieldElement51.pow2k"
+    },
+    {
+      "def_id": 41,
+      "lean_name": "e04.field.FieldElement51.pow2k",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::pow2k",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 521,
+        "end_line": 539
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 42,
+      "lean_name": "e04.field.FieldElement51.square",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::square",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 548,
+        "end_line": 550
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 43,
+      "lean_name": "e04.field.FieldElement51.square2_loop.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::square2",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 561,
+        "end_line": 563
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.field.FieldElement51.square2"
+    },
+    {
+      "def_id": 43,
+      "lean_name": "e04.field.FieldElement51.square2_loop",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::square2",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 561,
+        "end_line": 563
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.field.FieldElement51.square2"
+    },
+    {
+      "def_id": 43,
+      "lean_name": "e04.field.FieldElement51.square2",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::square2",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 559,
+        "end_line": 568
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 48,
+      "lean_name": "e04.scalar.Scalar52.Insts.CoreCloneClone.clone",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl core::clone::Clone for e04::scalar::Scalar52}::clone",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 25,
+        "end_line": 25
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 49,
+      "lean_name": "e04.scalar.Scalar52.Insts.CoreFmtDebug.fmt",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl core::fmt::Debug for e04::scalar::Scalar52}::fmt",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 29,
+        "end_line": 31
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 50,
+      "lean_name": "e04.scalar.Scalar52.Insts.ZeroizeZeroize.zeroize",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl zeroize::Zeroize for e04::scalar::Scalar52}::zeroize",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 36,
+        "end_line": 38
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 51,
+      "lean_name": "e04.scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl core::ops::index::Index<usize, u64> for e04::scalar::Scalar52}::index",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 43,
+        "end_line": 45
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 52,
+      "lean_name": "e04.scalar.Scalar52.Insts.CoreOpsIndexIndexMutUsizeU64.index_mut",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl core::ops::index::IndexMut<usize, u64> for e04::scalar::Scalar52}::index_mut",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 49,
+        "end_line": 51
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 21,
+      "lean_name": "e04.scalar.m",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::m",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 56,
+        "end_line": 58
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 53,
+      "lean_name": "e04.scalar.Scalar52.from_bytes_loop0_loop0.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 69,
+        "end_line": 71
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 1, "pos": [ 0, 0 ], "is_body": true },
+      "parent_lean_name": "e04.scalar.Scalar52.from_bytes"
+    },
+    {
+      "def_id": 53,
+      "lean_name": "e04.scalar.Scalar52.from_bytes_loop0_loop0",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 69,
+        "end_line": 71
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 1, "pos": [ 0, 0 ], "is_body": false },
+      "parent_lean_name": "e04.scalar.Scalar52.from_bytes"
+    },
+    {
+      "def_id": 53,
+      "lean_name": "e04.scalar.Scalar52.from_bytes_loop0.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 68,
+        "end_line": 72
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.scalar.Scalar52.from_bytes"
+    },
+    {
+      "def_id": 53,
+      "lean_name": "e04.scalar.Scalar52.from_bytes_loop0",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 68,
+        "end_line": 72
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.scalar.Scalar52.from_bytes"
+    },
+    {
+      "def_id": 53,
+      "lean_name": "e04.scalar.Scalar52.from_bytes",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 66,
+        "end_line": 85
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 112,
+      "lean_name": "e04.scalar.Scalar52.montgomery_reduce.part2",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::part2",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 274,
+        "end_line": 277
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 111,
+      "lean_name": "e04.scalar.Scalar52.montgomery_reduce.part1",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::part1",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 268,
+        "end_line": 271
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 58,
+      "lean_name": "e04.scalar.Scalar52.conditional_add_l_loop.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::conditional_add_l",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 197,
+        "end_line": 201
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.scalar.Scalar52.conditional_add_l"
+    },
+    {
+      "def_id": 58,
+      "lean_name": "e04.scalar.Scalar52.conditional_add_l_loop",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::conditional_add_l",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 197,
+        "end_line": 201
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.scalar.Scalar52.conditional_add_l"
+    },
+    {
+      "def_id": 58,
+      "lean_name": "e04.scalar.Scalar52.conditional_add_l",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::conditional_add_l",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 193,
+        "end_line": 204
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 57,
+      "lean_name": "e04.scalar.Scalar52.sub_loop.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::sub",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 183,
+        "end_line": 186
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.scalar.Scalar52.sub"
+    },
+    {
+      "def_id": 57,
+      "lean_name": "e04.scalar.Scalar52.sub_loop",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::sub",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 183,
+        "end_line": 186
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.scalar.Scalar52.sub"
+    },
+    {
+      "def_id": 57,
+      "lean_name": "e04.scalar.Scalar52.sub",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::sub",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 177,
+        "end_line": 191
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 62,
+      "lean_name": "e04.scalar.Scalar52.montgomery_reduce",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 265,
+        "end_line": 298
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 60,
+      "lean_name": "e04.scalar.Scalar52.mul_internal",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::mul_internal",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 222,
+        "end_line": 236
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 65,
+      "lean_name": "e04.scalar.Scalar52.montgomery_mul",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::montgomery_mul",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 317,
+        "end_line": 319
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 56,
+      "lean_name": "e04.scalar.Scalar52.add_loop.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::add",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 167,
+        "end_line": 170
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.scalar.Scalar52.add"
+    },
+    {
+      "def_id": 56,
+      "lean_name": "e04.scalar.Scalar52.add_loop",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::add",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 167,
+        "end_line": 170
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.scalar.Scalar52.add"
+    },
+    {
+      "def_id": 56,
+      "lean_name": "e04.scalar.Scalar52.add",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::add",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 161,
+        "end_line": 174
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 54,
+      "lean_name": "e04.scalar.Scalar52.from_bytes_wide_loop0_loop0.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 92,
+        "end_line": 94
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 1, "pos": [ 0, 0 ], "is_body": true },
+      "parent_lean_name": "e04.scalar.Scalar52.from_bytes_wide"
+    },
+    {
+      "def_id": 54,
+      "lean_name": "e04.scalar.Scalar52.from_bytes_wide_loop0_loop0",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 92,
+        "end_line": 94
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 1, "pos": [ 0, 0 ], "is_body": false },
+      "parent_lean_name": "e04.scalar.Scalar52.from_bytes_wide"
+    },
+    {
+      "def_id": 54,
+      "lean_name": "e04.scalar.Scalar52.from_bytes_wide_loop0.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 91,
+        "end_line": 95
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.scalar.Scalar52.from_bytes_wide"
+    },
+    {
+      "def_id": 54,
+      "lean_name": "e04.scalar.Scalar52.from_bytes_wide_loop0",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 91,
+        "end_line": 95
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.scalar.Scalar52.from_bytes_wide"
+    },
+    {
+      "def_id": 54,
+      "lean_name": "e04.scalar.Scalar52.from_bytes_wide",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 89,
+        "end_line": 116
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 55,
+      "lean_name": "e04.scalar.Scalar52.to_bytes",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::to_bytes",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 121,
+        "end_line": 158
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 59,
+      "lean_name": "e04.scalar.Scalar52.shr1_assign_loop.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::shr1_assign",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 210,
+        "end_line": 215
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.scalar.Scalar52.shr1_assign"
+    },
+    {
+      "def_id": 59,
+      "lean_name": "e04.scalar.Scalar52.shr1_assign_loop",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::shr1_assign",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 210,
+        "end_line": 215
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.scalar.Scalar52.shr1_assign"
+    },
+    {
+      "def_id": 59,
+      "lean_name": "e04.scalar.Scalar52.shr1_assign",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::shr1_assign",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 208,
+        "end_line": 217
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 61,
+      "lean_name": "e04.scalar.Scalar52.square_internal",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::square_internal",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 241,
+        "end_line": 260
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 63,
+      "lean_name": "e04.scalar.Scalar52.mul",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::mul",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 302,
+        "end_line": 305
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 64,
+      "lean_name": "e04.scalar.Scalar52.square",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::square",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 310,
+        "end_line": 313
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 66,
+      "lean_name": "e04.scalar.Scalar52.montgomery_square",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::montgomery_square",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 323,
+        "end_line": 325
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 67,
+      "lean_name": "e04.scalar.Scalar52.as_montgomery",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::as_montgomery",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 329,
+        "end_line": 331
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 68,
+      "lean_name": "e04.scalar.Scalar52.from_montgomery_loop.body",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_montgomery",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 338,
+        "end_line": 340
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": true },
+      "parent_lean_name": "e04.scalar.Scalar52.from_montgomery"
+    },
+    {
+      "def_id": 68,
+      "lean_name": "e04.scalar.Scalar52.from_montgomery_loop",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_montgomery",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 338,
+        "end_line": 340
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false,
+      "loop": { "id": 0, "pos": [ 0 ], "is_body": false },
+      "parent_lean_name": "e04.scalar.Scalar52.from_montgomery"
+    },
+    {
+      "def_id": 68,
+      "lean_name": "e04.scalar.Scalar52.from_montgomery",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::from_montgomery",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 336,
+        "end_line": 342
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": true,
+      "is_rec": false,
+      "reducible": false
+    }
+  ],
+  "types": [
+    {
+      "def_id": 26,
+      "lean_name": "subtle.Choice",
+      "lean_file": "translation/TypesExternal.lean",
+      "rust_name": "subtle::Choice",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs",
+        "begin_line": 120,
+        "end_line": 120
+      }
+    },
+    {
+      "def_id": 6,
+      "lean_name": "e04.field.FieldElement51",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "e04::field::FieldElement51",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 52,
+        "end_line": 52
+      }
+    },
+    {
+      "def_id": 7,
+      "lean_name": "e04.scalar.Scalar52",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "e04::scalar::Scalar52",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 26,
+        "end_line": 26
+      }
+    },
+    {
+      "def_id": 25,
+      "lean_name": "e04.field.SubShared0FieldElement51SharedAFieldElement51FieldElement51.sub.closure",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub::{closure}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 135,
+        "end_line": 137
+      }
+    },
+    {
+      "def_id": 27,
+      "lean_name": "e04.field.FieldElement51.negate.closure",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::negate::{closure}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 343,
+        "end_line": 343
+      }
+    }
+  ],
+  "globals": [
+    {
+      "def_id": 7,
+      "lean_name": "e04.constants.MINUS_ONE",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::MINUS_ONE",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 17,
+        "end_line": 23
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 8,
+      "lean_name": "e04.constants.ED25519_SQRTAM2",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::ED25519_SQRTAM2",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 26,
+        "end_line": 32
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 9,
+      "lean_name": "e04.constants.EDWARDS_D",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::EDWARDS_D",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 35,
+        "end_line": 41
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 10,
+      "lean_name": "e04.constants.EDWARDS_D2",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::EDWARDS_D2",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 44,
+        "end_line": 50
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 11,
+      "lean_name": "e04.constants.ONE_MINUS_EDWARDS_D_SQUARED",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::ONE_MINUS_EDWARDS_D_SQUARED",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 53,
+        "end_line": 59
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 12,
+      "lean_name": "e04.constants.EDWARDS_D_MINUS_ONE_SQUARED",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::EDWARDS_D_MINUS_ONE_SQUARED",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 62,
+        "end_line": 68
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 13,
+      "lean_name": "e04.constants.SQRT_AD_MINUS_ONE",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::SQRT_AD_MINUS_ONE",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 71,
+        "end_line": 77
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 14,
+      "lean_name": "e04.constants.INVSQRT_A_MINUS_D",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::INVSQRT_A_MINUS_D",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 80,
+        "end_line": 86
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 15,
+      "lean_name": "e04.constants.SQRT_M1",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::SQRT_M1",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 89,
+        "end_line": 95
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 16,
+      "lean_name": "e04.constants.APLUS2_OVER_FOUR",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::APLUS2_OVER_FOUR",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 98,
+        "end_line": 98
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 17,
+      "lean_name": "e04.constants.MONTGOMERY_A",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::MONTGOMERY_A",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 103,
+        "end_line": 103
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 18,
+      "lean_name": "e04.constants.MONTGOMERY_A_NEG",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::MONTGOMERY_A_NEG",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 107,
+        "end_line": 113
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 19,
+      "lean_name": "e04.constants.L",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::L",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 116,
+        "end_line": 122
+      },
+      "can_fail": false
+    },
+    {
+      "def_id": 20,
+      "lean_name": "e04.constants.LFACTOR",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::LFACTOR",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 125,
+        "end_line": 125
+      },
+      "can_fail": false
+    },
+    {
+      "def_id": 21,
+      "lean_name": "e04.constants.R",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::R",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 128,
+        "end_line": 134
+      },
+      "can_fail": false
+    },
+    {
+      "def_id": 22,
+      "lean_name": "e04.constants.RR",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::constants::RR",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/constants.rs",
+        "begin_line": 137,
+        "end_line": 143
+      },
+      "can_fail": false
+    },
+    {
+      "def_id": 6,
+      "lean_name": "e04.field.SIXTEEN_P",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::SIXTEEN_P",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 28,
+        "end_line": 34
+      },
+      "can_fail": false
+    },
+    {
+      "def_id": 42,
+      "lean_name": "e04.field.FieldElement51.reduce.LOW_51_BIT_MASK",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::reduce::LOW_51_BIT_MASK",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 351,
+        "end_line": 351
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 41,
+      "lean_name": "e04.field.MulShared0FieldElement51SharedAFieldElement51FieldElement51.mul.LOW_51_BIT_MASK",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Mul<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::mul::LOW_51_BIT_MASK",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 223,
+        "end_line": 223
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 32,
+      "lean_name": "e04.field.FieldElement51.ZERO",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::ZERO",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 322,
+        "end_line": 322
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 33,
+      "lean_name": "e04.field.FieldElement51.ONE",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::ONE",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 324,
+        "end_line": 324
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 34,
+      "lean_name": "e04.field.FieldElement51.MINUS_ONE",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::MINUS_ONE",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 326,
+        "end_line": 332
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 35,
+      "lean_name": "e04.field.square_limbs.LOW_51_BIT_MASK",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::square_limbs::LOW_51_BIT_MASK",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 631,
+        "end_line": 631
+      },
+      "can_fail": true
+    },
+    {
+      "def_id": 40,
+      "lean_name": "e04.scalar.Scalar52.ZERO",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{e04::scalar::Scalar52}::ZERO",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 62,
+        "end_line": 62
+      },
+      "can_fail": false
+    }
+  ],
+  "trait_decls": [
+    {
+      "def_id": 10,
+      "lean_name": "e04.core.ops.arith.Add",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "core::ops::arith::Add",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/ops/arith.rs",
+        "begin_line": 76,
+        "end_line": 76
+      }
+    },
+    {
+      "def_id": 12,
+      "lean_name": "e04.core.ops.arith.Sub",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "core::ops::arith::Sub",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/ops/arith.rs",
+        "begin_line": 188,
+        "end_line": 188
+      }
+    },
+    {
+      "def_id": 14,
+      "lean_name": "e04.core.ops.arith.Mul",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "core::ops::arith::Mul",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/ops/arith.rs",
+        "begin_line": 322,
+        "end_line": 322
+      }
+    },
+    {
+      "def_id": 15,
+      "lean_name": "e04.core.ops.arith.Neg",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "core::ops::arith::Neg",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/ops/arith.rs",
+        "begin_line": 690,
+        "end_line": 690
+      }
+    },
+    {
+      "def_id": 9,
+      "lean_name": "e04.core.ops.arith.AddAssign",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "core::ops::arith::AddAssign",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/ops/arith.rs",
+        "begin_line": 768,
+        "end_line": 768
+      }
+    },
+    {
+      "def_id": 11,
+      "lean_name": "e04.core.ops.arith.SubAssign",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "core::ops::arith::SubAssign",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/ops/arith.rs",
+        "begin_line": 839,
+        "end_line": 839
+      }
+    },
+    {
+      "def_id": 13,
+      "lean_name": "e04.core.ops.arith.MulAssign",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "core::ops::arith::MulAssign",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/ops/arith.rs",
+        "begin_line": 901,
+        "end_line": 901
+      }
+    },
+    {
+      "def_id": 16,
+      "lean_name": "e04.subtle.ConditionallySelectable",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "subtle::ConditionallySelectable",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs",
+        "begin_line": 393,
+        "end_line": 393
+      }
+    },
+    {
+      "def_id": 8,
+      "lean_name": "e04.zeroize.Zeroize",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "zeroize::Zeroize",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs",
+        "begin_line": 253,
+        "end_line": 253
+      }
+    },
+    {
+      "def_id": 17,
+      "lean_name": "e04.zeroize.DefaultIsZeroes",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "zeroize::DefaultIsZeroes",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs",
+        "begin_line": 263,
+        "end_line": 263
+      }
+    }
+  ],
+  "trait_impls": [
+    {
+      "def_id": 33,
+      "lean_name": "e04.Slice.Insts.CoreFmtDebug",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "core::fmt::{impl core::fmt::Debug for [T]}",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/core/src/fmt/mod.rs",
+        "begin_line": 3126,
+        "end_line": 3126
+      },
+      "impl_trait_def_id": 7,
+      "impl_trait_rust_name": "core::fmt::Debug",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 37,
+      "lean_name": "e04.zeroize.Zeroize.Blanket",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "zeroize::{impl zeroize::Zeroize for Z}",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs",
+        "begin_line": 278,
+        "end_line": 280
+      },
+      "impl_trait_def_id": 8,
+      "impl_trait_rust_name": "zeroize::Zeroize",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 38,
+      "lean_name": "e04.U64.Insts.ZeroizeDefaultIsZeroes",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "zeroize::{impl zeroize::DefaultIsZeroes for u64}",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs",
+        "begin_line": 294,
+        "end_line": 299
+      },
+      "impl_trait_def_id": 17,
+      "impl_trait_rust_name": "zeroize::DefaultIsZeroes",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 8,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreCloneClone",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::clone::Clone for e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 51,
+        "end_line": 51
+      },
+      "impl_trait_def_id": 0,
+      "impl_trait_rust_name": "core::clone::Clone",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 6,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreMarkerCopy",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::marker::Copy for e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 51,
+        "end_line": 51
+      },
+      "impl_trait_def_id": 5,
+      "impl_trait_rust_name": "core::marker::Copy",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 9,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreFmtDebug",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::fmt::Debug for e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 54,
+        "end_line": 58
+      },
+      "impl_trait_def_id": 7,
+      "impl_trait_rust_name": "core::fmt::Debug",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 10,
+      "lean_name": "e04.field.FieldElement51.Insts.ZeroizeZeroize",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl zeroize::Zeroize for e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 61,
+        "end_line": 65
+      },
+      "impl_trait_def_id": 8,
+      "impl_trait_rust_name": "zeroize::Zeroize",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 11,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::AddAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 67,
+        "end_line": 80
+      },
+      "impl_trait_def_id": 9,
+      "impl_trait_rust_name": "core::ops::arith::AddAssign",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 12,
+      "lean_name": "e04.Shared0FieldElement51.Insts.CoreOpsArithAddSharedAFieldElement51FieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Add<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 82,
+        "end_line": 94
+      },
+      "impl_trait_def_id": 10,
+      "impl_trait_rust_name": "core::ops::arith::Add",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 60,
+      "lean_name": "e04.field.SubShared0FieldElement51SharedAFieldElement51FieldElement51.sub.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub::{impl core::ops::function::FnOnce<(usize,), u64> for e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub::{closure}<'a, '_1, '_2, '_3, '_4, '_5>}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 135,
+        "end_line": 137
+      },
+      "impl_trait_def_id": 25,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 43,
+      "lean_name": "e04.field.SubShared0FieldElement51SharedAFieldElement51FieldElement51.sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub::{impl core::ops::function::FnMut<(usize,), u64> for e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub::{closure}<'a, '_1, '_2, '_3, '_4, '_5>}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 135,
+        "end_line": 137
+      },
+      "impl_trait_def_id": 20,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 13,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithSubAssignSharedAFieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::SubAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 96,
+        "end_line": 109
+      },
+      "impl_trait_def_id": 11,
+      "impl_trait_rust_name": "core::ops::arith::SubAssign",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 14,
+      "lean_name": "e04.Shared0FieldElement51.Insts.CoreOpsArithSubSharedAFieldElement51FieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 111,
+        "end_line": 139
+      },
+      "impl_trait_def_id": 12,
+      "impl_trait_rust_name": "core::ops::arith::Sub",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 15,
+      "lean_name": "e04.field.FieldElement51.Insts.CoreOpsArithMulAssignSharedAFieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::MulAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 141,
+        "end_line": 153
+      },
+      "impl_trait_def_id": 13,
+      "impl_trait_rust_name": "core::ops::arith::MulAssign",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 16,
+      "lean_name": "e04.Shared0FieldElement51.Insts.CoreOpsArithMulSharedAFieldElement51FieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Mul<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 155,
+        "end_line": 265
+      },
+      "impl_trait_def_id": 14,
+      "impl_trait_rust_name": "core::ops::arith::Mul",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 62,
+      "lean_name": "e04.field.FieldElement51.negate.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::negate::{impl core::ops::function::FnOnce<(usize,), u64> for e04::field::{e04::field::FieldElement51}::negate::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 343,
+        "end_line": 343
+      },
+      "impl_trait_def_id": 25,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 46,
+      "lean_name": "e04.field.FieldElement51.negate.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{e04::field::FieldElement51}::negate::{impl core::ops::function::FnMut<(usize,), u64> for e04::field::{e04::field::FieldElement51}::negate::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 343,
+        "end_line": 343
+      },
+      "impl_trait_def_id": 20,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 17,
+      "lean_name": "e04.Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl core::ops::arith::Neg<e04::field::FieldElement51> for &'_0 e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 267,
+        "end_line": 282
+      },
+      "impl_trait_def_id": 15,
+      "impl_trait_rust_name": "core::ops::arith::Neg",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 18,
+      "lean_name": "e04.field.FieldElement51.Insts.SubtleConditionallySelectable",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/field.rs",
+        "begin_line": 284,
+        "end_line": 314
+      },
+      "impl_trait_def_id": 16,
+      "impl_trait_rust_name": "subtle::ConditionallySelectable",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 21,
+      "lean_name": "e04.scalar.Scalar52.Insts.CoreCloneClone",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl core::clone::Clone for e04::scalar::Scalar52}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 25,
+        "end_line": 25
+      },
+      "impl_trait_def_id": 0,
+      "impl_trait_rust_name": "core::clone::Clone",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 19,
+      "lean_name": "e04.scalar.Scalar52.Insts.CoreMarkerCopy",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl core::marker::Copy for e04::scalar::Scalar52}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 25,
+        "end_line": 25
+      },
+      "impl_trait_def_id": 5,
+      "impl_trait_rust_name": "core::marker::Copy",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 22,
+      "lean_name": "e04.scalar.Scalar52.Insts.CoreFmtDebug",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl core::fmt::Debug for e04::scalar::Scalar52}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 28,
+        "end_line": 32
+      },
+      "impl_trait_def_id": 7,
+      "impl_trait_rust_name": "core::fmt::Debug",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 23,
+      "lean_name": "e04.scalar.Scalar52.Insts.ZeroizeZeroize",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl zeroize::Zeroize for e04::scalar::Scalar52}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 35,
+        "end_line": 39
+      },
+      "impl_trait_def_id": 8,
+      "impl_trait_rust_name": "zeroize::Zeroize",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 24,
+      "lean_name": "e04.scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl core::ops::index::Index<usize, u64> for e04::scalar::Scalar52}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 41,
+        "end_line": 46
+      },
+      "impl_trait_def_id": 1,
+      "impl_trait_rust_name": "core::ops::index::Index",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 25,
+      "lean_name": "e04.scalar.Scalar52.Insts.CoreOpsIndexIndexMutUsizeU64",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e04::scalar::{impl core::ops::index::IndexMut<usize, u64> for e04::scalar::Scalar52}",
+      "is_local": true,
+      "source": {
+        "file": "e04/src/scalar.rs",
+        "begin_line": 48,
+        "end_line": 52
+      },
+      "impl_trait_def_id": 3,
+      "impl_trait_rust_name": "core::ops::index::IndexMut",
+      "impl_trait_is_builtin": true
+    }
+  ]
+}
