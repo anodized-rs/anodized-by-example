@@ -74,8 +74,6 @@ Numeric curve constants, formatting, and zeroization are not specified here.
 
 Extraction uses the default crate features, including `zeroize`. The generated
 `TypesExternal.lean` and `FunsExternal.lean` contain axioms for external types
-and functions, including Anodized logical integers, `subtle`, and `zeroize`; these are declarations rather
-than verified models. The current Lake target checks the generated translation
-and its specification predicates only. Building it checks their Lean types;
-it does not prove the contracts. Correctness proofs and external value models
-will extend this setup later.
+and functions, including Anodized logical integers, `subtle`, and `zeroize`;
+these are declarations rather than verified models. Correctness proofs and
+external value models remain to be implemented.
