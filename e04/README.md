@@ -45,8 +45,9 @@ lake build --wfail
 
 The full build checks each contract against its extracted Rust precondition,
 implementation, and postcondition. `Arithmetic/` contains the backend proofs
-adapted from the pinned fork. `SpecModels.lean` and `Contracts/` connect those
-proofs to the executable Anodized predicates.
+adapted from the pinned fork. `SpecModels.lean` proves what the executable
+Anodized predicates compute. `Proofs.lean` applies the backend theorems to those
+predicates.
 
 The specifications follow the public contracts in the reference fork's
 `curve25519-dalek/lean/Proofs/Backend/Serial/U64/{Field,Scalar}` directories,
