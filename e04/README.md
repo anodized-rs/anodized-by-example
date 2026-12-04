@@ -2,7 +2,7 @@
 
 This self-contained crate extracts the serial `u64` backend from
 [BAIF's curve25519-dalek fork](https://github.com/Beneficial-AI-Foundation/curve25519-dalek-fork),
-commit `95b5831c63ff1c5f6287bd3a77569412a9afdbfb`.
+commit [`f6351dfe59cdd894f94260bc66de33d6bff8e6f6`](https://github.com/Beneficial-AI-Foundation/curve25519-dalek-fork/commit/f6351dfe59cdd894f94260bc66de33d6bff8e6f6).
 
 It provides `field::FieldElement51` (arithmetic modulo 2^255 - 19),
 `scalar::Scalar52` (arithmetic modulo the scalar group order), and their numeric
@@ -20,8 +20,9 @@ the full `curve25519-dalek` crate is needed.
 
 The optional `zeroize` feature is enabled by default. Upstream copyright notices
 and the BSD 3-Clause license are retained in the source and [LICENSE](LICENSE).
-Anodized specifications are included; Lean correctness proofs remain a subsequent
-step of issue #12.
+Lean currently checks the Anodized contracts for field reduction, the field
+multiplication helper, and field serialization. Work on the remaining contracts
+is tracked in issue #12.
 
 From the workspace root:
 
@@ -43,6 +44,9 @@ cd e04/anodized-verify-aeneas
 lake exe cache get
 lake build --wfail
 ```
+
+`Proofs` checks the implemented proofs. The full build also checks every
+contract in `Obligations.lean` and fails for each missing theorem.
 
 The specifications follow the public contracts in the reference fork's
 `curve25519-dalek/lean/Proofs/Backend/Serial/U64/{Field,Scalar}` directories,
@@ -74,6 +78,6 @@ Numeric curve constants, formatting, and zeroization are not specified here.
 
 Extraction uses the default crate features, including `zeroize`. The generated
 `TypesExternal.lean` and `FunsExternal.lean` contain axioms for external types
-and functions, including Anodized logical integers, `subtle`, and `zeroize`;
-these are declarations rather than verified models. Correctness proofs and
-external value models remain to be implemented.
+and functions, including Anodized logical integers, `subtle`, and `zeroize`.
+`IntExternal.lean` states the assumptions about logical integer operations used
+by the proofs.
