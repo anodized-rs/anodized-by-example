@@ -1,0 +1,9 @@
+# Example 04: Curve25519 serial u64 arithmetic
+
+This example verifies the field and scalar arithmetic of the `curve25519-dalek`
+serial `u64` backend. The [Rust code](src/) expresses its contracts with
+Anodized, and the [Lean proofs](anodized-verify-aeneas/Proofs.lean) verify them.
+
+The backend and its arithmetic proofs are adapted from
+[BAIF’s curve25519-dalek fork at commit `f6351dfe`](https://github.com/Beneficial-AI-Foundation/curve25519-dalek-fork/tree/f6351dfe59cdd894f94260bc66de33d6bff8e6f6).
+The upstream code is licensed under the [BSD 3-Clause license](LICENSE).
