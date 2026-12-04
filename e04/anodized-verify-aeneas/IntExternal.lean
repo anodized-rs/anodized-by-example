@@ -57,3 +57,12 @@ axiom anodized_logic.arithmetic.int.toInt : int → Int
 
 @[step] axiom int_from_u128_step (x : Std.U128) :
   (int.Insts.CoreConvertFromU128.from x) ⦃ z => z.toInt = (x.val : Int) ⦄
+
+@[step] axiom int_ne_int_step (x y : int) :
+  (int.Insts.CoreCmpPartialEqint.ne x y) ⦃ b => b = decide (x.toInt ≠ y.toInt) ⦄
+
+@[step] axiom int_le_int_step (x y : int) :
+  (int.Insts.CoreCmpPartialOrdint.le x y) ⦃ b => b = decide (x.toInt ≤ y.toInt) ⦄
+
+@[step] axiom int_add_i32_step (x : int) (y : Std.I32) :
+  (int.Insts.CoreOpsArithAddI32int.add x y) ⦃ z => z.toInt = x.toInt + y.val ⦄

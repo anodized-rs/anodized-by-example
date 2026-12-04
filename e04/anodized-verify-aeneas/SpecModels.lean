@@ -1,5 +1,5 @@
 import IntExternal
-import Arithmetic.Model
+import Arithmetic.Scalar.Model
 
 open Aeneas Std Result
 open e04
@@ -31,7 +31,7 @@ separately by the proofs adapted from the reference fork.
   unfold specs.p
   step*
 
-def limbValue (xs : List Std.U64) (bits count : Nat) : Int :=
+def limbValue {ty : UScalarTy} (xs : List (UScalar ty)) (bits count : Nat) : Int :=
   ∑ j ∈ Finset.range count, (2 : Int) ^ (bits * j) * xs[j]!.val
 
 @[step] theorem limbs_spec (xs : Aeneas.Std.Slice Std.U64) (bits : Std.U32) :
@@ -130,3 +130,83 @@ def byteValue (xs : List Std.U8) (count : Nat) : Int :=
     · step with (Std.core.iter.range.IteratorRange.next_Usize_none_spec it (by omega))
       step*
   · simp_all [byteValue]
+
+@[step] theorem wide_bounded_spec (a : Std.Array Std.U128 9#usize) (bits : Std.U32) :
+    specs.wide_bounded a bits ⦃ b => b = decide (∀ i < 9, a.val[i]!.val < 2 ^ bits.val) ⦄ := by
+  have hlen : a.val.length = 9 := by simp
+  unfold specs.wide_bounded
+  step
+  unfold specs.wide_bounded_loop
+  apply Std.loop.spec_decr_nat
+    (measure := fun it => 9 - it.start.val)
+    (inv := fun it => it.start.val ≤ 9 ∧ it.«end».val = 9 ∧
+      ∀ i < it.start.val, a.val[i]!.val < 2 ^ bits.val)
+  · intro it ⟨hle, hend, hchecked⟩
+    unfold specs.wide_bounded_loop.body
+    by_cases hlt : it.start.val < it.«end».val
+    · step with (Std.core.iter.range.IteratorRange.next_Usize_some_spec it hlt)
+      step*
+      all_goals
+        have hieq : i = it.start := by grind
+        subst i
+        have hi : it.start.val < a.val.length := by omega
+        have hread : a.val[it.start.val]! = a.val[it.start.val] := by
+          simp only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
+        simp_all
+        norm_cast at b_post
+        grind
+    · step with (Std.core.iter.range.IteratorRange.next_Usize_none_spec it (by omega))
+      step*
+  · simp
+
+@[step] theorem wide_spec (xs : Std.Array Std.U128 9#usize) :
+    specs.wide xs ⦃ z => z.toInt = limbValue xs.val 52 9 ⦄ := by
+  unfold specs.wide
+  step*
+  unfold specs.wide_loop
+  apply Std.loop.spec_decr_nat
+    (measure := fun p => 9 - p.1.start.val)
+    (inv := fun p => p.1.start.val ≤ 9 ∧
+      p.1.«end».val = 9 ∧
+      p.2.1.toInt = limbValue xs.val 52 p.1.start.val ∧
+      p.2.2.toInt = (2 : Int) ^ (52 * p.1.start.val))
+  · rintro ⟨it, acc, weight⟩ ⟨hle, hend, hacc, hweight⟩
+    dsimp only at hle hend hacc hweight
+    unfold specs.wide_loop.body
+    by_cases hlt : it.start.val < it.«end».val
+    · step with (Std.core.iter.range.IteratorRange.next_Usize_some_spec it hlt)
+      step*
+      have hieq : i = it.start := by grind
+      subst i
+      simp_lists
+      all_goals simp_all [limbValue, Finset.sum_range_succ, Nat.mul_add, pow_add]
+      all_goals rw [List.getElem?_eq_getElem (by
+        have : xs.val.length = 9 := by simp
+        omega)]
+      all_goals simp_all
+      all_goals omega
+    · step with (Std.core.iter.range.IteratorRange.next_Usize_none_spec it (by omega))
+      step*
+  · simp_all [limbValue]
+
+
+@[step] theorem scalar_value_spec (a : scalar.Scalar52) :
+    specs.scalar.value a ⦃ z => z.toInt = limbValue a.val 52 5 ⦄ := by
+  unfold specs.scalar.value
+  step*
+
+@[step] theorem scalar_limbs_lt_spec (a : scalar.Scalar52) (bits : U32) :
+    specs.scalar.limbs_lt a bits ⦃ b => b = decide (a.LimbsLt bits.val) ⦄ := by
+  unfold specs.scalar.limbs_lt
+  step*
+
+@[step] theorem l_spec : specs.l ⦃ z => z.toInt = (curve25519.L : Int) ⦄ := by
+  unfold specs.l
+  step*
+  norm_num [curve25519.L_eq_numeral, *]
+
+set_option exponentiation.threshold 260 in
+@[step] theorem radix_spec : specs.radix ⦃ z => z.toInt = (scalar.montgomeryRadix : Int) ⦄ := by
+  unfold specs.radix
+  step*
+  simp [scalar.montgomeryRadix_def, *]

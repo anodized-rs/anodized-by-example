@@ -20,9 +20,7 @@ the full `curve25519-dalek` crate is needed.
 
 The optional `zeroize` feature is enabled by default. Upstream copyright notices
 and the BSD 3-Clause license are retained in the source and [LICENSE](LICENSE).
-Lean currently checks the Anodized contracts for field reduction, the field
-multiplication helper, and field serialization. Work on the remaining contracts
-is tracked in issue #12.
+Lean checks all 47 field, scalar, and adapter contracts in `Obligations.lean`.
 
 From the workspace root:
 
@@ -45,8 +43,10 @@ lake exe cache get
 lake build --wfail
 ```
 
-`Proofs` checks the implemented proofs. The full build also checks every
-contract in `Obligations.lean` and fails for each missing theorem.
+The full build checks each contract against its extracted Rust precondition,
+implementation, and postcondition. `Arithmetic/` contains the backend proofs
+adapted from the pinned fork. `SpecModels.lean` and `Contracts/` connect those
+proofs to the executable Anodized predicates.
 
 The specifications follow the public contracts in the reference fork's
 `curve25519-dalek/lean/Proofs/Backend/Serial/U64/{Field,Scalar}` directories,
@@ -80,4 +80,6 @@ Extraction uses the default crate features, including `zeroize`. The generated
 `TypesExternal.lean` and `FunsExternal.lean` contain axioms for external types
 and functions, including Anodized logical integers, `subtle`, and `zeroize`.
 `IntExternal.lean` states the assumptions about logical integer operations used
-by the proofs.
+by the proofs. `Arithmetic/External.lean` states the behavior assumed for
+`subtle::Choice`, conditional operations, and constructing a reversed
+`usize` range.
