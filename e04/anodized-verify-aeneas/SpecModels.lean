@@ -27,9 +27,11 @@ separately by the proofs adapted from the reference fork.
       step*
   · simp_all
 
-@[step] theorem p_spec : specs.p ⦃ z => z.toInt = (2 : Int) ^ 255 - 19 ⦄ := by
+@[step] theorem p_spec :
+    specs.p ⦃ z => z.toInt = (curve25519.p : Int) ∧ z.toInt ≠ 0 ⦄ := by
   unfold specs.p
   step*
+  norm_num [curve25519.p_eq_numeral, *]
 
 def limbValue {ty : UScalarTy} (xs : List (UScalar ty)) (bits count : Nat) : Int :=
   ∑ j ∈ Finset.range count, (2 : Int) ^ (bits * j) * xs[j]!.val

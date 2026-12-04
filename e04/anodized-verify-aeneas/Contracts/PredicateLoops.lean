@@ -58,9 +58,7 @@ open Aeneas Std Result e04
     (hx : 0 ≤ x.toInt) :
     specs.repeated_square x k ⦃ z => z.toInt = x.toInt ^ 2 ^ k.val % (curve25519.p : Int) ⦄ := by
   unfold specs.repeated_square
-  step as ⟨m, hm⟩
-  have hm' : m.toInt = (curve25519.p : Int) := by rw [hm, curve25519.p_eq_numeral]; norm_num
-  step as ⟨m', hmcopy⟩
+  step as ⟨m, hm, _⟩
   step as ⟨r, hr⟩
   unfold specs.repeated_square_loop
   apply Std.loop.spec_decr_nat (measure := fun s => k.val - s.1.start.val)
@@ -77,4 +75,4 @@ open Aeneas Std Result e04
       rw [← Int.mul_emod, Nat.pow_succ 2 it.start.val, pow_mul, sq]
     · step with (Std.core.iter.range.IteratorRange.next_U32_none_spec it (by omega))
       step*
-  · simp [hr, hmcopy, hm', Int.tmod_eq_emod_of_nonneg hx]
+  · simp [hr, hm, Int.tmod_eq_emod_of_nonneg hx]

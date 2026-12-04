@@ -1,20 +1,19 @@
 import translation.FunsExternal
 
 /-!
-Value model for Anodized's unbounded integer and specifications for the external
-operations used by e04, following the model in e03.
-
-These are trusted assumptions about the Rust implementation, not proved facts
-about the opaque extracted type. In particular, remainder truncates toward zero
-(BigInt semantics), rather than using Lean's Euclidean remainder.
-This file stays outside translation/ so regeneration preserves the model.
+The model assumes that Anodized's specification integers are equivalent to Lean
+`Int`. The step rules specify how the opaque extracted operations act under
+this equivalence. Remainder truncates toward zero, following BigInt semantics.
 -/
 
 open Aeneas Std Result
 open anodized_logic.arithmetic (int)
 
+/-- The assumed equivalence between Anodized specification integers and Lean integers. -/
+axiom anodized_logic.arithmetic.int.equivInt : int ≃ Int
+
 /-- The mathematical integer represented by an Anodized logical integer. -/
-axiom anodized_logic.arithmetic.int.toInt : int → Int
+noncomputable abbrev anodized_logic.arithmetic.int.toInt (x : int) : Int := int.equivInt x
 
 @[step] axiom int_from_i32_step (x : Std.I32) :
   (int.Insts.CoreConvertFromI32.from x) ⦃ z => z.toInt = x.val ⦄
@@ -40,8 +39,8 @@ axiom anodized_logic.arithmetic.int.toInt : int → Int
 @[step] axiom int_rem_int_step (x y : int) (h : y.toInt ≠ 0) :
   (int.Insts.CoreOpsArithRemintint.rem x y) ⦃ z => z.toInt = Int.tmod x.toInt y.toInt ⦄
 
-@[step] axiom int_clone_step (x : int) :
-  (int.Insts.CoreCloneClone.clone x) ⦃ z => z.toInt = x.toInt ⦄
+@[step_simps] axiom int_clone_step (x : int) :
+  int.Insts.CoreCloneClone.clone x = ok x
 
 @[step] axiom int_ge_int_step (x y : int) :
   (int.Insts.CoreCmpPartialOrdint.ge x y) ⦃ b => b = decide (x.toInt ≥ y.toInt) ⦄
