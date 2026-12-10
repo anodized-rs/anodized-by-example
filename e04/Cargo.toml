@@ -6,14 +6,9 @@ edition = "2024"
 license = "BSD-3-Clause"
 description = "Standalone curve25519-dalek serial u64 arithmetic backend"
 
-[features]
-default = ["zeroize"]
-zeroize = ["dep:zeroize"]
-
 [dependencies]
 anodized = { workspace = true }
 subtle = { version = "2.6.0", default-features = false, features = ["const-generics"] }
-zeroize = { version = "1", default-features = false, optional = true }
 
 [dev-dependencies]
 proptest = "1"

@@ -15,9 +15,6 @@ use core::fmt::Debug;
 use core::ops::{Index, IndexMut};
 use subtle::{Choice, ConditionallySelectable};
 
-#[cfg(feature = "zeroize")]
-use zeroize::Zeroize;
-
 use crate::constants;
 use crate::specs::{
     self,
@@ -33,13 +30,6 @@ pub struct Scalar52(pub [u64; 5]);
 impl Debug for Scalar52 {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "Scalar52: {:?}", &self.0[..])
-    }
-}
-
-#[cfg(feature = "zeroize")]
-impl Zeroize for Scalar52 {
-    fn zeroize(&mut self) {
-        self.0.zeroize();
     }
 }
 

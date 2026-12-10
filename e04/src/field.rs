@@ -30,9 +30,6 @@ use core::ops::{Sub, SubAssign};
 use subtle::Choice;
 use subtle::ConditionallySelectable;
 
-#[cfg(feature = "zeroize")]
-use zeroize::Zeroize;
-
 /// Limbs representing the integer 16p, where p is 2^255 - 19. Used in subtraction routines.
 const SIXTEEN_P: [u64; 5] = [
     36028797018963664u64,
@@ -63,13 +60,6 @@ pub struct FieldElement51(pub(crate) [u64; 5]);
 impl Debug for FieldElement51 {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "FieldElement51({:?})", &self.0[..])
-    }
-}
-
-#[cfg(feature = "zeroize")]
-impl Zeroize for FieldElement51 {
-    fn zeroize(&mut self) {
-        self.0.zeroize();
     }
 }
 
