@@ -294,21 +294,3 @@ axiom subtle.ConditionallyNegatable.Blanket.conditional_negate
   (coreopsarithNegShared0TTInst : core.ops.arith.Neg T T) :
   T → subtle.Choice → Result T
 
-/-- [zeroize::{impl zeroize::Zeroize for Z}::zeroize]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs', lines 282:4-282:25
-    Name pattern: [zeroize::{zeroize::Zeroize<@Z>}::zeroize]
-    Visibility: public -/
-@[rust_fun "zeroize::{zeroize::Zeroize<@Z>}::zeroize"]
-axiom zeroize.Zeroize.Blanket.zeroize
-  {Z : Type _} (DefaultIsZeroesInst : zeroize.DefaultIsZeroes Z) :
-  Z → Result Z
-
-/-- [zeroize::{impl zeroize::Zeroize for [Z; N]}::zeroize]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.2/src/lib.rs', lines 352:4-352:25
-    Name pattern: [zeroize::{zeroize::Zeroize<[@Z; @N]>}::zeroize]
-    Visibility: public -/
-@[rust_fun "zeroize::{zeroize::Zeroize<[@Z; @N]>}::zeroize"]
-axiom Array.Insts.ZeroizeZeroize.zeroize
-  {Z : Type _} {N : Std.Usize} (ZeroizeInst : zeroize.Zeroize Z) :
-  Array Z N → Result (Array Z N)
-
