@@ -2,8 +2,8 @@
 
 use anodized::arithmetic::int;
 
-use super::FieldElement51;
-use crate::spec_defs::{bounded, limbs};
+use crate::field::FieldElement51;
+use crate::model::{bounded, limbs};
 
 pub fn value(x: &FieldElement51) -> int {
     limbs(&x.0, 51)
@@ -33,7 +33,7 @@ mod test {
     use crate::field::{
         conditional_negate, from_bytes, from_limbs, minus_one, negate, one, p, zero,
     };
-    use crate::spec_defs::{self, bytes};
+    use crate::model::{self, bytes};
     use subtle::{Choice, ConditionallySelectable};
 
     #[test]
@@ -90,7 +90,7 @@ mod test {
         for k in [1, 2, 8] {
             assert_eq!(
                 value(&a.pow2k(k)) % p(),
-                spec_defs::repeated_square(value(&a), k)
+                model::repeated_square(value(&a), k)
             );
         }
         // Serialization is specified for arbitrary u64 limbs, not just reduced ones.

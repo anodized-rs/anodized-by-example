@@ -12,7 +12,7 @@
 //! Constants for scalar arithmetic modulo the base point order.
 
 use super::scalar::Scalar52;
-use crate::spec_defs::pow2;
+use crate::model::pow2;
 use anodized::arithmetic::int;
 
 /// The scalar order represented by [`L`], as an unbounded integer for specs.

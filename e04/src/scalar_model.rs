@@ -2,8 +2,8 @@
 
 use anodized::arithmetic::int;
 
-use super::Scalar52;
-use crate::spec_defs::{bounded, limbs};
+use crate::scalar::Scalar52;
+use crate::model::{bounded, limbs};
 
 pub fn value(x: &Scalar52) -> int {
     limbs(&x.0, 52)
@@ -27,7 +27,7 @@ mod test {
     use super::*;
     use crate::constants::{self, l};
     use crate::scalar::{index, index_mut, zero};
-    use crate::spec_defs::{self, radix};
+    use crate::model::{self, radix};
     use subtle::Choice;
 
     #[test]
@@ -38,7 +38,7 @@ mod test {
         assert_eq!(s.to_bytes(), order);
         assert_eq!(
             value(&Scalar52::from_bytes_wide(&[255; 64])),
-            spec_defs::bytes(&[255; 64]) % l()
+            model::bytes(&[255; 64]) % l()
         );
 
         assert_eq!(value(&zero()), int::from(0));

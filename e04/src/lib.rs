@@ -25,10 +25,12 @@
 #![cfg_attr(anodized_charon, register_tool(charon))]
 
 pub mod field;
+pub mod field_model;
 
 pub mod scalar;
+pub mod scalar_model;
 
 pub mod constants;
 
 /// Shared mathematical models for backend specs.
-pub mod spec_defs;
+pub mod model;

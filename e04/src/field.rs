@@ -12,10 +12,8 @@
 //! Field arithmetic modulo \\(p = 2\^{255} - 19\\), using \\(64\\)-bit
 //! limbs with \\(128\\)-bit products.
 
-pub mod spec_defs;
-
-use self::spec_defs::{limb_sum, limbs_lt, same, value};
-use crate::spec_defs::{self as shared, bytes, pow2};
+use crate::field_model::{limb_sum, limbs_lt, same, value};
+use crate::model::{self, bytes, pow2};
 use anodized::{arithmetic::int, spec};
 use core::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 use subtle::{Choice, ConditionallyNegatable, ConditionallySelectable};
@@ -474,7 +472,7 @@ impl FieldElement51 {
     /// Given 64-bit input limbs, reduce to enforce the bound 2^(51 + epsilon) for all
     /// limbs, where epsilon = 1e-10.
     #[inline(always)]
-    #[spec(captures: input_limbs = limbs, ensures: |r| [value(&r) % p() == shared::limbs(&input_limbs, 51) % p(), limbs_lt(&r, 52), value(&r) < 2 * p()])]
+    #[spec(captures: input_limbs = limbs, ensures: |r| [value(&r) % p() == model::limbs(&input_limbs, 51) % p(), limbs_lt(&r, 52), value(&r) < 2 * p()])]
     fn reduce(mut limbs: [u64; 5]) -> FieldElement51 {
         const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
 
@@ -564,7 +562,7 @@ pub fn from_bytes(input: &[u8; 32]) -> FieldElement51 {
 impl FieldElement51 {
     /// Serialize this `FieldElement51` to a 32-byte array.  The
     /// encoding is canonical.
-    #[spec(ensures: |r| shared::bytes(&r) == value(&self) % p())]
+    #[spec(ensures: |r| model::bytes(&r) == value(&self) % p())]
     #[rustfmt::skip] // keep alignment of s[*] calculations
     pub fn to_bytes(self) -> [u8; 32] {
         // Let h = limbs[0] + limbs[1]*2^51 + ... + limbs[4]*2^204.
@@ -660,7 +658,7 @@ impl FieldElement51 {
     #[spec(
         requires: [k > 0, limbs_lt(self, 54)],
         captures: exponent = k,
-        ensures: |r| [value(&r) % p() == shared::repeated_square(value(self), exponent), limbs_lt(&r, 52)],
+        ensures: |r| [value(&r) % p() == model::repeated_square(value(self), exponent), limbs_lt(&r, 52)],
     )]
     pub fn pow2k(&self, mut k: u32) -> FieldElement51 {
         debug_assert!(k > 0);
@@ -728,9 +726,9 @@ impl FieldElement51 {
 /// Each entry of the output is < 2^(51 + epsilon) where epsilon = 1e-11
 #[inline(always)]
 #[spec(
-    requires: shared::bounded(&a, 54),
+    requires: model::bounded(&a, 54),
     captures: input_limbs = a,
-    ensures: |r| [shared::limbs(&r, 51) % p() == shared::limbs(&input_limbs, 51) * shared::limbs(&input_limbs, 51) % p(), shared::bounded(&r, 52)],
+    ensures: |r| [model::limbs(&r, 51) % p() == model::limbs(&input_limbs, 51) * model::limbs(&input_limbs, 51) % p(), model::bounded(&r, 52)],
 )]
 #[rustfmt::skip] // keep alignment of c* calculations
 fn square_limbs(mut a: [u64; 5]) -> [u64; 5] {
