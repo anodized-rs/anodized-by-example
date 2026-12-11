@@ -30,5 +30,5 @@ pub mod scalar;
 
 pub mod constants;
 
-/// Mathematical models and specified adapters for the backend.
-pub mod specs;
+/// Shared mathematical models for backend specs.
+pub mod spec_defs;

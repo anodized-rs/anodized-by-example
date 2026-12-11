@@ -1,15 +1,9 @@
-//! Executable mathematical models for the fork's `Proofs/Backend/Serial/U64`
-//! specs. Values are nonnegative unbounded integers; `%` therefore agrees
-//! with Lean's natural-number remainder. These helpers do not use backend
-//! arithmetic to compute their answers.
+//! Executable mathematical models to be used in specs.
+//! These helpers do not use backend arithmetic to compute their answers.
 
 use anodized::arithmetic::int;
 
-pub mod field;
-pub mod scalar;
-
-#[cfg(test)]
-mod tests;
+use crate::field::p;
 
 /// `2^n`, without machine-integer overflow.
 pub fn pow2(n: u32) -> int {
@@ -18,16 +12,6 @@ pub fn pow2(n: u32) -> int {
         r *= 2;
     }
     r
-}
-
-/// Field modulus `p = 2^255 - 19`.
-pub fn p() -> int {
-    pow2(255) - 19
-}
-
-/// Scalar order `L = 2^252 + 27742317777372353535851937790883648493`.
-pub fn l() -> int {
-    pow2(252) + int::from(27742317777372353535851937790883648493u128)
 }
 
 /// Montgomery radix `R = 2^260` (not its residue `constants::R`).

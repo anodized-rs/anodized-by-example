@@ -12,17 +12,20 @@
 //! Field arithmetic modulo \\(p = 2\^{255} - 19\\), using \\(64\\)-bit
 //! limbs with \\(128\\)-bit products.
 
-use crate::specs::{
-    self,
-    bytes,
-    field::{limb_sum, limbs_lt, same, value},
-    p, pow2,
-};
+pub mod spec_defs;
+
+use self::spec_defs::{limb_sum, limbs_lt, same, value};
+use crate::spec_defs::{self as shared, bytes, pow2};
 use anodized::{arithmetic::int, spec};
 use core::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 use subtle::{Choice, ConditionallyNegatable, ConditionallySelectable};
 
-/// Limbs representing the integer 16p, where p is 2^255 - 19. Used in subtraction routines.
+/// Field modulus `p = 2^255 - 19`, as an unbounded integer for specs.
+pub fn p() -> int {
+    pow2(255) - 19
+}
+
+/// Limbs representing 16 times the field modulus [`p()`], used in subtraction routines.
 const SIXTEEN_P: [u64; 5] = [
     36028797018963664u64,
     36028797018963952u64,
@@ -463,7 +466,7 @@ impl FieldElement51 {
     /// # Postcondition
     /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
     ///
-    /// The old/new-state spec is on [`crate::specs::field::negate`].
+    /// The old/new-state spec is on [`crate::field::negate`].
     pub fn negate(&mut self) {
         *self = negate(*self);
     }
@@ -471,7 +474,7 @@ impl FieldElement51 {
     /// Given 64-bit input limbs, reduce to enforce the bound 2^(51 + epsilon) for all
     /// limbs, where epsilon = 1e-10.
     #[inline(always)]
-    #[spec(captures: input_limbs = limbs, ensures: |r| [value(&r) % specs::p() == specs::limbs(&input_limbs, 51) % specs::p(), limbs_lt(&r, 52), value(&r) < 2 * specs::p()])]
+    #[spec(captures: input_limbs = limbs, ensures: |r| [value(&r) % p() == shared::limbs(&input_limbs, 51) % p(), limbs_lt(&r, 52), value(&r) < 2 * p()])]
     fn reduce(mut limbs: [u64; 5]) -> FieldElement51 {
         const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
 
@@ -561,7 +564,7 @@ pub fn from_bytes(input: &[u8; 32]) -> FieldElement51 {
 impl FieldElement51 {
     /// Serialize this `FieldElement51` to a 32-byte array.  The
     /// encoding is canonical.
-    #[spec(ensures: |r| specs::bytes(&r) == value(&self) % specs::p())]
+    #[spec(ensures: |r| shared::bytes(&r) == value(&self) % p())]
     #[rustfmt::skip] // keep alignment of s[*] calculations
     pub fn to_bytes(self) -> [u8; 32] {
         // Let h = limbs[0] + limbs[1]*2^51 + ... + limbs[4]*2^204.
@@ -657,7 +660,7 @@ impl FieldElement51 {
     #[spec(
         requires: [k > 0, limbs_lt(self, 54)],
         captures: exponent = k,
-        ensures: |r| [value(&r) % specs::p() == specs::repeated_square(value(self), exponent), limbs_lt(&r, 52)],
+        ensures: |r| [value(&r) % p() == shared::repeated_square(value(self), exponent), limbs_lt(&r, 52)],
     )]
     pub fn pow2k(&self, mut k: u32) -> FieldElement51 {
         debug_assert!(k > 0);
@@ -688,7 +691,7 @@ impl FieldElement51 {
     /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-11
     #[spec(
         requires: limbs_lt(self, 54),
-        ensures: |r| [value(&r) % specs::p() == value(self) * value(self) % specs::p(), limbs_lt(&r, 52)],
+        ensures: |r| [value(&r) % p() == value(self) * value(self) % p(), limbs_lt(&r, 52)],
     )]
     pub fn square(&self) -> FieldElement51 {
         FieldElement51(square_limbs(self.0))
@@ -703,7 +706,7 @@ impl FieldElement51 {
     /// Each output limb is less than `2^53`.
     #[spec(
         requires: limbs_lt(self, 54),
-        ensures: |r| [value(&r) % specs::p() == 2 * value(self) * value(self) % specs::p(), limbs_lt(&r, 53)],
+        ensures: |r| [value(&r) % p() == 2 * value(self) * value(self) % p(), limbs_lt(&r, 53)],
     )]
     pub fn square2(&self) -> FieldElement51 {
         let mut square = square_limbs(self.0);
@@ -725,9 +728,9 @@ impl FieldElement51 {
 /// Each entry of the output is < 2^(51 + epsilon) where epsilon = 1e-11
 #[inline(always)]
 #[spec(
-    requires: specs::bounded(&a, 54),
+    requires: shared::bounded(&a, 54),
     captures: input_limbs = a,
-    ensures: |r| [specs::limbs(&r, 51) % specs::p() == specs::limbs(&input_limbs, 51) * specs::limbs(&input_limbs, 51) % specs::p(), specs::bounded(&r, 52)],
+    ensures: |r| [shared::limbs(&r, 51) % p() == shared::limbs(&input_limbs, 51) * shared::limbs(&input_limbs, 51) % p(), shared::bounded(&r, 52)],
 )]
 #[rustfmt::skip] // keep alignment of c* calculations
 fn square_limbs(mut a: [u64; 5]) -> [u64; 5] {
