@@ -2,8 +2,8 @@
 
 use anodized::arithmetic::int;
 
-use crate::scalar::Scalar52;
 use crate::model::{bounded, limbs};
+use crate::scalar::Scalar52;
 
 pub fn value(x: &Scalar52) -> int {
     limbs(&x.0, 52)
@@ -26,8 +26,8 @@ pub fn updated_limb(r: &Scalar52, a: &Scalar52, index: usize, new: u64) -> bool 
 mod test {
     use super::*;
     use crate::constants::{self, l};
-    use crate::scalar::{index, index_mut, zero};
     use crate::model::{self, radix};
+    use crate::scalar::{index, index_mut, zero};
     use subtle::Choice;
 
     #[test]
