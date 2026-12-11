@@ -80,17 +80,27 @@ structure core.ops.arith.SubAssign (Self : Type _) (Rhs : Type _) where
 structure core.ops.arith.MulAssign (Self : Type _) (Rhs : Type _) where
   mul_assign : Self → Rhs → Result Self
 
-/-- Trait declaration: [subtle::ConditionallySelectable]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 393:0-393:39
-    Name pattern: [subtle::ConditionallySelectable]
+/-- [e04::conditional::Choice]
+    Source: 'e04/src/conditional.rs', lines 7:0-9:1
     Visibility: public -/
-@[rust_trait "subtle::ConditionallySelectable"
-  (parentClauses := ["coremarkerCopyInst"])]
-structure subtle.ConditionallySelectable (Self : Type _) where
+structure conditional.Choice where
+  flag : Bool
+
+/-- Trait declaration: [e04::conditional::ConditionallySelectable]
+    Source: 'e04/src/conditional.rs', lines 25:0-29:1
+    Visibility: public -/
+structure conditional.ConditionallySelectable (Self : Type _) where
   coremarkerCopyInst : core.marker.Copy Self
-  conditional_select : Self → Self → subtle.Choice → Result Self
-  conditional_assign : Self → Self → subtle.Choice → Result Self
-  conditional_swap : Self → Self → subtle.Choice → Result (Self × Self)
+  conditional_select : Self → Self → conditional.Choice → Result Self
+  conditional_assign : Self → Self → conditional.Choice → Result Self
+  conditional_swap : Self → Self → conditional.Choice → Result (Self ×
+    Self)
+
+/-- Trait declaration: [e04::conditional::ConditionallyNegatable]
+    Source: 'e04/src/conditional.rs', lines 52:0-54:1
+    Visibility: public -/
+structure conditional.ConditionallyNegatable (Self : Type _) where
+  conditional_negate : Self → conditional.Choice → Result Self
 
 /-- [e04::scalar::Scalar52]
     Source: 'e04/src/scalar.rs', lines 25:0-25:34
@@ -430,13 +440,13 @@ def field.__anodized_fn_requires_neg.closure := field.FieldElement51
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{closure}]
     Source: 'e04/src/field.rs', lines 435:17-435:81 -/
 def field.__anodized_fn_ensures_conditional_assign.closure_1.closure :=
-  subtle.Choice × field.FieldElement51 × field.FieldElement51 ×
+  conditional.Choice × field.FieldElement51 × field.FieldElement51 ×
   field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}]
     Source: 'e04/src/field.rs', lines 433:0-436:2 -/
 def field.__anodized_fn_ensures_conditional_assign.closure_1 :=
-  Bool × subtle.Choice × field.FieldElement51 × field.FieldElement51
+  Bool × conditional.Choice × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{closure}]
     Source: 'e04/src/field.rs', lines 433:0-436:2 -/
@@ -447,18 +457,19 @@ def field.__anodized_fn_ensures_conditional_assign.closure :=
 /-- [e04::field::__anodized_fn_requires_conditional_assign::{closure}]
     Source: 'e04/src/field.rs', lines 434:14-434:37 -/
 @[reducible]
-def field.__anodized_fn_requires_conditional_assign.closure := subtle.Choice
+def field.__anodized_fn_requires_conditional_assign.closure :=
+  conditional.Choice
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{closure}]
     Source: 'e04/src/field.rs', lines 410:24-416:5 -/
 def field.__anodized_fn_ensures_conditional_swap.closure_1.closure :=
-  subtle.Choice × field.FieldElement51 × field.FieldElement51 ×
+  conditional.Choice × field.FieldElement51 × field.FieldElement51 ×
   field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}]
     Source: 'e04/src/field.rs', lines 408:0-417:2 -/
 def field.__anodized_fn_ensures_conditional_swap.closure_1 :=
-  Bool × subtle.Choice × field.FieldElement51 × field.FieldElement51
+  Bool × conditional.Choice × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{closure}]
     Source: 'e04/src/field.rs', lines 408:0-417:2 -/
@@ -469,18 +480,18 @@ def field.__anodized_fn_ensures_conditional_swap.closure :=
 /-- [e04::field::__anodized_fn_requires_conditional_swap::{closure}]
     Source: 'e04/src/field.rs', lines 409:14-409:37 -/
 @[reducible]
-def field.__anodized_fn_requires_conditional_swap.closure := subtle.Choice
+def field.__anodized_fn_requires_conditional_swap.closure := conditional.Choice
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{closure}]
     Source: 'e04/src/field.rs', lines 395:17-395:80 -/
 def field.__anodized_fn_ensures_conditional_select.closure_1.closure :=
-  subtle.Choice × field.FieldElement51 × field.FieldElement51 ×
+  conditional.Choice × field.FieldElement51 × field.FieldElement51 ×
   field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{closure#1}]
     Source: 'e04/src/field.rs', lines 393:0-396:2 -/
 def field.__anodized_fn_ensures_conditional_select.closure_1 :=
-  Bool × subtle.Choice × field.FieldElement51 × field.FieldElement51
+  Bool × conditional.Choice × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{closure}]
     Source: 'e04/src/field.rs', lines 393:0-396:2 -/
@@ -491,7 +502,8 @@ def field.__anodized_fn_ensures_conditional_select.closure :=
 /-- [e04::field::__anodized_fn_requires_conditional_select::{closure}]
     Source: 'e04/src/field.rs', lines 394:14-394:37 -/
 @[reducible]
-def field.__anodized_fn_requires_conditional_select.closure := subtle.Choice
+def field.__anodized_fn_requires_conditional_select.closure :=
+  conditional.Choice
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{closure}]
     Source: 'e04/src/field.rs', lines 452:0-464:2 -/
@@ -502,17 +514,18 @@ def field.__anodized_fn_ensures_conditional_negate.closure :=
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}]
     Source: 'e04/src/field.rs', lines 452:0-464:2 -/
 def field.__anodized_fn_ensures_conditional_negate.closure_1 :=
-  Bool × subtle.Choice × field.FieldElement51
+  Bool × conditional.Choice × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{closure}]
     Source: 'e04/src/field.rs', lines 457:17-463:5 -/
 def field.__anodized_fn_ensures_conditional_negate.closure_1.closure :=
-  subtle.Choice × field.FieldElement51 × field.FieldElement51
+  conditional.Choice × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate::{closure#1}]
     Source: 'e04/src/field.rs', lines 455:8-455:31 -/
 @[reducible]
-def field.__anodized_fn_requires_conditional_negate.closure_1 := subtle.Choice
+def field.__anodized_fn_requires_conditional_negate.closure_1 :=
+  conditional.Choice
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate::{closure}]
     Source: 'e04/src/field.rs', lines 454:8-454:24 -/
@@ -1271,12 +1284,12 @@ def scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure :=
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}]
     Source: 'e04/src/scalar.rs', lines 290:8-294:9 -/
 def scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure :=
-  subtle.Choice × scalar.Scalar52 × scalar.Scalar52
+  conditional.Choice × scalar.Scalar52 × scalar.Scalar52
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}]
     Source: 'e04/src/scalar.rs', lines 283:0-296:2 -/
 def scalar.__anodized_fn_ensures_conditional_add_l.closure_2 :=
-  Bool × subtle.Choice × scalar.Scalar52
+  Bool × conditional.Choice × scalar.Scalar52
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}]
     Source: 'e04/src/scalar.rs', lines 289:8-289:24 -/
@@ -1298,7 +1311,8 @@ def scalar.__anodized_fn_ensures_conditional_add_l.closure :=
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{closure#1}]
     Source: 'e04/src/scalar.rs', lines 286:8-286:34 -/
 @[reducible]
-def scalar.__anodized_fn_requires_conditional_add_l.closure_1 := subtle.Choice
+def scalar.__anodized_fn_requires_conditional_add_l.closure_1 :=
+  conditional.Choice
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}]
     Source: 'e04/src/scalar.rs', lines 285:8-285:24 -/

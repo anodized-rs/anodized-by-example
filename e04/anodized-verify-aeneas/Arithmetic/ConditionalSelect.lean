@@ -1,6 +1,6 @@
 module
 public import Arithmetic.Model
-public import Arithmetic.External
+public import Arithmetic.Conditional
 public import Mathlib.Tactic.ReduceModChar
 public section
 
@@ -18,10 +18,9 @@ private theorem Aeneas.Std.Array.make_getElem_five {α : Type} (a : Array α 5#u
 
 namespace e04.field
 @[step]
-theorem conditional_select_spec (a b : FieldElement51) (choice : subtle.Choice)
-    (hchoice : choice.IsValid) :
+theorem conditional_select_spec (a b : FieldElement51) (choice : conditional.Choice) :
     conditional_select a b choice ⦃ (r : FieldElement51) =>
-      (choice.byte = 0#u8 → r = a) ∧ (choice.byte = 1#u8 → r = b) ⦄ := by
+      (choice.flag = false → r = a) ∧ (choice.flag = true → r = b) ⦄ := by
   unfold conditional_select
   step*
   constructor

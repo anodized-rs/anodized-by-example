@@ -8,6 +8,10 @@ public import translation.Types
 open Aeneas Aeneas.Std e04
 open anodized_logic.arithmetic (int)
 
+/-- The optimizer barrier returns its input. -/
+@[rust_fun "core::hint::black_box"]
+def core.hint.black_box {T : Type _} (x : T) : Result T := Result.ok x
+
 @[rust_fun
   "core::iter::range::{core::iter::traits::iterator::Iterator<core::ops::range::Range<@A>, @A>}::rev"]
 axiom core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.rev
@@ -119,43 +123,3 @@ noncomputable def anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul 
 noncomputable def anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem :
     int → int → Result int :=
   Anodized.logic.rem
-
-@[rust_fun "subtle::{subtle::Choice}::unwrap_u8"]
-axiom subtle.Choice.unwrap_u8 : subtle.Choice → Result Std.U8
-
-@[rust_fun "subtle::{core::convert::From<subtle::Choice, u8>}::from"]
-axiom subtle.Choice.Insts.CoreConvertFromU8.from
-  : Std.U8 → Result subtle.Choice
-
-@[trait_default, rust_fun
-  "subtle::ConditionallySelectable::conditional_assign"]
-axiom subtle.ConditionallySelectable.conditional_assign.default
-  {Self : Type _} (ConditionallySelectableInst : subtle.ConditionallySelectable
-  Self) :
-  Self → Self → subtle.Choice → Result Self
-
-@[trait_default, rust_fun "subtle::ConditionallySelectable::conditional_swap"]
-axiom subtle.ConditionallySelectable.conditional_swap.default
-  {Self : Type _} (ConditionallySelectableInst : subtle.ConditionallySelectable
-  Self) :
-  Self → Self → subtle.Choice → Result (Self × Self)
-
-@[rust_fun
-  "subtle::{subtle::ConditionallySelectable<u64>}::conditional_select"]
-axiom U64.Insts.SubtleConditionallySelectable.conditional_select
-  : Std.U64 → Std.U64 → subtle.Choice → Result Std.U64
-
-@[rust_fun "subtle::{subtle::ConditionallySelectable<u64>}::conditional_swap"]
-axiom U64.Insts.SubtleConditionallySelectable.conditional_swap
-  : Std.U64 → Std.U64 → subtle.Choice → Result (Std.U64 × Std.U64)
-
-@[rust_fun
-  "subtle::{subtle::ConditionallySelectable<u64>}::conditional_assign"]
-axiom U64.Insts.SubtleConditionallySelectable.conditional_assign
-  : Std.U64 → Std.U64 → subtle.Choice → Result Std.U64
-
-@[rust_fun "subtle::{subtle::ConditionallyNegatable<@T>}::conditional_negate"]
-axiom subtle.ConditionallyNegatable.Blanket.conditional_negate
-  {T : Type _} (ConditionallySelectableInst : subtle.ConditionallySelectable T)
-  (coreopsarithNegShared0TTInst : core.ops.arith.Neg T T) :
-  T → subtle.Choice → Result T

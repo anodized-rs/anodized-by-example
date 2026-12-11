@@ -271,28 +271,28 @@ recall fn_pre_implies_post_field_negate :
 
 /-- The extracted precondition implies the postcondition for `e04.field.conditional_select`. -/
 recall fn_pre_implies_post_field_conditional_select :
-  ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : subtle.Choice),
+  ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : conditional.Choice),
     field.__anodized_fn_requires_conditional_select a b choice = ok true →
     field.conditional_select a b choice ⦃ result =>
       field.__anodized_fn_ensures_conditional_select a b choice result = ok true ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.conditional_assign`. -/
 recall fn_pre_implies_post_field_conditional_assign :
-  ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : subtle.Choice),
+  ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : conditional.Choice),
     field.__anodized_fn_requires_conditional_assign a b choice = ok true →
     field.conditional_assign a b choice ⦃ result =>
       field.__anodized_fn_ensures_conditional_assign a b choice result = ok true ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.conditional_swap`. -/
 recall fn_pre_implies_post_field_conditional_swap :
-  ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : subtle.Choice),
+  ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : conditional.Choice),
     field.__anodized_fn_requires_conditional_swap a b choice = ok true →
     field.conditional_swap a b choice ⦃ result =>
       field.__anodized_fn_ensures_conditional_swap a b choice result = ok true ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.conditional_negate`. -/
 recall fn_pre_implies_post_field_conditional_negate :
-  ∀ (a : field.FieldElement51) (choice : subtle.Choice),
+  ∀ (a : field.FieldElement51) (choice : conditional.Choice),
     field.__anodized_fn_requires_conditional_negate a choice = ok true →
     field.conditional_negate a choice ⦃ result =>
       field.__anodized_fn_ensures_conditional_negate a choice result = ok true ⦄
@@ -324,7 +324,7 @@ recall fn_pre_implies_post_scalar_shr1_assign :
 
 /-- The extracted precondition implies the postcondition for `e04.scalar.conditional_add_l`. -/
 recall fn_pre_implies_post_scalar_conditional_add_l :
-  ∀ (a : scalar.Scalar52) (condition : subtle.Choice),
+  ∀ (a : scalar.Scalar52) (condition : conditional.Choice),
     scalar.__anodized_fn_requires_conditional_add_l a condition = ok true →
     scalar.conditional_add_l a condition ⦃ result =>
       scalar.__anodized_fn_ensures_conditional_add_l a condition result = ok true ⦄

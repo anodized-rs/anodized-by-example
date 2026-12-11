@@ -21,6 +21,13 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open e04
 
+/-- [core::hint::black_box]:
+    Source: '/rustc/library/core/src/hint.rs', lines 490:0-490:40
+    Name pattern: [core::hint::black_box]
+    Visibility: public -/
+@[rust_fun "core::hint::black_box"]
+axiom core.hint.black_box {T : Type _} : T → Result T
+
 /-- [core::iter::range::{impl core::iter::traits::iterator::Iterator<A> for core::ops::range::Range<A>}::rev]:
     Source: '/rustc/library/core/src/iter/range.rs', lines 1184:0-1184:73
     Name pattern: [core::iter::range::{core::iter::traits::iterator::Iterator<core::ops::range::Range<@A>, @A>}::rev]
@@ -211,76 +218,4 @@ axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
     anodized_logic.arithmetic.int
-
-/-- [subtle::{subtle::Choice}::unwrap_u8]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 133:4-133:33
-    Name pattern: [subtle::{subtle::Choice}::unwrap_u8]
-    Visibility: public -/
-@[rust_fun "subtle::{subtle::Choice}::unwrap_u8"]
-axiom subtle.Choice.unwrap_u8 : subtle.Choice → Result Std.U8
-
-/-- [subtle::{impl core::convert::From<u8> for subtle::Choice}::from]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 238:4-238:32
-    Name pattern: [subtle::{core::convert::From<subtle::Choice, u8>}::from]
-    Visibility: public -/
-@[rust_fun "subtle::{core::convert::From<subtle::Choice, u8>}::from"]
-axiom subtle.Choice.Insts.CoreConvertFromU8.from
-  : Std.U8 → Result subtle.Choice
-
-/-- [subtle::ConditionallySelectable::conditional_assign]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 442:4-442:66
-    Name pattern: [subtle::ConditionallySelectable::conditional_assign]
-    Visibility: public -/
-@[trait_default, rust_fun
-  "subtle::ConditionallySelectable::conditional_assign"]
-axiom subtle.ConditionallySelectable.conditional_assign.default
-  {Self : Type _} (ConditionallySelectableInst : subtle.ConditionallySelectable
-  Self) :
-  Self → Self → subtle.Choice → Result Self
-
-/-- [subtle::ConditionallySelectable::conditional_swap]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 469:4-469:67
-    Name pattern: [subtle::ConditionallySelectable::conditional_swap]
-    Visibility: public -/
-@[trait_default, rust_fun "subtle::ConditionallySelectable::conditional_swap"]
-axiom subtle.ConditionallySelectable.conditional_swap.default
-  {Self : Type _} (ConditionallySelectableInst : subtle.ConditionallySelectable
-  Self) :
-  Self → Self → subtle.Choice → Result (Self × Self)
-
-/-- [subtle::{impl subtle::ConditionallySelectable for u64}::conditional_select]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 513:12-513:77; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 544:0-544:47
-    Name pattern: [subtle::{subtle::ConditionallySelectable<u64>}::conditional_select]
-    Visibility: public -/
-@[rust_fun
-  "subtle::{subtle::ConditionallySelectable<u64>}::conditional_select"]
-axiom U64.Insts.SubtleConditionallySelectable.conditional_select
-  : Std.U64 → Std.U64 → subtle.Choice → Result Std.U64
-
-/-- [subtle::{impl subtle::ConditionallySelectable for u64}::conditional_swap]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 529:12-529:75; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 544:0-544:47
-    Name pattern: [subtle::{subtle::ConditionallySelectable<u64>}::conditional_swap]
-    Visibility: public -/
-@[rust_fun "subtle::{subtle::ConditionallySelectable<u64>}::conditional_swap"]
-axiom U64.Insts.SubtleConditionallySelectable.conditional_swap
-  : Std.U64 → Std.U64 → subtle.Choice → Result (Std.U64 × Std.U64)
-
-/-- [subtle::{impl subtle::ConditionallySelectable for u64}::conditional_assign]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 521:12-521:74; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 544:0-544:47
-    Name pattern: [subtle::{subtle::ConditionallySelectable<u64>}::conditional_assign]
-    Visibility: public -/
-@[rust_fun
-  "subtle::{subtle::ConditionallySelectable<u64>}::conditional_assign"]
-axiom U64.Insts.SubtleConditionallySelectable.conditional_assign
-  : Std.U64 → Std.U64 → subtle.Choice → Result Std.U64
-
-/-- [subtle::{impl subtle::ConditionallyNegatable for T}::conditional_negate]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 620:4-620:52
-    Name pattern: [subtle::{subtle::ConditionallyNegatable<@T>}::conditional_negate]
-    Visibility: public -/
-@[rust_fun "subtle::{subtle::ConditionallyNegatable<@T>}::conditional_negate"]
-axiom subtle.ConditionallyNegatable.Blanket.conditional_negate
-  {T : Type _} (ConditionallySelectableInst : subtle.ConditionallySelectable T)
-  (coreopsarithNegShared0TTInst : core.ops.arith.Neg T T) :
-  T → subtle.Choice → Result T
 

@@ -61,6 +61,128 @@ def anodized.__.eval_once
   := do
   coreopsfunctionFnOnceT1TupleTInst.call_once closure ()
 
+/-- [e04::conditional::{impl core::clone::Clone for e04::conditional::Choice}::clone]:
+    Source: 'e04/src/conditional.rs', lines 6:9-6:14
+    Visibility: public -/
+def conditional.Choice.Insts.CoreCloneClone.clone
+  (self : conditional.Choice) : Result conditional.Choice := do
+  ok self
+
+/-- Trait implementation: [e04::conditional::{impl core::clone::Clone for e04::conditional::Choice}]
+    Source: 'e04/src/conditional.rs', lines 6:9-6:14 -/
+@[reducible]
+def conditional.Choice.Insts.CoreCloneClone : core.clone.Clone
+  conditional.Choice := {
+  clone := conditional.Choice.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [e04::conditional::{impl core::marker::Copy for e04::conditional::Choice}]
+    Source: 'e04/src/conditional.rs', lines 6:16-6:20 -/
+@[reducible]
+def conditional.Choice.Insts.CoreMarkerCopy : core.marker.Copy
+  conditional.Choice := {
+  cloneInst := conditional.Choice.Insts.CoreCloneClone
+}
+
+/-- [e04::conditional::{impl core::convert::From<bool> for e04::conditional::Choice}::from]:
+    Source: 'e04/src/conditional.rs', lines 13:4-15:5
+    Visibility: public -/
+def conditional.Choice.Insts.CoreConvertFromBool.from
+  (flag : Bool) : Result conditional.Choice := do
+  ok { flag }
+
+/-- Trait implementation: [e04::conditional::{impl core::convert::From<bool> for e04::conditional::Choice}]
+    Source: 'e04/src/conditional.rs', lines 11:0-16:1 -/
+@[reducible]
+def conditional.Choice.Insts.CoreConvertFromBool : core.convert.From
+  conditional.Choice Bool := {
+  «from» := conditional.Choice.Insts.CoreConvertFromBool.from
+}
+
+/-- [e04::conditional::{e04::conditional::Choice}::unwrap_u8]:
+    Source: 'e04/src/conditional.rs', lines 20:4-22:5
+    Visibility: public -/
+def conditional.Choice.unwrap_u8
+  (self : conditional.Choice) : Result Std.U8 := do
+  ok (UScalar.cast_fromBool .U8 self.flag)
+
+/-- [e04::conditional::{impl e04::conditional::ConditionallySelectable for u64}::conditional_select]:
+    Source: 'e04/src/conditional.rs', lines 33:4-37:5
+    Visibility: public -/
+def U64.Insts.E04ConditionalConditionallySelectable.conditional_select
+  (a : Std.U64) (b : Std.U64) (choice : conditional.Choice) :
+  Result Std.U64
+  := do
+  let i ← lift (UScalar.cast_fromBool .U64 choice.flag)
+  let bit ← core.hint.black_box i
+  let mask ← lift (core.num.U64.wrapping_sub 0#u64 bit)
+  let i1 ← lift (a ^^^ b)
+  let i2 ← lift (mask &&& i1)
+  ok (a ^^^ i2)
+
+/-- [e04::conditional::{impl e04::conditional::ConditionallySelectable for u64}::conditional_swap]:
+    Source: 'e04/src/conditional.rs', lines 45:4-49:5
+    Visibility: public -/
+def U64.Insts.E04ConditionalConditionallySelectable.conditional_swap
+  (a : Std.U64) (b : Std.U64) (choice : conditional.Choice) :
+  Result (Std.U64 × Std.U64)
+  := do
+  let i ← lift (a ^^^ b)
+  let difference ←
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_select 0#u64 i
+      choice
+  let a1 ← lift (a ^^^ difference)
+  let b1 ← lift (b ^^^ difference)
+  ok (a1, b1)
+
+/-- [e04::conditional::{impl e04::conditional::ConditionallySelectable for u64}::conditional_assign]:
+    Source: 'e04/src/conditional.rs', lines 40:4-42:5
+    Visibility: public -/
+def U64.Insts.E04ConditionalConditionallySelectable.conditional_assign
+  (self : Std.U64) (other : Std.U64) (choice : conditional.Choice) :
+  Result Std.U64
+  := do
+  U64.Insts.E04ConditionalConditionallySelectable.conditional_select self other
+    choice
+
+/-- Trait implementation: [e04::conditional::{impl e04::conditional::ConditionallySelectable for u64}]
+    Source: 'e04/src/conditional.rs', lines 31:0-50:1 -/
+@[reducible]
+def U64.Insts.E04ConditionalConditionallySelectable :
+  conditional.ConditionallySelectable Std.U64 := {
+  coremarkerCopyInst := core.marker.CopyU64
+  conditional_select :=
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_select
+  conditional_assign :=
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_assign
+  conditional_swap :=
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_swap
+}
+
+/-- [e04::conditional::{impl e04::conditional::ConditionallyNegatable for T}::conditional_negate]:
+    Source: 'e04/src/conditional.rs', lines 61:4-64:5
+    Visibility: public -/
+def conditional.ConditionallyNegatable.Blanket.conditional_negate
+  {T : Type _} (ConditionallySelectableInst :
+  conditional.ConditionallySelectable T) (coreopsarithNegShared0TTInst :
+  core.ops.arith.Neg T T) (self : T) (choice : conditional.Choice) :
+  Result T
+  := do
+  let negated ← coreopsarithNegShared0TTInst.neg self
+  ConditionallySelectableInst.conditional_assign self negated choice
+
+/-- Trait implementation: [e04::conditional::{impl e04::conditional::ConditionallyNegatable for T}]
+    Source: 'e04/src/conditional.rs', lines 56:0-65:1 -/
+@[reducible]
+def conditional.ConditionallyNegatable.Blanket {T : Type _}
+  (ConditionallySelectableInst : conditional.ConditionallySelectable T)
+  (coreopsarithNegSharedTTInst : core.ops.arith.Neg T T) :
+  conditional.ConditionallyNegatable T := {
+  conditional_negate :=
+    conditional.ConditionallyNegatable.Blanket.conditional_negate
+    ConditionallySelectableInst coreopsarithNegSharedTTInst
+}
+
 /-- [e04::model::pow2]: loop body 0:
     Source: 'e04/src/model.rs', lines 11:4-13:5
     Visibility: public -/
@@ -5212,7 +5334,7 @@ def
   Result Bool
   := do
   let (c1, fe, fe1, fe2) := c
-  let i ← subtle.Choice.unwrap_u8 c1
+  let i ← conditional.Choice.unwrap_u8 c1
   if i = 0#u8
   then field_model.same fe fe1
   else field_model.same fe fe2
@@ -5394,7 +5516,7 @@ def
     Source: 'e04/src/field.rs', lines 433:0-436:2 -/
 def field.__anodized_fn_ensures_conditional_assign
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) (__anodized_output : field.FieldElement51) :
+  (choice : conditional.Choice) (__anodized_output : field.FieldElement51) :
   Result Bool
   := do
   let __anodized_output1 ←
@@ -5414,7 +5536,7 @@ def
   (c : field.__anodized_fn_requires_conditional_assign.closure) (_ : Unit) :
   Result Bool
   := do
-  let i ← subtle.Choice.unwrap_u8 c
+  let i ← conditional.Choice.unwrap_u8 c
   ok (i <= 1#u8)
 
 /-- [e04::field::__anodized_fn_requires_conditional_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_assign::{closure}<'_0>}::call_mut]:
@@ -5483,7 +5605,7 @@ def
     Source: 'e04/src/field.rs', lines 433:0-436:2 -/
 def field.__anodized_fn_requires_conditional_assign
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) :
+  (choice : conditional.Choice) :
   Result Bool
   := do
   anodized.__.eval
@@ -5494,42 +5616,48 @@ def field.__anodized_fn_requires_conditional_assign
     Source: 'e04/src/field.rs', lines 437:0-445:1 -/
 def field.conditional_assign
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) :
+  (choice : conditional.Choice) :
   Result field.FieldElement51
   := do
   let (i, index_mut_back) ← Array.index_mut_usize a 0#usize
   let i1 ← Array.index_usize b 0#usize
   let i2 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_assign i i1 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_assign i i1
+      choice
   let a1 := index_mut_back i2
   let (i3, index_mut_back1) ← Array.index_mut_usize a1 1#usize
   let i4 ← Array.index_usize b 1#usize
   let i5 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_assign i3 i4 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_assign i3 i4
+      choice
   let a2 := index_mut_back1 i5
   let (i6, index_mut_back2) ← Array.index_mut_usize a2 2#usize
   let i7 ← Array.index_usize b 2#usize
   let i8 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_assign i6 i7 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_assign i6 i7
+      choice
   let a3 := index_mut_back2 i8
   let (i9, index_mut_back3) ← Array.index_mut_usize a3 3#usize
   let i10 ← Array.index_usize b 3#usize
   let i11 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_assign i9 i10 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_assign i9 i10
+      choice
   let a4 := index_mut_back3 i11
   let (i12, index_mut_back4) ← Array.index_mut_usize a4 4#usize
   let i13 ← Array.index_usize b 4#usize
   let i14 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_assign i12 i13 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_assign i12 i13
+      choice
   let a5 := index_mut_back4 i14
   ok a5
 
-/-- [e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}::conditional_assign]:
+/-- [e04::field::{impl e04::conditional::ConditionallySelectable for e04::field::FieldElement51}::conditional_assign]:
     Source: 'e04/src/field.rs', lines 387:4-389:5
     Visibility: public -/
-def field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_assign
+def
+  field.FieldElement51.Insts.E04ConditionalConditionallySelectable.conditional_assign
   (self : field.FieldElement51) (other : field.FieldElement51)
-  (choice : subtle.Choice) :
+  (choice : conditional.Choice) :
   Result field.FieldElement51
   := do
   field.conditional_assign self other choice
@@ -5543,7 +5671,7 @@ def
   Result Bool
   := do
   let (c1, fe, fe1, fe2, fe3) := c
-  let i ← subtle.Choice.unwrap_u8 c1
+  let i ← conditional.Choice.unwrap_u8 c1
   if i = 0#u8
   then
     let b ← field_model.same fe fe1
@@ -5733,7 +5861,7 @@ def
     Source: 'e04/src/field.rs', lines 408:0-417:2 -/
 def field.__anodized_fn_ensures_conditional_swap
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice)
+  (choice : conditional.Choice)
   (__anodized_output : (field.FieldElement51 × field.FieldElement51)) :
   Result Bool
   := do
@@ -5754,7 +5882,7 @@ def
   (c : field.__anodized_fn_requires_conditional_swap.closure) (_ : Unit) :
   Result Bool
   := do
-  let i ← subtle.Choice.unwrap_u8 c
+  let i ← conditional.Choice.unwrap_u8 c
   ok (i <= 1#u8)
 
 /-- [e04::field::__anodized_fn_requires_conditional_swap::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_swap::{closure}<'_0>}::call_mut]:
@@ -5822,7 +5950,7 @@ def
     Source: 'e04/src/field.rs', lines 408:0-417:2 -/
 def field.__anodized_fn_requires_conditional_swap
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) :
+  (choice : conditional.Choice) :
   Result Bool
   := do
   anodized.__.eval
@@ -5833,47 +5961,53 @@ def field.__anodized_fn_requires_conditional_swap
     Source: 'e04/src/field.rs', lines 418:0-430:1 -/
 def field.conditional_swap
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) :
+  (choice : conditional.Choice) :
   Result (field.FieldElement51 × field.FieldElement51)
   := do
   let (i, index_mut_back) ← Array.index_mut_usize a 0#usize
   let (i1, index_mut_back1) ← Array.index_mut_usize b 0#usize
   let (i2, i3) ←
-    U64.Insts.SubtleConditionallySelectable.conditional_swap i i1 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_swap i i1
+      choice
   let a1 := index_mut_back i2
   let (i4, index_mut_back2) ← Array.index_mut_usize a1 1#usize
   let a2 := index_mut_back1 i3
   let (i5, index_mut_back3) ← Array.index_mut_usize a2 1#usize
   let (i6, i7) ←
-    U64.Insts.SubtleConditionallySelectable.conditional_swap i4 i5 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_swap i4 i5
+      choice
   let a3 := index_mut_back2 i6
   let (i8, index_mut_back4) ← Array.index_mut_usize a3 2#usize
   let a4 := index_mut_back3 i7
   let (i9, index_mut_back5) ← Array.index_mut_usize a4 2#usize
   let (i10, i11) ←
-    U64.Insts.SubtleConditionallySelectable.conditional_swap i8 i9 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_swap i8 i9
+      choice
   let a5 := index_mut_back4 i10
   let (i12, index_mut_back6) ← Array.index_mut_usize a5 3#usize
   let a6 := index_mut_back5 i11
   let (i13, index_mut_back7) ← Array.index_mut_usize a6 3#usize
   let (i14, i15) ←
-    U64.Insts.SubtleConditionallySelectable.conditional_swap i12 i13 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_swap i12 i13
+      choice
   let a7 := index_mut_back6 i14
   let (i16, index_mut_back8) ← Array.index_mut_usize a7 4#usize
   let a8 := index_mut_back7 i15
   let (i17, index_mut_back9) ← Array.index_mut_usize a8 4#usize
   let (i18, i19) ←
-    U64.Insts.SubtleConditionallySelectable.conditional_swap i16 i17 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_swap i16 i17
+      choice
   let a9 := index_mut_back8 i18
   let a10 := index_mut_back9 i19
   ok (a9, a10)
 
-/-- [e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}::conditional_swap]:
+/-- [e04::field::{impl e04::conditional::ConditionallySelectable for e04::field::FieldElement51}::conditional_swap]:
     Source: 'e04/src/field.rs', lines 381:4-383:5
     Visibility: public -/
-def field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_swap
+def
+  field.FieldElement51.Insts.E04ConditionalConditionallySelectable.conditional_swap
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) :
+  (choice : conditional.Choice) :
   Result (field.FieldElement51 × field.FieldElement51)
   := do
   field.conditional_swap a b choice
@@ -5887,7 +6021,7 @@ def
   Result Bool
   := do
   let (c1, fe, fe1, fe2) := c
-  let i ← subtle.Choice.unwrap_u8 c1
+  let i ← conditional.Choice.unwrap_u8 c1
   if i = 0#u8
   then field_model.same fe fe1
   else field_model.same fe fe2
@@ -6069,7 +6203,7 @@ def
     Source: 'e04/src/field.rs', lines 393:0-396:2 -/
 def field.__anodized_fn_ensures_conditional_select
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) (__anodized_output : field.FieldElement51) :
+  (choice : conditional.Choice) (__anodized_output : field.FieldElement51) :
   Result Bool
   := do
   let __anodized_output1 ←
@@ -6089,7 +6223,7 @@ def
   (c : field.__anodized_fn_requires_conditional_select.closure) (_ : Unit) :
   Result Bool
   := do
-  let i ← subtle.Choice.unwrap_u8 c
+  let i ← conditional.Choice.unwrap_u8 c
   ok (i <= 1#u8)
 
 /-- [e04::field::__anodized_fn_requires_conditional_select::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_select::{closure}<'_0>}::call_mut]:
@@ -6158,7 +6292,7 @@ def
     Source: 'e04/src/field.rs', lines 393:0-396:2 -/
 def field.__anodized_fn_requires_conditional_select
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) :
+  (choice : conditional.Choice) :
   Result Bool
   := do
   anodized.__.eval
@@ -6169,53 +6303,59 @@ def field.__anodized_fn_requires_conditional_select
     Source: 'e04/src/field.rs', lines 397:0-405:1 -/
 def field.conditional_select
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) :
+  (choice : conditional.Choice) :
   Result field.FieldElement51
   := do
   let i ← Array.index_usize a 0#usize
   let i1 ← Array.index_usize b 0#usize
   let i2 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_select i i1 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_select i i1
+      choice
   let i3 ← Array.index_usize a 1#usize
   let i4 ← Array.index_usize b 1#usize
   let i5 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_select i3 i4 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_select i3 i4
+      choice
   let i6 ← Array.index_usize a 2#usize
   let i7 ← Array.index_usize b 2#usize
   let i8 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_select i6 i7 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_select i6 i7
+      choice
   let i9 ← Array.index_usize a 3#usize
   let i10 ← Array.index_usize b 3#usize
   let i11 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_select i9 i10 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_select i9 i10
+      choice
   let i12 ← Array.index_usize a 4#usize
   let i13 ← Array.index_usize b 4#usize
   let i14 ←
-    U64.Insts.SubtleConditionallySelectable.conditional_select i12 i13 choice
+    U64.Insts.E04ConditionalConditionallySelectable.conditional_select i12 i13
+      choice
   ok (Array.make 5#usize [ i2, i5, i8, i11, i14 ])
 
-/-- [e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}::conditional_select]:
+/-- [e04::field::{impl e04::conditional::ConditionallySelectable for e04::field::FieldElement51}::conditional_select]:
     Source: 'e04/src/field.rs', lines 371:4-377:5
     Visibility: public -/
-def field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_select
+def
+  field.FieldElement51.Insts.E04ConditionalConditionallySelectable.conditional_select
   (a : field.FieldElement51) (b : field.FieldElement51)
-  (choice : subtle.Choice) :
+  (choice : conditional.Choice) :
   Result field.FieldElement51
   := do
   field.conditional_select a b choice
 
-/-- Trait implementation: [e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}]
+/-- Trait implementation: [e04::field::{impl e04::conditional::ConditionallySelectable for e04::field::FieldElement51}]
     Source: 'e04/src/field.rs', lines 368:0-390:1 -/
 @[reducible]
-def field.FieldElement51.Insts.SubtleConditionallySelectable :
-  subtle.ConditionallySelectable field.FieldElement51 := {
+def field.FieldElement51.Insts.E04ConditionalConditionallySelectable :
+  conditional.ConditionallySelectable field.FieldElement51 := {
   coremarkerCopyInst := field.FieldElement51.Insts.CoreMarkerCopy
   conditional_select :=
-    field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_select
+    field.FieldElement51.Insts.E04ConditionalConditionallySelectable.conditional_select
   conditional_assign :=
-    field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_assign
+    field.FieldElement51.Insts.E04ConditionalConditionallySelectable.conditional_assign
   conditional_swap :=
-    field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_swap
+    field.FieldElement51.Insts.E04ConditionalConditionallySelectable.conditional_swap
 }
 
 /-- [e04::field::__anodized_fn_qualifiers_conditional_select]
@@ -6263,7 +6403,7 @@ def
   Result Bool
   := do
   let (c1, fe, fe1) := c
-  let i ← subtle.Choice.unwrap_u8 c1
+  let i ← conditional.Choice.unwrap_u8 c1
   if i = 0#u8
   then field_model.same fe fe1
   else
@@ -6441,7 +6581,7 @@ def
   (c : field.__anodized_fn_requires_conditional_negate.closure_1) (_ : Unit) :
   Result Bool
   := do
-  let i ← subtle.Choice.unwrap_u8 c
+  let i ← conditional.Choice.unwrap_u8 c
   ok (i <= 1#u8)
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure#1}<'_0>}::call_mut]:
@@ -6580,7 +6720,7 @@ def
 /-- [e04::field::__anodized_fn_requires_conditional_negate]:
     Source: 'e04/src/field.rs', lines 452:0-464:2 -/
 def field.__anodized_fn_requires_conditional_negate
-  (a : field.FieldElement51) (choice : subtle.Choice) : Result Bool := do
+  (a : field.FieldElement51) (choice : conditional.Choice) : Result Bool := do
   let __anodized_pre ←
     anodized.__.eval
       field.__anodized_fn_requires_conditional_negate.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -6595,7 +6735,7 @@ def field.__anodized_fn_requires_conditional_negate
 /-- [e04::field::__anodized_fn_ensures_conditional_negate]:
     Source: 'e04/src/field.rs', lines 452:0-464:2 -/
 def field.__anodized_fn_ensures_conditional_negate
-  (a : field.FieldElement51) (choice : subtle.Choice)
+  (a : field.FieldElement51) (choice : conditional.Choice)
   (__anodized_output : field.FieldElement51) :
   Result Bool
   := do
@@ -6617,11 +6757,11 @@ def field.__anodized_fn_qualifiers_conditional_negate : Std.U32 := 0#u32
 /-- [e04::field::conditional_negate]:
     Source: 'e04/src/field.rs', lines 465:0-469:1 -/
 def field.conditional_negate
-  (a : field.FieldElement51) (choice : subtle.Choice) :
+  (a : field.FieldElement51) (choice : conditional.Choice) :
   Result field.FieldElement51
   := do
-  subtle.ConditionallyNegatable.Blanket.conditional_negate
-    field.FieldElement51.Insts.SubtleConditionallySelectable
+  conditional.ConditionallyNegatable.Blanket.conditional_negate
+    field.FieldElement51.Insts.E04ConditionalConditionallySelectable
     Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51 a choice
 
 /-- [e04::field::{e04::field::FieldElement51}::from_limbs]:
@@ -15286,7 +15426,7 @@ def scalar.Scalar52.__anodized_fn_ensures_sub
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_conditional_add_l]:
     Source: 'e04/src/scalar.rs', lines 85:0-85:7 -/
 def scalar.Scalar52.__anodized_fn_requires_conditional_add_l
-  (self : scalar.Scalar52) (condition : subtle.Choice) :
+  (self : scalar.Scalar52) (condition : conditional.Choice) :
   Result (Bool × scalar.Scalar52)
   := do
   ok (true, self)
@@ -15294,7 +15434,7 @@ def scalar.Scalar52.__anodized_fn_requires_conditional_add_l
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_conditional_add_l]:
     Source: 'e04/src/scalar.rs', lines 85:0-85:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_conditional_add_l
-  (self : scalar.Scalar52) (condition : subtle.Choice)
+  (self : scalar.Scalar52) (condition : conditional.Choice)
   (__anodized_output : Std.U64) :
   Result (Bool × scalar.Scalar52)
   := do
@@ -17206,7 +17346,7 @@ def
   Result Bool
   := do
   let (c1, s, s1) := c
-  let i ← subtle.Choice.unwrap_u8 c1
+  let i ← conditional.Choice.unwrap_u8 c1
   if i = 0#u8
   then
     let i1 ← scalar_model.value s
@@ -17562,7 +17702,7 @@ def
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l]:
     Source: 'e04/src/scalar.rs', lines 283:0-296:2 -/
 def scalar.__anodized_fn_ensures_conditional_add_l
-  (a : scalar.Scalar52) (condition : subtle.Choice)
+  (a : scalar.Scalar52) (condition : conditional.Choice)
   (__anodized_output : (Std.U64 × scalar.Scalar52)) :
   Result Bool
   := do
@@ -17587,7 +17727,7 @@ def
   (c : scalar.__anodized_fn_requires_conditional_add_l.closure_1) (_ : Unit) :
   Result Bool
   := do
-  let i ← subtle.Choice.unwrap_u8 c
+  let i ← conditional.Choice.unwrap_u8 c
   ok (i <= 1#u8)
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure#1}<'_0>}::call_mut]:
@@ -17726,7 +17866,7 @@ def
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l]:
     Source: 'e04/src/scalar.rs', lines 283:0-296:2 -/
 def scalar.__anodized_fn_requires_conditional_add_l
-  (a : scalar.Scalar52) (condition : subtle.Choice) : Result Bool := do
+  (a : scalar.Scalar52) (condition : conditional.Choice) : Result Bool := do
   let __anodized_pre ←
     anodized.__.eval
       scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -17742,7 +17882,7 @@ def scalar.__anodized_fn_requires_conditional_add_l
     Source: 'e04/src/scalar.rs', lines 283:0-306:5 -/
 @[rust_loop_body]
 def scalar.conditional_add_l_loop.body
-  (condition : subtle.Choice) (mask : Std.U64)
+  (condition : conditional.Choice) (mask : Std.U64)
   (iter : core.ops.range.Range Std.Usize) (r : scalar.Scalar52)
   (carry : Std.U64) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × scalar.Scalar52 ×
@@ -17756,8 +17896,8 @@ def scalar.conditional_add_l_loop.body
     let i1 ←
       scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index constants.L i
     let addend ←
-      U64.Insts.SubtleConditionallySelectable.conditional_select 0#u64 i1
-        condition
+      U64.Insts.E04ConditionalConditionallySelectable.conditional_select 0#u64
+        i1 condition
     let i2 ← carry >>> 52#i32
     let i3 ← scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index r i
     let i4 ← i2 + i3
@@ -17772,7 +17912,7 @@ def scalar.conditional_add_l_loop.body
     Source: 'e04/src/scalar.rs', lines 283:0-306:5 -/
 @[rust_loop]
 def scalar.conditional_add_l_loop
-  (iter : core.ops.range.Range Std.Usize) (condition : subtle.Choice)
+  (iter : core.ops.range.Range Std.Usize) (condition : conditional.Choice)
   (r : scalar.Scalar52) (carry : Std.U64) (mask : Std.U64) :
   Result (Std.U64 × scalar.Scalar52)
   := do
@@ -17784,7 +17924,7 @@ def scalar.conditional_add_l_loop
 /-- [e04::scalar::conditional_add_l]:
     Source: 'e04/src/scalar.rs', lines 297:0-309:1 -/
 def scalar.conditional_add_l
-  (a : scalar.Scalar52) (condition : subtle.Choice) :
+  (a : scalar.Scalar52) (condition : conditional.Choice) :
   Result (Std.U64 × scalar.Scalar52)
   := do
   let i ← 1#u64 <<< 52#i32
@@ -17795,7 +17935,7 @@ def scalar.conditional_add_l
 /-- [e04::scalar::{e04::scalar::Scalar52}::conditional_add_l]:
     Source: 'e04/src/scalar.rs', lines 266:4-270:5 -/
 def scalar.Scalar52.conditional_add_l
-  (self : scalar.Scalar52) (condition : subtle.Choice) :
+  (self : scalar.Scalar52) (condition : conditional.Choice) :
   Result (Std.U64 × scalar.Scalar52)
   := do
   scalar.conditional_add_l self condition
@@ -17853,8 +17993,7 @@ def scalar.Scalar52.sub
     scalar.Scalar52.sub_loop { start := 0#usize, «end» := 5#usize } a b
       scalar.Scalar52.ZERO mask 0#u64
   let i1 ← borrow >>> 63#i32
-  let i2 ← lift (UScalar.cast .U8 i1)
-  let c ← subtle.Choice.Insts.CoreConvertFromU8.from i2
+  let c ← conditional.Choice.Insts.CoreConvertFromBool.from (i1 != 0#u64)
   let (_, difference1) ← scalar.Scalar52.conditional_add_l difference c
   ok difference1
 

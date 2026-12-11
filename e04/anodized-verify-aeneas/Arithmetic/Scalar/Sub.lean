@@ -134,18 +134,14 @@ theorem sub_spec (a b : Scalar52) (ha : a.LimbsLt 52)
     exact fun r hr0 hr1 => sub_result hsum hbeta hd_lt L_lt_montgomeryRadix ha' hb' hr0 hr1
   clear hsum
   step as ⟨beta, hbeta, _⟩
-  step as ⟨c8, hc8⟩
   have hbeta' : beta.val = borrow.val / 2 ^ 63 := by rw [hbeta, Nat.shiftRight_eq_div_pow]
-  have hbeta_le : beta.val ≤ 1 := by rw [hbeta']; scalar_tac
-  have hc8' : c8.val = beta.val := by scalar_tac
-  have hvalid : c8 = 0#u8 ∨ c8 = 1#u8 := by
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hbeta_le with h | h
-    · exact Or.inl (by scalar_tac)
-    · exact Or.inr (by scalar_tac)
-  have hc0 : borrow.val / 2 ^ 63 = 0 → c8 = 0#u8 := fun h => by scalar_tac
-  have hc1 : borrow.val / 2 ^ 63 = 1 → c8 = 1#u8 := fun h => by scalar_tac
-  step as ⟨c, _, hc⟩
-  rw [← hc] at hc0 hc1
+  step as ⟨c, hc⟩
+  have hc0 : borrow.val / 2 ^ 63 = 0 → c.flag = false := by
+    intro h
+    simp [hc, show beta = 0#u64 by scalar_tac]
+  have hc1 : borrow.val / 2 ^ 63 = 1 → c.flag = true := by
+    intro h
+    simp [hc, show beta ≠ 0#u64 by scalar_tac]
   step with conditional_add_l_spec as ⟨carry, r, hr0, hr1, hr⟩
   obtain ⟨hmod, hlt⟩ := key r (fun h => hr0 (hc0 h)) (fun h => hr1 (hc1 h))
   exact ⟨hmod, hlt, hr⟩

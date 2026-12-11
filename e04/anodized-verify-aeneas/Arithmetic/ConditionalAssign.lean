@@ -1,7 +1,7 @@
 module
 public import Arithmetic.Model
 public import Arithmetic.Helpers.Array
-public import Arithmetic.External
+public import Arithmetic.Conditional
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
@@ -9,10 +9,9 @@ open e04.field (FieldElement51)
 
 namespace e04.field
 @[step]
-theorem conditional_assign_spec (self other : FieldElement51) (choice : subtle.Choice)
-    (hchoice : choice.IsValid) :
+theorem conditional_assign_spec (self other : FieldElement51) (choice : conditional.Choice) :
     conditional_assign self other choice ⦃ (r : FieldElement51) =>
-      (choice.byte = 0#u8 → r = self) ∧ (choice.byte = 1#u8 → r = other) ⦄ := by
+      (choice.flag = false → r = self) ∧ (choice.flag = true → r = other) ⦄ := by
   unfold conditional_assign
   step*
   constructor

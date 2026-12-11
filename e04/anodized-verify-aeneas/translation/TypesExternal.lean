@@ -26,10 +26,3 @@ set_option maxRecDepth 2048
 @[rust_type "anodized_logic::arithmetic::int"]
 axiom anodized_logic.arithmetic.int : Type
 
-/-- [subtle::Choice]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 120:0-120:17
-    Name pattern: [subtle::Choice]
-    Visibility: public -/
-@[rust_type "subtle::Choice"]
-axiom subtle.Choice : Type
-

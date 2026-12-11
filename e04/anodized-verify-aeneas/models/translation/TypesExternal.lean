@@ -8,6 +8,3 @@ open Aeneas Aeneas.Std
 
 @[rust_type "anodized_logic::arithmetic::int"]
 noncomputable def anodized_logic.arithmetic.int : Type := Anodized.logic.int
-
-@[rust_type "subtle::Choice"]
-axiom subtle.Choice : Type
