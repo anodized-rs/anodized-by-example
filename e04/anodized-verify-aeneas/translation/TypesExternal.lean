@@ -2,7 +2,7 @@
 -- [e04]: external types.
 -- This is a template file: rename it to "TypesExternal.lean" and fill the holes.
 module
-public import AnodizedModel
+public import Aeneas
 @[expose] public section
 open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
@@ -24,7 +24,7 @@ set_option maxRecDepth 2048
     Name pattern: [anodized_logic::arithmetic::int]
     Visibility: public -/
 @[rust_type "anodized_logic::arithmetic::int"]
-noncomputable def anodized_logic.arithmetic.int : Type := Anodized.logic.int
+axiom anodized_logic.arithmetic.int : Type
 
 /-- [subtle::Choice]
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 120:0-120:17

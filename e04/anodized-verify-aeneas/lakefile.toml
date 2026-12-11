@@ -12,5 +12,11 @@ rev = "nightly-2026.11.09-5a392f4"
 
 [[lean_lib]]
 name = "anodized_verify_aeneas"
-roots = ["Obligations", "Proofs", "AnodizedModel", "IntExternal", "SpecModels", "Arithmetic", "translation"]
-globs = ["Obligations", "Proofs", "AnodizedModel", "IntExternal", "SpecModels", "Arithmetic", "translation.+"]
+roots = ["Obligations", "Proofs", "AnodizedModel", "IntExternal", "SpecModels", "Arithmetic", "translation.Types", "translation.Funs"]
+globs = ["Obligations", "Proofs", "AnodizedModel", "IntExternal", "SpecModels", "Arithmetic", "translation.Types", "translation.Funs"]
+
+# Supply the external models imported by the generated Types and Funs modules.
+[[lean_lib]]
+name = "ExternalModels"
+srcDir = "models"
+roots = ["translation.TypesExternal", "translation.FunsExternal"]
