@@ -2,7 +2,7 @@
 -- [e04]: external functions.
 -- This is a template file: rename it to "FunsExternal.lean" and fill the holes.
 module
-public import Aeneas
+public import AnodizedModel
 public import translation.Types
 @[expose] public section
 open Aeneas Aeneas.Std Result ControlFlow Error
@@ -41,8 +41,8 @@ axiom core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.rev
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::clone::Clone<anodized_logic::arithmetic::int>}::clone"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone
-  : anodized_logic.arithmetic.int → Result anodized_logic.arithmetic.int
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone
+  : anodized_logic.arithmetic.int → Result anodized_logic.arithmetic.int := Anodized.logic.clone
 
 /-- [anodized_logic::arithmetic::{impl core::cmp::PartialEq<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::eq]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 4:27-4:36
@@ -50,10 +50,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::cmp::PartialEq<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::eq"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    Bool
+    Bool := Anodized.logic.eq
 
 /-- [anodized_logic::arithmetic::{impl core::cmp::PartialEq<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::ne]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 4:27-4:36
@@ -61,10 +61,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::cmp::PartialEq<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::ne"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.ne
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.ne
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    Bool
+    Bool := Anodized.logic.ne
 
 /-- [anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::lt]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 4:43-4:53
@@ -72,10 +72,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.ne
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::lt"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    Bool
+    Bool := Anodized.logic.lt
 
 /-- [anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::le]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 4:43-4:53
@@ -83,10 +83,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::le"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    Bool
+    Bool := Anodized.logic.le
 
 /-- [anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::ge]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 4:43-4:53
@@ -94,10 +94,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::ge"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    Bool
+    Bool := Anodized.logic.ge
 
 /-- [anodized_logic::arithmetic::{impl core::convert::From<i32> for anodized_logic::arithmetic::int}::from]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 11:12-11:36; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 15:0-15:28
@@ -105,8 +105,8 @@ axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::convert::From<anodized_logic::arithmetic::int, i32>}::from"]
-axiom anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from
-  : Std.I32 → Result anodized_logic.arithmetic.int
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from
+  : Std.I32 → Result anodized_logic.arithmetic.int := Anodized.logic.fromI32
 
 /-- [anodized_logic::arithmetic::{impl core::ops::arith::MulAssign<i32> for anodized_logic::arithmetic::int}::mul_assign]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 267:12-267:45; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 15:0-15:28
@@ -114,10 +114,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::ops::arith::MulAssign<anodized_logic::arithmetic::int, i32>}::mul_assign"]
-axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssignI32.mul_assign
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssignI32.mul_assign
   :
   anodized_logic.arithmetic.int → Std.I32 → Result
-    anodized_logic.arithmetic.int
+    anodized_logic.arithmetic.int := Anodized.logic.mulAssignI32
 
 /-- [anodized_logic::arithmetic::{impl core::ops::arith::Sub<i32, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::sub]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 84:12-84:60; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 15:0-15:28
@@ -125,10 +125,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssignI32.mul_assign
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::ops::arith::Sub<anodized_logic::arithmetic::int, i32, anodized_logic::arithmetic::int>}::sub"]
-axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithSubI32int.sub
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreOpsArithSubI32int.sub
   :
   anodized_logic.arithmetic.int → Std.I32 → Result
-    anodized_logic.arithmetic.int
+    anodized_logic.arithmetic.int := Anodized.logic.subI32
 
 /-- [anodized_logic::arithmetic::{impl core::ops::arith::Mul<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int> for i32}::mul]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 44:12-44:81; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 15:0-15:28
@@ -136,10 +136,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithSubI32int.sub
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::ops::arith::Mul<i32, anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::mul"]
-axiom I32.Insts.CoreOpsArithMulintint.mul
+noncomputable def I32.Insts.CoreOpsArithMulintint.mul
   :
   Std.I32 → anodized_logic.arithmetic.int → Result
-    anodized_logic.arithmetic.int
+    anodized_logic.arithmetic.int := Anodized.logic.i32Mul
 
 /-- [anodized_logic::arithmetic::{impl core::ops::arith::Add<i32, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::add]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 75:12-75:60; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 15:0-15:28
@@ -147,10 +147,10 @@ axiom I32.Insts.CoreOpsArithMulintint.mul
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::ops::arith::Add<anodized_logic::arithmetic::int, i32, anodized_logic::arithmetic::int>}::add"]
-axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithAddI32int.add
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreOpsArithAddI32int.add
   :
   anodized_logic.arithmetic.int → Std.I32 → Result
-    anodized_logic.arithmetic.int
+    anodized_logic.arithmetic.int := Anodized.logic.addI32
 
 /-- [anodized_logic::arithmetic::{impl core::convert::From<u8> for anodized_logic::arithmetic::int}::from]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 11:12-11:36; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 20:0-20:27
@@ -158,8 +158,8 @@ axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithAddI32int.add
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::convert::From<anodized_logic::arithmetic::int, u8>}::from"]
-axiom anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from
-  : Std.U8 → Result anodized_logic.arithmetic.int
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from
+  : Std.U8 → Result anodized_logic.arithmetic.int := Anodized.logic.fromU8
 
 /-- [anodized_logic::arithmetic::{impl core::convert::From<u64> for anodized_logic::arithmetic::int}::from]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 11:12-11:36; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 23:0-23:28
@@ -167,8 +167,8 @@ axiom anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::convert::From<anodized_logic::arithmetic::int, u64>}::from"]
-axiom anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from
-  : Std.U64 → Result anodized_logic.arithmetic.int
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from
+  : Std.U64 → Result anodized_logic.arithmetic.int := Anodized.logic.fromU64
 
 /-- [anodized_logic::arithmetic::{impl core::convert::From<u128> for anodized_logic::arithmetic::int}::from]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 11:12-11:36; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 24:0-24:29
@@ -176,8 +176,8 @@ axiom anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::convert::From<anodized_logic::arithmetic::int, u128>}::from"]
-axiom anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from
-  : Std.U128 → Result anodized_logic.arithmetic.int
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from
+  : Std.U128 → Result anodized_logic.arithmetic.int := Anodized.logic.fromU128
 
 /-- [anodized_logic::arithmetic::{impl core::ops::arith::Add<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::add]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 31:4-31:33
@@ -185,10 +185,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::ops::arith::Add<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::add"]
-axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    anodized_logic.arithmetic.int
+    anodized_logic.arithmetic.int := Anodized.logic.add
 
 /-- [anodized_logic::arithmetic::{impl core::ops::arith::Mul<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::mul]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 49:4-49:33
@@ -196,10 +196,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::ops::arith::Mul<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::mul"]
-axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    anodized_logic.arithmetic.int
+    anodized_logic.arithmetic.int := Anodized.logic.mul
 
 /-- [anodized_logic::arithmetic::{impl core::ops::arith::Rem<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::rem]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 67:4-67:33
@@ -207,10 +207,10 @@ axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul
     Visibility: public -/
 @[rust_fun
   "anodized_logic::arithmetic::{core::ops::arith::Rem<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::rem"]
-axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem
+noncomputable def anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    anodized_logic.arithmetic.int
+    anodized_logic.arithmetic.int := Anodized.logic.rem
 
 /-- [subtle::{subtle::Choice}::unwrap_u8]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 133:4-133:33

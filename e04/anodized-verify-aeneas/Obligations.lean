@@ -8,6 +8,8 @@ following the statements checked with `recall` in e01–e03.
 Each `recall` requires an existing theorem with exactly the stated contract.
 `Proofs.lean` supplies the field, scalar, and adapter proofs.
 
+The integer operations and their laws are fields of `AnodizedIntModel`.
+
 Operators and in-place methods delegate to the specified field and scalar operations.
 The constant, borrowed-index, and external blanket-trait contracts use the value-returning
 functions in `specs`.
@@ -29,6 +31,11 @@ recall fn_pre_implies_post_field_ops_mul_m :
     field.ops.mul.__anodized_fn_requires_m x y = ok true →
     field.ops.mul.m x y ⦃ result =>
       field.ops.mul.__anodized_fn_ensures_m x y result = ok true ⦄
+
+-- This contract uses integer conversion, multiplication, and equality.
+/-- info: 'fn_pre_implies_post_field_ops_mul_m' depends on axioms: [propext, Anodized.logic, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms fn_pre_implies_post_field_ops_mul_m
 
 /-- The extracted precondition implies the postcondition for `e04.field.FieldElement51.to_bytes`. -/
 recall fn_pre_implies_post_field_FieldElement51_to_bytes :
