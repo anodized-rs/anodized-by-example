@@ -173,16 +173,16 @@ theorem fn_pre_implies_post_field_ops_neg (a) : contract field.ops.neg a := by
 theorem fn_pre_implies_post_field_ops_negate (a) : contract field.ops.negate a := by
   use_backend field.ops.negate_spec
 
-theorem fn_pre_implies_post_specs_field_zero : contract specs.field.zero := by
-  unfold specs.field.zero
+theorem fn_pre_implies_post_field_constant_specs_zero : contract field.constant_specs.zero := by
+  unfold field.constant_specs.zero
   use_backend field.FieldElement51.ZERO_spec
 
-theorem fn_pre_implies_post_specs_field_one : contract specs.field.one := by
-  unfold specs.field.one
+theorem fn_pre_implies_post_field_constant_specs_one : contract field.constant_specs.one := by
+  unfold field.constant_specs.one
   use_backend field.FieldElement51.ONE_spec
 
-theorem fn_pre_implies_post_specs_field_minus_one : contract specs.field.minus_one := by
-  unfold specs.field.minus_one
+theorem fn_pre_implies_post_field_constant_specs_minus_one : contract field.constant_specs.minus_one := by
+  unfold field.constant_specs.minus_one
   use_backend field.FieldElement51.MINUS_ONE_spec
 
 /-! ### Scalar operations -/
@@ -281,9 +281,9 @@ theorem fn_pre_implies_post_specs_scalar_index_mut (a index new) :
   simp only [*]
   check_contract
 
-theorem fn_pre_implies_post_specs_scalar_zero : contract specs.scalar.zero := by
+theorem fn_pre_implies_post_scalar_constant_specs_zero : contract scalar.constant_specs.zero := by
   intro _
-  unfold specs.scalar.zero
+  unfold scalar.constant_specs.zero
   obtain ⟨hv, hb⟩ := scalar.Scalar52.ZERO_spec
   simp only [Std.WP.spec_ok]
   check_contract

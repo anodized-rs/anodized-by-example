@@ -11,8 +11,8 @@ Each `recall` requires an existing theorem with exactly the stated contract.
 The integer operations and their laws are fields of `AnodizedIntModel`.
 
 Operators and in-place methods delegate to the specified field and scalar operations.
-The constant, borrowed-index, and external blanket-trait contracts use the value-returning
-functions in `specs`.
+The constant accessors carry their contracts next to the constants in `field` and `scalar`.
+The borrowed-index and external blanket-trait contracts use the value-returning functions in `specs`.
 -/
 
 open Aeneas Std.Result
@@ -296,23 +296,23 @@ recall fn_pre_implies_post_specs_field_conditional_negate :
     specs.field.conditional_negate a choice ⦃ result =>
       specs.field.__anodized_fn_ensures_conditional_negate a choice result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.specs.field.zero`. -/
-recall fn_pre_implies_post_specs_field_zero :
-  specs.field.__anodized_fn_requires_zero = ok true →
-    specs.field.zero ⦃ result =>
-      specs.field.__anodized_fn_ensures_zero result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.field.constant_specs.zero`. -/
+recall fn_pre_implies_post_field_constant_specs_zero :
+  field.constant_specs.__anodized_fn_requires_zero = ok true →
+    field.constant_specs.zero ⦃ result =>
+      field.constant_specs.__anodized_fn_ensures_zero result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.specs.field.one`. -/
-recall fn_pre_implies_post_specs_field_one :
-  specs.field.__anodized_fn_requires_one = ok true →
-    specs.field.one ⦃ result =>
-      specs.field.__anodized_fn_ensures_one result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.field.constant_specs.one`. -/
+recall fn_pre_implies_post_field_constant_specs_one :
+  field.constant_specs.__anodized_fn_requires_one = ok true →
+    field.constant_specs.one ⦃ result =>
+      field.constant_specs.__anodized_fn_ensures_one result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.specs.field.minus_one`. -/
-recall fn_pre_implies_post_specs_field_minus_one :
-  specs.field.__anodized_fn_requires_minus_one = ok true →
-    specs.field.minus_one ⦃ result =>
-      specs.field.__anodized_fn_ensures_minus_one result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.field.constant_specs.minus_one`. -/
+recall fn_pre_implies_post_field_constant_specs_minus_one :
+  field.constant_specs.__anodized_fn_requires_minus_one = ok true →
+    field.constant_specs.minus_one ⦃ result =>
+      field.constant_specs.__anodized_fn_ensures_minus_one result = ok true ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.scalar.ops.shr1_assign`. -/
 recall fn_pre_implies_post_scalar_ops_shr1_assign :
@@ -328,11 +328,11 @@ recall fn_pre_implies_post_scalar_ops_conditional_add_l :
     scalar.ops.conditional_add_l a condition ⦃ result =>
       scalar.ops.__anodized_fn_ensures_conditional_add_l a condition result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.specs.scalar.zero`. -/
-recall fn_pre_implies_post_specs_scalar_zero :
-  specs.scalar.__anodized_fn_requires_zero = ok true →
-    specs.scalar.zero ⦃ result =>
-      specs.scalar.__anodized_fn_ensures_zero result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.scalar.constant_specs.zero`. -/
+recall fn_pre_implies_post_scalar_constant_specs_zero :
+  scalar.constant_specs.__anodized_fn_requires_zero = ok true →
+    scalar.constant_specs.zero ⦃ result =>
+      scalar.constant_specs.__anodized_fn_ensures_zero result = ok true ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.specs.scalar.index`. -/
 recall fn_pre_implies_post_specs_scalar_index :
