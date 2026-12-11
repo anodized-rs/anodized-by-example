@@ -8,8 +8,7 @@ public section
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.field (FieldElement51)
 
-namespace e04.field
-namespace SubShared0FieldElement51SharedAFieldElement51FieldElement51
+namespace e04.field.ops
 
 /-- The closure of `sub`: limb `i` of `self + 16 p - rhs`. -/
 @[local step]
@@ -25,15 +24,6 @@ private theorem sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut_spe
   simp (disch := scalar_tac) only [Array.getElem!_Nat_eq, getElem!_pos] at hself hrhs h16 h16' ⊢
   unfold sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
   step*
-
-end SubShared0FieldElement51SharedAFieldElement51FieldElement51
-end e04.field
-
-namespace e04.Shared0FieldElement51.Insts
-namespace CoreOpsArithSubSharedAFieldElement51FieldElement51
-
-open e04.field (SIXTEEN_P SIXTEEN_P_spec)
-open e04.field.SubShared0FieldElement51SharedAFieldElement51FieldElement51
 
 @[step]
 theorem sub_spec (self rhs : FieldElement51)
@@ -59,4 +49,4 @@ theorem sub_spec (self rhs : FieldElement51)
     exact sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut_spec
       self rhs i hi (hself i.val hi) (hrhs i.val hi)
 
-end e04.Shared0FieldElement51.Insts.CoreOpsArithSubSharedAFieldElement51FieldElement51
+end e04.field.ops

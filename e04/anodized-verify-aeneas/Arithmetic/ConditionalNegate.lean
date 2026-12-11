@@ -23,6 +23,8 @@ theorem conditional_negate_spec (x : FieldElement51) (c : subtle.Choice)
       (c.byte = 0#u8 → r = x) ∧
       (c.byte = 1#u8 → (r.asNat + x.asNat) % p = 0 ∧ r.LimbsLt 52) ⦄ := by
   rw [subtle.conditional_negate_eq]
+  simp only [Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51.neg,
+    field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_assign]
   step as ⟨n, hn, hnb⟩
   step as ⟨r, hr0, hr1⟩
   exact ⟨hr0, fun hc => by rw [hr1 hc]; exact ⟨hn, hnb⟩⟩

@@ -21,16 +21,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open e04
 
-/-- [core::fmt::{impl core::fmt::Debug for [T]}::fmt]:
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 3127:4-3127:50
-    Name pattern: [core::fmt::{core::fmt::Debug<[@T]>}::fmt]
-    Visibility: public -/
-@[rust_fun "core::fmt::{core::fmt::Debug<[@T]>}::fmt"]
-axiom Slice.Insts.CoreFmtDebug.fmt
-  {T : Type _} (DebugInst : core.fmt.Debug T) :
-  Slice T → core.fmt.Formatter → Result ((core.result.Result Unit
-    core.fmt.Error) × core.fmt.Formatter)
-
 /-- [core::iter::range::{impl core::iter::traits::iterator::Iterator<A> for core::ops::range::Range<A>}::rev]:
     Source: '/rustc/library/core/src/iter/range.rs', lines 1184:0-1184:73
     Name pattern: [core::iter::range::{core::iter::traits::iterator::Iterator<core::ops::range::Range<@A>, @A>}::rev]
@@ -267,6 +257,14 @@ axiom subtle.ConditionallySelectable.conditional_swap.default
 axiom U64.Insts.SubtleConditionallySelectable.conditional_select
   : Std.U64 → Std.U64 → subtle.Choice → Result Std.U64
 
+/-- [subtle::{impl subtle::ConditionallySelectable for u64}::conditional_swap]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 529:12-529:75; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 544:0-544:47
+    Name pattern: [subtle::{subtle::ConditionallySelectable<u64>}::conditional_swap]
+    Visibility: public -/
+@[rust_fun "subtle::{subtle::ConditionallySelectable<u64>}::conditional_swap"]
+axiom U64.Insts.SubtleConditionallySelectable.conditional_swap
+  : Std.U64 → Std.U64 → subtle.Choice → Result (Std.U64 × Std.U64)
+
 /-- [subtle::{impl subtle::ConditionallySelectable for u64}::conditional_assign]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 521:12-521:74; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 544:0-544:47
     Name pattern: [subtle::{subtle::ConditionallySelectable<u64>}::conditional_assign]
@@ -275,14 +273,6 @@ axiom U64.Insts.SubtleConditionallySelectable.conditional_select
   "subtle::{subtle::ConditionallySelectable<u64>}::conditional_assign"]
 axiom U64.Insts.SubtleConditionallySelectable.conditional_assign
   : Std.U64 → Std.U64 → subtle.Choice → Result Std.U64
-
-/-- [subtle::{impl subtle::ConditionallySelectable for u64}::conditional_swap]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 529:12-529:75; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 544:0-544:47
-    Name pattern: [subtle::{subtle::ConditionallySelectable<u64>}::conditional_swap]
-    Visibility: public -/
-@[rust_fun "subtle::{subtle::ConditionallySelectable<u64>}::conditional_swap"]
-axiom U64.Insts.SubtleConditionallySelectable.conditional_swap
-  : Std.U64 → Std.U64 → subtle.Choice → Result (Std.U64 × Std.U64)
 
 /-- [subtle::{impl subtle::ConditionallyNegatable for T}::conditional_negate]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 620:4-620:52

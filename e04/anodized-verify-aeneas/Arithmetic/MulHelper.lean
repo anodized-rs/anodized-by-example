@@ -2,7 +2,7 @@ module
 public import Arithmetic.Model
 public section
 open Aeneas Aeneas.Std Result
-namespace e04.field.MulShared0FieldElement51SharedAFieldElement51FieldElement51.mul
+namespace e04.field.ops.mul
 @[step]
 theorem m_spec (x y : U64) :
     m x y ⦃ (r : U128) =>
@@ -10,4 +10,4 @@ theorem m_spec (x y : U64) :
   unfold m
   step*
 
-end e04.field.MulShared0FieldElement51SharedAFieldElement51FieldElement51.mul
+end e04.field.ops.mul

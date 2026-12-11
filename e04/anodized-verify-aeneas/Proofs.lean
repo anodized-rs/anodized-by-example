@@ -112,16 +112,16 @@ theorem fn_pre_implies_post_field_FieldElement51_reduce (limbs) :
     contract field.FieldElement51.reduce limbs := by
   use_backend field.FieldElement51.reduce_spec
 
-theorem fn_pre_implies_post_field_MulShared0FieldElement51SharedAFieldElement51FieldElement51_mul_m (x y) :
-    contract field.MulShared0FieldElement51SharedAFieldElement51FieldElement51.mul.m x y := by
-  use_backend field.MulShared0FieldElement51SharedAFieldElement51FieldElement51.mul.m_spec
+theorem fn_pre_implies_post_field_ops_mul_m (x y) :
+    contract field.ops.mul.m x y := by
+  use_backend field.ops.mul.m_spec
 
 theorem fn_pre_implies_post_field_FieldElement51_to_bytes (self) :
     contract field.FieldElement51.to_bytes self := by
   use_backend field.FieldElement51.to_bytes_spec
 
 theorem fn_pre_implies_post_field_square_limbs_m (x y) : contract field.square_limbs.m x y :=
-  fn_pre_implies_post_field_MulShared0FieldElement51SharedAFieldElement51FieldElement51_mul_m x y
+  fn_pre_implies_post_field_ops_mul_m x y
 
 theorem fn_pre_implies_post_field_FieldElement51_pow2k (self k) :
     contract field.FieldElement51.pow2k self k := by
@@ -149,37 +149,29 @@ theorem fn_pre_implies_post_specs_field_from_bytes (input) : contract specs.fiel
   unfold specs.field.from_bytes
   use_backend field.FieldElement51.from_bytes_spec
 
-theorem fn_pre_implies_post_specs_field_add (a b) : contract specs.field.add a b := by
-  unfold specs.field.add
-  use_backend Shared0FieldElement51.Insts.CoreOpsArithAddSharedAFieldElement51FieldElement51.add_spec
+theorem fn_pre_implies_post_field_ops_add (a b) : contract field.ops.add a b := by
+  use_backend field.ops.add_spec
 
-theorem fn_pre_implies_post_specs_field_sub (a b) : contract specs.field.sub a b := by
-  unfold specs.field.sub
-  use_backend Shared0FieldElement51.Insts.CoreOpsArithSubSharedAFieldElement51FieldElement51.sub_spec
+theorem fn_pre_implies_post_field_ops_sub (a b) : contract field.ops.sub a b := by
+  use_backend field.ops.sub_spec
 
-theorem fn_pre_implies_post_specs_field_mul (a b) : contract specs.field.mul a b := by
-  unfold specs.field.mul
-  use_backend Shared0FieldElement51.Insts.CoreOpsArithMulSharedAFieldElement51FieldElement51.mul_spec
+theorem fn_pre_implies_post_field_ops_mul (a b) : contract field.ops.mul a b := by
+  use_backend field.ops.mul_spec
 
-theorem fn_pre_implies_post_specs_field_add_assign (a b) : contract specs.field.add_assign a b := by
-  unfold specs.field.add_assign
-  use_backend field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51.add_assign_spec
+theorem fn_pre_implies_post_field_ops_add_assign (a b) : contract field.ops.add_assign a b := by
+  use_backend field.ops.add_assign_spec
 
-theorem fn_pre_implies_post_specs_field_sub_assign (a b) : contract specs.field.sub_assign a b := by
-  unfold specs.field.sub_assign
-  use_backend field.FieldElement51.Insts.CoreOpsArithSubAssignSharedAFieldElement51.sub_assign_spec
+theorem fn_pre_implies_post_field_ops_sub_assign (a b) : contract field.ops.sub_assign a b := by
+  use_backend field.ops.sub_assign_spec
 
-theorem fn_pre_implies_post_specs_field_mul_assign (a b) : contract specs.field.mul_assign a b := by
-  unfold specs.field.mul_assign
-  use_backend field.FieldElement51.Insts.CoreOpsArithMulAssignSharedAFieldElement51.mul_assign_spec
+theorem fn_pre_implies_post_field_ops_mul_assign (a b) : contract field.ops.mul_assign a b := by
+  use_backend field.ops.mul_assign_spec
 
-theorem fn_pre_implies_post_specs_field_neg (a) : contract specs.field.neg a := by
-  unfold specs.field.neg
-  use_backend Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51.neg_spec
+theorem fn_pre_implies_post_field_ops_neg (a) : contract field.ops.neg a := by
+  use_backend field.ops.neg_spec
 
-theorem fn_pre_implies_post_specs_field_negate (a) : contract specs.field.negate a := by
-  unfold specs.field.negate
-  use_backend field.FieldElement51.negate_spec
+theorem fn_pre_implies_post_field_ops_negate (a) : contract field.ops.negate a := by
+  use_backend field.ops.negate_spec
 
 theorem fn_pre_implies_post_specs_field_zero : contract specs.field.zero := by
   unfold specs.field.zero
@@ -196,7 +188,7 @@ theorem fn_pre_implies_post_specs_field_minus_one : contract specs.field.minus_o
 /-! ### Scalar operations -/
 
 theorem fn_pre_implies_post_scalar_m (x y) : contract scalar.m x y :=
-  fn_pre_implies_post_field_MulShared0FieldElement51SharedAFieldElement51FieldElement51_mul_m x y
+  fn_pre_implies_post_field_ops_mul_m x y
 
 theorem fn_pre_implies_post_scalar_Scalar52_from_bytes (bytes) :
     contract scalar.Scalar52.from_bytes bytes := by
@@ -266,11 +258,10 @@ theorem fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part2 (sum) :
 
 /-! ### Adapters -/
 
-theorem fn_pre_implies_post_specs_scalar_shr1_assign (a) : contract specs.scalar.shr1_assign a := by
+theorem fn_pre_implies_post_scalar_ops_shr1_assign (a) : contract scalar.ops.shr1_assign a := by
   intro h
   have ha_limbs : a.LimbsLt 52 := by read_contract h
-  unfold specs.scalar.shr1_assign
-  step with scalar.Scalar52.shr1_assign_spec as ⟨result, hvalue, hcarry, hbound⟩
+  step with scalar.ops.shr1_assign_spec as ⟨result, hvalue, hcarry, hbound⟩
   obtain ⟨carry, r⟩ := result
   check_contract
 
@@ -305,28 +296,25 @@ local macro "check_choice" : tactic => `(tactic|(
   all_goals try simp_all
   all_goals step* <;> contract_arith))
 
-theorem fn_pre_implies_post_specs_field_conditional_select (a b choice) :
-    contract specs.field.conditional_select a b choice := by
+theorem fn_pre_implies_post_field_ops_conditional_select (a b choice) :
+    contract field.ops.conditional_select a b choice := by
   intro h
   have hchoice : choice.IsValid := by read_contract h
-  unfold specs.field.conditional_select
-  step with field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_select_spec as ⟨r, hzero, hone⟩
+  step with field.ops.conditional_select_spec as ⟨r, hzero, hone⟩
   rcases hchoice with hc | hc <;> check_choice
 
-theorem fn_pre_implies_post_specs_field_conditional_assign (a b choice) :
-    contract specs.field.conditional_assign a b choice := by
+theorem fn_pre_implies_post_field_ops_conditional_assign (a b choice) :
+    contract field.ops.conditional_assign a b choice := by
   intro h
   have hchoice : choice.IsValid := by read_contract h
-  unfold specs.field.conditional_assign
-  step with field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_assign_spec as ⟨r, hzero, hone⟩
+  step with field.ops.conditional_assign_spec as ⟨r, hzero, hone⟩
   rcases hchoice with hc | hc <;> check_choice
 
-theorem fn_pre_implies_post_specs_field_conditional_swap (a b choice) :
-    contract specs.field.conditional_swap a b choice := by
+theorem fn_pre_implies_post_field_ops_conditional_swap (a b choice) :
+    contract field.ops.conditional_swap a b choice := by
   intro h
   have hchoice : choice.IsValid := by read_contract h
-  unfold specs.field.conditional_swap
-  step with field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_swap_spec as ⟨result, hzero, hone⟩
+  step with field.ops.conditional_swap_spec as ⟨result, hzero, hone⟩
   obtain ⟨r, s⟩ := result
   rcases hchoice with hc | hc <;> check_choice
 
@@ -338,12 +326,11 @@ theorem fn_pre_implies_post_specs_field_conditional_negate (a choice) :
   step with field.FieldElement51.conditional_negate_spec as ⟨r, hzero, hone⟩
   rcases hchoice with hc | hc <;> check_choice
 
-theorem fn_pre_implies_post_specs_scalar_conditional_add_l (a condition) :
-    contract specs.scalar.conditional_add_l a condition := by
+theorem fn_pre_implies_post_scalar_ops_conditional_add_l (a condition) :
+    contract scalar.ops.conditional_add_l a condition := by
   intro h
   obtain ⟨ha_limbs, hchoice⟩ : a.LimbsLt 52 ∧ condition.IsValid := by read_contract h
-  unfold specs.scalar.conditional_add_l
-  step with scalar.Scalar52.conditional_add_l_spec as ⟨result, hzero, hone, hbound⟩
+  step with scalar.ops.conditional_add_l_spec as ⟨result, hzero, hone, hbound⟩
   obtain ⟨carry, r⟩ := result
   rcases hchoice with hc | hc
   · specialize hzero hc

@@ -17,6 +17,8 @@ open e04.scalar (Scalar52)
 
 namespace e04.scalar.Scalar52
 
+open e04.scalar.ops (conditional_add_l_loop)
+
 open scoped Helpers.MaskStep
 
 /-- One carry step: adding `s + c · l` and the incoming carry `cin` at position `P`. -/
@@ -35,7 +37,7 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : subtl
     (mask : U64)
     (hself : self.LimbsLt 52) (hcondition : condition.IsValid)
     (hmask : mask.val = 2 ^ 52 - 1) :
-    conditional_add_l_loop { start := 0#usize, «end» := 5#usize } self condition 0#u64 mask
+    conditional_add_l_loop { start := 0#usize, «end» := 5#usize } condition self 0#u64 mask
     ⦃ (c : U64) (r : Scalar52) =>
       r.asNat + montgomeryRadix * (c.val / 2 ^ 52) =
         self.asNat + (if condition.byte = 1#u8 then 1 else 0) * Scalar52.asNat constants.L ∧
@@ -104,13 +106,13 @@ private theorem eq_mod_of_add_mul_eq {r q x M : ℕ} (hr : r < M) (h : r + M * q
   rw [← h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
 
 @[step]
-theorem conditional_add_l_spec (self : Scalar52) (condition : subtle.Choice)
+theorem _root_.e04.scalar.ops.conditional_add_l_spec (self : Scalar52) (condition : subtle.Choice)
     (hself : self.LimbsLt 52) (hcondition : condition.IsValid) :
-    conditional_add_l self condition ⦃ (_ : U64) (r : Scalar52) =>
+    e04.scalar.ops.conditional_add_l self condition ⦃ (_ : U64) (r : Scalar52) =>
       (condition.byte = 0#u8 → r.asNat = self.asNat) ∧
       (condition.byte = 1#u8 → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
       r.LimbsLt 52 ⦄ := by
-  unfold conditional_add_l
+  unfold e04.scalar.ops.conditional_add_l
   step as ⟨two_pow_52, htwo_pow_52⟩
   step as ⟨mask, hmask⟩
   have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
@@ -123,5 +125,14 @@ theorem conditional_add_l_spec (self : Scalar52) (condition : subtle.Choice)
   · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_right (by decide), zero_mul, add_zero,
       Nat.mod_eq_of_lt hself_lt]
   · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_left rfl, one_mul]
+
+@[step]
+theorem conditional_add_l_spec (self : Scalar52) (condition : subtle.Choice)
+    (hself : self.LimbsLt 52) (hcondition : condition.IsValid) :
+    conditional_add_l self condition ⦃ (_ : U64) (r : Scalar52) =>
+      (condition.byte = 0#u8 → r.asNat = self.asNat) ∧
+      (condition.byte = 1#u8 → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
+      r.LimbsLt 52 ⦄ :=
+  e04.scalar.ops.conditional_add_l_spec self condition hself hcondition
 
 end e04.scalar.Scalar52
