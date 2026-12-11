@@ -11,7 +11,7 @@ namespace e04.field
 theorem sub_assign_spec (self rhs : FieldElement51)
     (hself : self.LimbsLt 54) (hrhs : rhs.LimbsLt 54) :
     sub_assign self rhs ⦃ (r : FieldElement51) =>
-      (r.asNat + rhs.asNat) % p = self.asNat % p ∧ r.LimbsLt 52 ⦄ := by
+      (r.asNat + rhs.asNat) % curve25519.p = self.asNat % curve25519.p ∧ r.LimbsLt 52 ⦄ := by
   unfold sub_assign
   step*
 end e04.field

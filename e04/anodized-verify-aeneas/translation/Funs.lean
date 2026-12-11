@@ -61,8 +61,56 @@ def anodized.__.eval_once
   := do
   coreopsfunctionFnOnceT1TupleTInst.call_once closure ()
 
+/-- [e04::model::pow2]: loop body 0:
+    Source: 'e04/src/model.rs', lines 11:4-13:5
+    Visibility: public -/
+@[rust_loop_body]
+def model.pow2_loop.body
+  (iter : core.ops.range.Range Std.U32) (r : anodized_logic.arithmetic.int) :
+  Result (ControlFlow ((core.ops.range.Range Std.U32) ×
+    anodized_logic.arithmetic.int) anodized_logic.arithmetic.int)
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepU32 iter
+  match o with
+  | none => ok (done r)
+  | some _ =>
+    let r1 ←
+      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssignI32.mul_assign r
+        2#i32
+    ok (cont (iter1, r1))
+
+/-- [e04::model::pow2]: loop 0:
+    Source: 'e04/src/model.rs', lines 11:4-13:5
+    Visibility: public -/
+@[rust_loop]
+def model.pow2_loop
+  (iter : core.ops.range.Range Std.U32) (r : anodized_logic.arithmetic.int) :
+  Result anodized_logic.arithmetic.int
+  := do
+  loop
+    (fun (iter1, r1) => model.pow2_loop.body iter1 r1)
+    (iter, r)
+
+/-- [e04::model::pow2]:
+    Source: 'e04/src/model.rs', lines 9:0-15:1
+    Visibility: public -/
+def model.pow2 (n : Std.U32) : Result anodized_logic.arithmetic.int := do
+  let r ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 1#i32
+  model.pow2_loop { start := 0#u32, «end» := n } r
+
+/-- [e04::constants::l]:
+    Source: 'e04/src/constants.rs', lines 19:0-21:1
+    Visibility: public -/
+def constants.l : Result anodized_logic.arithmetic.int := do
+  let i ← model.pow2 252#u32
+  let i1 ←
+    anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from
+      27742317777372353535851937790883648493#u128
+  anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i i1
+
 /-- [e04::constants::L]
-    Source: 'e04/src/constants.rs', lines 17:0-23:3
+    Source: 'e04/src/constants.rs', lines 24:0-30:3
     Visibility: public -/
 @[global_simps, irreducible]
 def constants.L : scalar.Scalar52 :=
@@ -72,13 +120,13 @@ def constants.L : scalar.Scalar52 :=
     ]
 
 /-- [e04::constants::LFACTOR]
-    Source: 'e04/src/constants.rs', lines 26:0-26:41
+    Source: 'e04/src/constants.rs', lines 33:0-33:41
     Visibility: public -/
 @[global_simps, irreducible]
 def constants.LFACTOR : Std.U64 := 1439961107955227#u64
 
 /-- [e04::constants::R]
-    Source: 'e04/src/constants.rs', lines 29:0-35:3
+    Source: 'e04/src/constants.rs', lines 36:0-42:3
     Visibility: public -/
 @[global_simps, irreducible]
 def constants.R : scalar.Scalar52 :=
@@ -88,7 +136,7 @@ def constants.R : scalar.Scalar52 :=
     ]
 
 /-- [e04::constants::RR]
-    Source: 'e04/src/constants.rs', lines 38:0-44:3
+    Source: 'e04/src/constants.rs', lines 45:0-51:3
     Visibility: public -/
 @[global_simps, irreducible]
 def constants.RR : scalar.Scalar52 :=
@@ -97,8 +145,15 @@ def constants.RR : scalar.Scalar52 :=
     1087343033131391#u64, 10175238647962#u64
     ]
 
+/-- [e04::field::p]:
+    Source: 'e04/src/field.rs', lines 22:0-24:1
+    Visibility: public -/
+def field.p : Result anodized_logic.arithmetic.int := do
+  let i ← model.pow2 255#u32
+  anodized_logic.arithmetic.int.Insts.CoreOpsArithSubI32int.sub i 19#i32
+
 /-- [e04::field::SIXTEEN_P]
-    Source: 'e04/src/field.rs', lines 26:0-32:2 -/
+    Source: 'e04/src/field.rs', lines 27:0-33:2 -/
 @[global_simps, irreducible]
 def field.SIXTEEN_P : Array Std.U64 5#usize :=
   Array.make 5#usize [
@@ -107,14 +162,14 @@ def field.SIXTEEN_P : Array Std.U64 5#usize :=
     ]
 
 /-- [e04::field::{impl core::clone::Clone for e04::field::FieldElement51}::clone]:
-    Source: 'e04/src/field.rs', lines 49:15-49:20
+    Source: 'e04/src/field.rs', lines 50:15-50:20
     Visibility: public -/
 def field.FieldElement51.Insts.CoreCloneClone.clone
   (self : field.FieldElement51) : Result field.FieldElement51 := do
   ok self
 
 /-- Trait implementation: [e04::field::{impl core::clone::Clone for e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 49:15-49:20 -/
+    Source: 'e04/src/field.rs', lines 50:15-50:20 -/
 @[reducible]
 def field.FieldElement51.Insts.CoreCloneClone : core.clone.Clone
   field.FieldElement51 := {
@@ -122,18 +177,18 @@ def field.FieldElement51.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [e04::field::{impl core::marker::Copy for e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 49:9-49:13 -/
+    Source: 'e04/src/field.rs', lines 50:9-50:13 -/
 @[reducible]
 def field.FieldElement51.Insts.CoreMarkerCopy : core.marker.Copy
   field.FieldElement51 := {
   cloneInst := field.FieldElement51.Insts.CoreCloneClone
 }
 
-/-- [e04::specs::field::limb_sum]: loop body 0:
-    Source: 'e04/src/specs/field.rs', lines 28:4-34:1
+/-- [e04::field_model::limb_sum]: loop body 0:
+    Source: 'e04/src/field_model.rs', lines 22:4-28:1
     Visibility: public -/
 @[rust_loop_body]
-def specs.field.limb_sum_loop.body
+def field_model.limb_sum_loop.body
   (iter : core.ops.range.Range Std.Usize) (r : field.FieldElement51)
   (a : field.FieldElement51) (b : field.FieldElement51) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × field.FieldElement51
@@ -157,42 +212,42 @@ def specs.field.limb_sum_loop.body
     then ok (done false)
     else ok (cont (iter1, r, a, b))
 
-/-- [e04::specs::field::limb_sum]: loop 0:
-    Source: 'e04/src/specs/field.rs', lines 28:4-34:1
+/-- [e04::field_model::limb_sum]: loop 0:
+    Source: 'e04/src/field_model.rs', lines 22:4-28:1
     Visibility: public -/
 @[rust_loop]
-def specs.field.limb_sum_loop
+def field_model.limb_sum_loop
   (iter : core.ops.range.Range Std.Usize) (r : field.FieldElement51)
   (a : field.FieldElement51) (b : field.FieldElement51) :
   Result Bool
   := do
   loop
-    (fun (iter1, r1, a1, b1) => specs.field.limb_sum_loop.body iter1 r1 a1 b1)
+    (fun (iter1, r1, a1, b1) => field_model.limb_sum_loop.body iter1 r1 a1 b1)
     (iter, r, a, b)
 
-/-- [e04::specs::field::limb_sum]:
-    Source: 'e04/src/specs/field.rs', lines 27:0-34:1
+/-- [e04::field_model::limb_sum]:
+    Source: 'e04/src/field_model.rs', lines 21:0-28:1
     Visibility: public -/
 @[reducible]
-def specs.field.limb_sum
+def field_model.limb_sum
   (r : field.FieldElement51) (a : field.FieldElement51)
   (b : field.FieldElement51) :
   Result Bool
   := do
-  specs.field.limb_sum_loop { start := 0#usize, «end» := 5#usize } r a b
+  field_model.limb_sum_loop { start := 0#usize, «end» := 5#usize } r a b
 
 /-- [e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 68:17-68:36 -/
+    Source: 'e04/src/field.rs', lines 69:17-69:36 -/
 def
   field.__anodized_fn_ensures_add_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_add_assign.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, fe1, fe2) := c
-  specs.field.limb_sum fe fe1 fe2
+  field_model.limb_sum fe fe1 fe2
 
 /-- [e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 68:17-68:36 -/
+    Source: 'e04/src/field.rs', lines 69:17-69:36 -/
 def
   field.__anodized_fn_ensures_add_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_add_assign.closure_1.closure) 
@@ -205,7 +260,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 68:17-68:36 -/
+    Source: 'e04/src/field.rs', lines 69:17-69:36 -/
 def
   field.__anodized_fn_ensures_add_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_add_assign.closure_1.closure) (_ : Unit) :
@@ -217,7 +272,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 68:17-68:36 -/
+    Source: 'e04/src/field.rs', lines 69:17-69:36 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -228,7 +283,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 68:17-68:36 -/
+    Source: 'e04/src/field.rs', lines 69:17-69:36 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -241,7 +296,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 68:17-68:36 -/
+    Source: 'e04/src/field.rs', lines 69:17-69:36 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -254,7 +309,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_add_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 def
   field.__anodized_fn_ensures_add_assign.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_add_assign.closure_1)
@@ -269,7 +324,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_add_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 def
   field.__anodized_fn_ensures_add_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_add_assign.closure_1)
@@ -283,7 +338,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_add_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 def
   field.__anodized_fn_ensures_add_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_add_assign.closure_1)
@@ -296,7 +351,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -307,7 +362,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -320,7 +375,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add_assign::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add_assign.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -333,7 +388,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_add_assign::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_add_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 def
   field.__anodized_fn_ensures_add_assign.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_add_assign.closure) (_ : Unit) :
@@ -342,7 +397,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add_assign::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_add_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add_assign.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -353,7 +408,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_add_assign]:
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 def field.__anodized_fn_ensures_add_assign
   (a : field.FieldElement51) (b : field.FieldElement51)
   (__anodized_output : field.FieldElement51) :
@@ -369,49 +424,11 @@ def field.__anodized_fn_ensures_add_assign
       (true, a, b) __anodized_output1
   ok __anodized_post
 
-/-- [e04::specs::pow2]: loop body 0:
-    Source: 'e04/src/specs.rs', lines 17:4-19:5
+/-- [e04::model::bounded]: loop body 0:
+    Source: 'e04/src/model.rs', lines 58:4-64:1
     Visibility: public -/
 @[rust_loop_body]
-def specs.pow2_loop.body
-  (iter : core.ops.range.Range Std.U32) (r : anodized_logic.arithmetic.int) :
-  Result (ControlFlow ((core.ops.range.Range Std.U32) ×
-    anodized_logic.arithmetic.int) anodized_logic.arithmetic.int)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepU32 iter
-  match o with
-  | none => ok (done r)
-  | some _ =>
-    let r1 ←
-      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssignI32.mul_assign r
-        2#i32
-    ok (cont (iter1, r1))
-
-/-- [e04::specs::pow2]: loop 0:
-    Source: 'e04/src/specs.rs', lines 17:4-19:5
-    Visibility: public -/
-@[rust_loop]
-def specs.pow2_loop
-  (iter : core.ops.range.Range Std.U32) (r : anodized_logic.arithmetic.int) :
-  Result anodized_logic.arithmetic.int
-  := do
-  loop
-    (fun (iter1, r1) => specs.pow2_loop.body iter1 r1)
-    (iter, r)
-
-/-- [e04::specs::pow2]:
-    Source: 'e04/src/specs.rs', lines 15:0-21:1
-    Visibility: public -/
-def specs.pow2 (n : Std.U32) : Result anodized_logic.arithmetic.int := do
-  let r ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 1#i32
-  specs.pow2_loop { start := 0#u32, «end» := n } r
-
-/-- [e04::specs::bounded]: loop body 0:
-    Source: 'e04/src/specs.rs', lines 74:4-80:1
-    Visibility: public -/
-@[rust_loop_body]
-def specs.bounded_loop.body
+def model.bounded_loop.body
   (limbs : Array Std.U64 5#usize) (bound : anodized_logic.arithmetic.int)
   (iter : core.ops.range.Range Std.Usize) :
   Result (ControlFlow (core.ops.range.Range Std.Usize) Bool)
@@ -429,45 +446,45 @@ def specs.bounded_loop.body
     then ok (done false)
     else ok (cont iter1)
 
-/-- [e04::specs::bounded]: loop 0:
-    Source: 'e04/src/specs.rs', lines 74:4-80:1
+/-- [e04::model::bounded]: loop 0:
+    Source: 'e04/src/model.rs', lines 58:4-64:1
     Visibility: public -/
 @[rust_loop]
-def specs.bounded_loop
+def model.bounded_loop
   (iter : core.ops.range.Range Std.Usize) (limbs : Array Std.U64 5#usize)
   (bound : anodized_logic.arithmetic.int) :
   Result Bool
   := do
   loop
-    (fun iter1 => specs.bounded_loop.body limbs bound iter1)
+    (fun iter1 => model.bounded_loop.body limbs bound iter1)
     iter
 
-/-- [e04::specs::bounded]:
-    Source: 'e04/src/specs.rs', lines 72:0-80:1
+/-- [e04::model::bounded]:
+    Source: 'e04/src/model.rs', lines 56:0-64:1
     Visibility: public -/
-def specs.bounded
+def model.bounded
   (limbs : Array Std.U64 5#usize) (bits : Std.U32) : Result Bool := do
-  let bound ← specs.pow2 bits
-  specs.bounded_loop { start := 0#usize, «end» := 5#usize } limbs bound
+  let bound ← model.pow2 bits
+  model.bounded_loop { start := 0#usize, «end» := 5#usize } limbs bound
 
-/-- [e04::specs::field::limbs_lt]:
-    Source: 'e04/src/specs/field.rs', lines 18:0-20:1
+/-- [e04::field_model::limbs_lt]:
+    Source: 'e04/src/field_model.rs', lines 12:0-14:1
     Visibility: public -/
-def specs.field.limbs_lt
+def field_model.limbs_lt
   (x : field.FieldElement51) (bits : Std.U32) : Result Bool := do
-  specs.bounded x bits
+  model.bounded x bits
 
 /-- [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 67:33-67:48 -/
+    Source: 'e04/src/field.rs', lines 68:33-68:48 -/
 def
   field.__anodized_fn_requires_add_assign.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_add_assign.closure_1) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 67:33-67:48 -/
+    Source: 'e04/src/field.rs', lines 68:33-68:48 -/
 def
   field.__anodized_fn_requires_add_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_add_assign.closure_1) (_ : Unit) :
@@ -479,7 +496,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 67:33-67:48 -/
+    Source: 'e04/src/field.rs', lines 68:33-68:48 -/
 def
   field.__anodized_fn_requires_add_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_add_assign.closure_1) (_ : Unit) :
@@ -491,7 +508,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 67:33-67:48 -/
+    Source: 'e04/src/field.rs', lines 68:33-68:48 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -502,7 +519,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 67:33-67:48 -/
+    Source: 'e04/src/field.rs', lines 68:33-68:48 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -515,7 +532,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 67:33-67:48 -/
+    Source: 'e04/src/field.rs', lines 68:33-68:48 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add_assign.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -528,16 +545,16 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 67:15-67:31 -/
+    Source: 'e04/src/field.rs', lines 68:15-68:31 -/
 def
   field.__anodized_fn_requires_add_assign.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_add_assign.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 67:15-67:31 -/
+    Source: 'e04/src/field.rs', lines 68:15-68:31 -/
 def
   field.__anodized_fn_requires_add_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_add_assign.closure) (_ : Unit) :
@@ -549,7 +566,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 67:15-67:31 -/
+    Source: 'e04/src/field.rs', lines 68:15-68:31 -/
 def
   field.__anodized_fn_requires_add_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_add_assign.closure) (_ : Unit) :
@@ -561,7 +578,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 67:15-67:31 -/
+    Source: 'e04/src/field.rs', lines 68:15-68:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -572,7 +589,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 67:15-67:31 -/
+    Source: 'e04/src/field.rs', lines 68:15-68:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -585,7 +602,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_add_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 67:15-67:31 -/
+    Source: 'e04/src/field.rs', lines 68:15-68:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add_assign.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -598,7 +615,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_add_assign]:
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 def field.__anodized_fn_requires_add_assign
   (a : field.FieldElement51) (b : field.FieldElement51) : Result Bool := do
   let b1 ←
@@ -612,7 +629,7 @@ def field.__anodized_fn_requires_add_assign
   ok ((true && b1) && b2)
 
 /-- [e04::field::add_assign]: loop body 0:
-    Source: 'e04/src/field.rs', lines 66:0-74:5
+    Source: 'e04/src/field.rs', lines 67:0-75:5
     Visibility: public -/
 @[rust_loop_body]
 def field.add_assign_loop.body
@@ -633,7 +650,7 @@ def field.add_assign_loop.body
     ok (cont (iter1, b, a))
 
 /-- [e04::field::add_assign]: loop 0:
-    Source: 'e04/src/field.rs', lines 66:0-74:5
+    Source: 'e04/src/field.rs', lines 67:0-75:5
     Visibility: public -/
 @[rust_loop]
 def field.add_assign_loop
@@ -646,7 +663,7 @@ def field.add_assign_loop
     (iter, b, r)
 
 /-- [e04::field::add_assign]:
-    Source: 'e04/src/field.rs', lines 70:0-76:1
+    Source: 'e04/src/field.rs', lines 71:0-77:1
     Visibility: public -/
 @[reducible]
 def field.add_assign
@@ -656,7 +673,7 @@ def field.add_assign
   field.add_assign_loop { start := 0#usize, «end» := 5#usize } b a
 
 /-- [e04::field::{impl core::ops::arith::AddAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}::add_assign]:
-    Source: 'e04/src/field.rs', lines 61:4-63:5
+    Source: 'e04/src/field.rs', lines 62:4-64:5
     Visibility: public -/
 def
   field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51.add_assign
@@ -666,7 +683,7 @@ def
   field.add_assign self rhs
 
 /-- Trait implementation: [e04::field::{impl core::ops::arith::AddAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 52:0-64:1 -/
+    Source: 'e04/src/field.rs', lines 53:0-65:1 -/
 @[reducible]
 def field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51 :
   core.ops.arith.AddAssign field.FieldElement51 field.FieldElement51 := {
@@ -675,34 +692,34 @@ def field.FieldElement51.Insts.CoreOpsArithAddAssignSharedAFieldElement51 :
 }
 
 /-- [e04::field::add_assign::{impl core::ops::function::Fn<(), bool> for e04::field::add_assign::{closure}}::call]:
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 def field.add_assign.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.add_assign.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::field::add_assign::{impl core::ops::function::Fn<(), ()> for e04::field::add_assign::{closure#1}}::call]:
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 def field.add_assign.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : field.add_assign.closure_1) (_ : Unit) : Result Unit := do
   ok ()
 
 /-- [e04::field::__anodized_fn_qualifiers_add_assign]
-    Source: 'e04/src/field.rs', lines 66:0-69:2 -/
+    Source: 'e04/src/field.rs', lines 67:0-70:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_add_assign : Std.U32 := 0#u32
 
 /-- [e04::field::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 93:17-93:35 -/
+    Source: 'e04/src/field.rs', lines 94:17-94:35 -/
 def
   field.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_add.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, fe1, fe2) := c
-  specs.field.limb_sum fe fe1 fe2
+  field_model.limb_sum fe fe1 fe2
 
 /-- [e04::field::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 93:17-93:35 -/
+    Source: 'e04/src/field.rs', lines 94:17-94:35 -/
 def
   field.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_add.closure_1.closure) (_ : Unit) :
@@ -714,7 +731,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 93:17-93:35 -/
+    Source: 'e04/src/field.rs', lines 94:17-94:35 -/
 def
   field.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_add.closure_1.closure) (_ : Unit) :
@@ -726,7 +743,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 93:17-93:35 -/
+    Source: 'e04/src/field.rs', lines 94:17-94:35 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -737,7 +754,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 93:17-93:35 -/
+    Source: 'e04/src/field.rs', lines 94:17-94:35 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -750,7 +767,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 93:17-93:35 -/
+    Source: 'e04/src/field.rs', lines 94:17-94:35 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -763,7 +780,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_add::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 def
   field.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_add.closure_1)
@@ -778,7 +795,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_add::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 def
   field.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_add.closure_1)
@@ -792,7 +809,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 def
   field.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_add.closure_1) (fe : field.FieldElement51) :
@@ -804,7 +821,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -815,7 +832,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -828,7 +845,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -841,7 +858,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_add::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 def
   field.__anodized_fn_ensures_add.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_add.closure) (_ : Unit) :
@@ -850,7 +867,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_add::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_add.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -861,7 +878,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_add]:
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 def field.__anodized_fn_ensures_add
   (a : field.FieldElement51) (b : field.FieldElement51)
   (__anodized_output : field.FieldElement51) :
@@ -878,16 +895,16 @@ def field.__anodized_fn_ensures_add
   ok __anodized_post
 
 /-- [e04::field::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_add::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 92:32-92:47 -/
+    Source: 'e04/src/field.rs', lines 93:32-93:47 -/
 def
   field.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_add.closure_1) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_add::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 92:32-92:47 -/
+    Source: 'e04/src/field.rs', lines 93:32-93:47 -/
 def
   field.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_add.closure_1) (_ : Unit) :
@@ -899,7 +916,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_add::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 92:32-92:47 -/
+    Source: 'e04/src/field.rs', lines 93:32-93:47 -/
 def
   field.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_add.closure_1) (_ : Unit) :
@@ -911,7 +928,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_add::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 92:32-92:47 -/
+    Source: 'e04/src/field.rs', lines 93:32-93:47 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -922,7 +939,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_add::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 92:32-92:47 -/
+    Source: 'e04/src/field.rs', lines 93:32-93:47 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -935,7 +952,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_add::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 92:32-92:47 -/
+    Source: 'e04/src/field.rs', lines 93:32-93:47 -/
 @[reducible]
 def field.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnTupleBool
   : core.ops.function.Fn field.__anodized_fn_requires_add.closure_1 Unit Bool
@@ -947,14 +964,14 @@ def field.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnTupleBool
 }
 
 /-- [e04::field::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_add::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 92:15-92:30 -/
+    Source: 'e04/src/field.rs', lines 93:15-93:30 -/
 def
   field.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_add.closure) (_ : Unit) : Result Bool := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_add::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 92:15-92:30 -/
+    Source: 'e04/src/field.rs', lines 93:15-93:30 -/
 def
   field.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_add.closure) (_ : Unit) :
@@ -966,7 +983,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_add::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 92:15-92:30 -/
+    Source: 'e04/src/field.rs', lines 93:15-93:30 -/
 def
   field.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_add.closure) (_ : Unit) : Result Bool := do
@@ -976,7 +993,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_add::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 92:15-92:30 -/
+    Source: 'e04/src/field.rs', lines 93:15-93:30 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -987,7 +1004,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_add::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 92:15-92:30 -/
+    Source: 'e04/src/field.rs', lines 93:15-93:30 -/
 @[reducible]
 def
   field.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -1000,7 +1017,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_add::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 92:15-92:30 -/
+    Source: 'e04/src/field.rs', lines 93:15-93:30 -/
 @[reducible]
 def field.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnTupleBool :
   core.ops.function.Fn field.__anodized_fn_requires_add.closure Unit Bool := {
@@ -1011,7 +1028,7 @@ def field.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnTupleBool :
 }
 
 /-- [e04::field::__anodized_fn_requires_add]:
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 def field.__anodized_fn_requires_add
   (a : field.FieldElement51) (b : field.FieldElement51) : Result Bool := do
   let b1 ←
@@ -1025,7 +1042,7 @@ def field.__anodized_fn_requires_add
   ok ((true && b1) && b2)
 
 /-- [e04::field::add]:
-    Source: 'e04/src/field.rs', lines 95:0-97:1
+    Source: 'e04/src/field.rs', lines 96:0-98:1
     Visibility: public -/
 def field.add
   (a : field.FieldElement51) (b : field.FieldElement51) :
@@ -1034,7 +1051,7 @@ def field.add
   field.add_assign a b
 
 /-- [e04::field::{impl core::ops::arith::Add<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::add]:
-    Source: 'e04/src/field.rs', lines 86:4-88:5
+    Source: 'e04/src/field.rs', lines 87:4-89:5
     Visibility: public -/
 def
   Shared0FieldElement51.Insts.CoreOpsArithAddSharedAFieldElement51FieldElement51.add
@@ -1044,7 +1061,7 @@ def
   field.add self rhs
 
 /-- Trait implementation: [e04::field::{impl core::ops::arith::Add<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 78:0-89:1 -/
+    Source: 'e04/src/field.rs', lines 79:0-90:1 -/
 @[reducible]
 def
   Shared0FieldElement51.Insts.CoreOpsArithAddSharedAFieldElement51FieldElement51
@@ -1055,29 +1072,22 @@ def
 }
 
 /-- [e04::field::__anodized_fn_qualifiers_add]
-    Source: 'e04/src/field.rs', lines 91:0-94:2 -/
+    Source: 'e04/src/field.rs', lines 92:0-95:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_add : Std.U32 := 0#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::reduce::LOW_51_BIT_MASK]
-    Source: 'e04/src/field.rs', lines 476:8-476:54 -/
+    Source: 'e04/src/field.rs', lines 477:8-477:54 -/
 @[global_simps, irreducible]
 def field.FieldElement51.reduce.LOW_51_BIT_MASK : Result Std.U64 := do
   let i ← 1#u64 <<< 51#i32
   i - 1#u64
 
-/-- [e04::specs::p]:
-    Source: 'e04/src/specs.rs', lines 24:0-26:1
-    Visibility: public -/
-def specs.p : Result anodized_logic.arithmetic.int := do
-  let i ← specs.pow2 255#u32
-  anodized_logic.arithmetic.int.Insts.CoreOpsArithSubI32int.sub i 19#i32
-
-/-- [e04::specs::limbs]: loop body 0:
-    Source: 'e04/src/specs.rs', lines 43:4-46:5
+/-- [e04::model::limbs]: loop body 0:
+    Source: 'e04/src/model.rs', lines 27:4-30:5
     Visibility: public -/
 @[rust_loop_body]
-def specs.limbs_loop.body
+def model.limbs_loop.body
   (limbs : Slice Std.U64) (base : anodized_logic.arithmetic.int)
   (iter : core.ops.range.Range Std.Usize) (r : anodized_logic.arithmetic.int)
   (weight : anodized_logic.arithmetic.int) :
@@ -1102,58 +1112,58 @@ def specs.limbs_loop.body
       anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul weight i5
     ok (cont (iter1, r1, weight1))
 
-/-- [e04::specs::limbs]: loop 0:
-    Source: 'e04/src/specs.rs', lines 43:4-46:5
+/-- [e04::model::limbs]: loop 0:
+    Source: 'e04/src/model.rs', lines 27:4-30:5
     Visibility: public -/
 @[rust_loop]
-def specs.limbs_loop
+def model.limbs_loop
   (iter : core.ops.range.Range Std.Usize) (limbs : Slice Std.U64)
   (r : anodized_logic.arithmetic.int) (weight : anodized_logic.arithmetic.int)
   (base : anodized_logic.arithmetic.int) :
   Result anodized_logic.arithmetic.int
   := do
   loop
-    (fun (iter1, r1, weight1) => specs.limbs_loop.body limbs base iter1 r1
+    (fun (iter1, r1, weight1) => model.limbs_loop.body limbs base iter1 r1
       weight1)
     (iter, r, weight)
 
-/-- [e04::specs::limbs]:
-    Source: 'e04/src/specs.rs', lines 39:0-48:1
+/-- [e04::model::limbs]:
+    Source: 'e04/src/model.rs', lines 23:0-32:1
     Visibility: public -/
-def specs.limbs
+def model.limbs
   (limbs : Slice Std.U64) (bits : Std.U32) :
   Result anodized_logic.arithmetic.int
   := do
   let r ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 0#i32
   let weight ←
     anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 1#i32
-  let base ← specs.pow2 bits
+  let base ← model.pow2 bits
   let i := Slice.len limbs
-  specs.limbs_loop { start := 0#usize, «end» := i } limbs r weight base
+  model.limbs_loop { start := 0#usize, «end» := i } limbs r weight base
 
-/-- [e04::specs::field::value]:
-    Source: 'e04/src/specs/field.rs', lines 14:0-16:1
+/-- [e04::field_model::value]:
+    Source: 'e04/src/field_model.rs', lines 8:0-10:1
     Visibility: public -/
-def specs.field.value
+def field_model.value
   (x : field.FieldElement51) : Result anodized_logic.arithmetic.int := do
   let s ← lift (Array.to_slice x)
-  specs.limbs s 51#u32
+  model.limbs s 51#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 474:145-474:171 -/
+    Source: 'e04/src/field.rs', lines 475:131-475:150 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.closure)
   (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.field.value c
-  let i1 ← specs.p
+  let i ← field_model.value c
+  let i1 ← field.p
   let i2 ← I32.Insts.CoreOpsArithMulintint.mul 2#i32 i1
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i2
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 474:145-474:171 -/
+    Source: 'e04/src/field.rs', lines 475:131-475:150 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.closure)
@@ -1167,7 +1177,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 474:145-474:171 -/
+    Source: 'e04/src/field.rs', lines 475:131-475:150 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.closure)
@@ -1180,7 +1190,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 474:145-474:171 -/
+    Source: 'e04/src/field.rs', lines 475:131-475:150 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -1192,7 +1202,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 474:145-474:171 -/
+    Source: 'e04/src/field.rs', lines 475:131-475:150 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -1206,7 +1216,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 474:145-474:171 -/
+    Source: 'e04/src/field.rs', lines 475:131-475:150 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -1220,7 +1230,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_4)
@@ -1234,7 +1244,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_reduce.closure_4)
@@ -1248,7 +1258,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_4)
@@ -1261,7 +1271,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -1273,7 +1283,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -1287,7 +1297,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#4}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_4.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -1301,17 +1311,17 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 474:127-474:143 -/
+    Source: 'e04/src/field.rs', lines 475:113-475:129 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 52#u32
+  field_model.limbs_lt c 52#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 474:127-474:143 -/
+    Source: 'e04/src/field.rs', lines 475:113-475:129 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.closure)
@@ -1325,7 +1335,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 474:127-474:143 -/
+    Source: 'e04/src/field.rs', lines 475:113-475:129 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.closure)
@@ -1338,7 +1348,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 474:127-474:143 -/
+    Source: 'e04/src/field.rs', lines 475:113-475:129 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -1350,7 +1360,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 474:127-474:143 -/
+    Source: 'e04/src/field.rs', lines 475:113-475:129 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -1364,7 +1374,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 474:127-474:143 -/
+    Source: 'e04/src/field.rs', lines 475:113-475:129 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -1378,7 +1388,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_3)
@@ -1392,7 +1402,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_reduce.closure_3)
@@ -1406,7 +1416,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_3)
@@ -1419,7 +1429,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -1431,7 +1441,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -1445,7 +1455,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#3}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_3.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -1459,7 +1469,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 474:56-474:125 -/
+    Source: 'e04/src/field.rs', lines 475:56-475:111 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure)
@@ -1467,17 +1477,17 @@ def
   Result Bool
   := do
   let (fe, a) := c
-  let i ← specs.field.value fe
-  let i1 ← specs.p
+  let i ← field_model.value fe
+  let i1 ← field.p
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i i1
   let s ← lift (Array.to_slice a)
-  let i3 ← specs.limbs s 51#u32
+  let i3 ← model.limbs s 51#u32
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i3 i1
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i2 i4
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 474:56-474:125 -/
+    Source: 'e04/src/field.rs', lines 475:56-475:111 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure)
@@ -1491,7 +1501,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 474:56-474:125 -/
+    Source: 'e04/src/field.rs', lines 475:56-475:111 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure)
@@ -1504,7 +1514,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 474:56-474:125 -/
+    Source: 'e04/src/field.rs', lines 475:56-475:111 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -1516,7 +1526,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 474:56-474:125 -/
+    Source: 'e04/src/field.rs', lines 475:56-475:111 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -1530,7 +1540,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 474:56-474:125 -/
+    Source: 'e04/src/field.rs', lines 475:56-475:111 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -1544,7 +1554,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_2)
@@ -1559,7 +1569,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_reduce.closure_2)
@@ -1573,7 +1583,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_2)
@@ -1586,7 +1596,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -1598,7 +1608,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -1612,7 +1622,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -1626,7 +1636,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure_1) (_ : Unit)
@@ -1636,7 +1646,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -1648,7 +1658,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::Fn<(), [u64; 5usize]> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure.Insts.CoreOpsFunctionFnTupleArrayU645.call
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure) (_ : Unit) :
@@ -1657,7 +1667,7 @@ def
   ok c
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnMut<(), [u64; 5usize]> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure.Insts.CoreOpsFunctionFnMutTupleArrayU645.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_reduce.closure)
@@ -1671,7 +1681,7 @@ def
   ok (a, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(), [u64; 5usize]> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU645.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_reduce.closure) (_ : Unit) :
@@ -1683,7 +1693,7 @@ def
   ok a
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnOnce<(), [u64; 5usize]> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU645
@@ -1695,7 +1705,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::FnMut<(), [u64; 5usize]> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure.Insts.CoreOpsFunctionFnMutTupleArrayU645
@@ -1709,7 +1719,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{impl core::ops::function::Fn<(), [u64; 5usize]> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_reduce.closure.Insts.CoreOpsFunctionFnTupleArrayU645
@@ -1723,7 +1733,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def field.FieldElement51.__anodized_fn_ensures_reduce
   (limbs : Array Std.U64 5#usize) (__anodized_output : field.FieldElement51) :
   Result Bool
@@ -1751,13 +1761,13 @@ def field.FieldElement51.__anodized_fn_ensures_reduce
   ok __anodized_post2
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_reduce]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def field.FieldElement51.__anodized_fn_requires_reduce
   (limbs : Array Std.U64 5#usize) : Result Bool := do
   ok true
 
 /-- [e04::field::{e04::field::FieldElement51}::reduce]:
-    Source: 'e04/src/field.rs', lines 475:4-508:5 -/
+    Source: 'e04/src/field.rs', lines 476:4-509:5 -/
 def field.FieldElement51.reduce
   (limbs : Array Std.U64 5#usize) : Result field.FieldElement51 := do
   let i ← Array.index_usize limbs 0#usize
@@ -1804,7 +1814,7 @@ def field.FieldElement51.reduce
   ok limbs10
 
 /-- [e04::field::sub::{impl core::ops::function::FnMut<(usize,), u64> for e04::field::sub::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 152:48-152:82 -/
+    Source: 'e04/src/field.rs', lines 153:48-153:82 -/
 def field.sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
   (c : field.sub.closure) (tupled_args : Std.Usize) :
   Result (Std.U64 × field.sub.closure)
@@ -1818,7 +1828,7 @@ def field.sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
   ok (i4, (fe, fe1))
 
 /-- [e04::field::sub::{impl core::ops::function::FnOnce<(usize,), u64> for e04::field::sub::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 152:48-152:82 -/
+    Source: 'e04/src/field.rs', lines 153:48-153:82 -/
 def field.sub.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once
   (c : field.sub.closure) (i : Std.Usize) : Result Std.U64 := do
   let (i1, _) ←
@@ -1826,7 +1836,7 @@ def field.sub.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once
   ok i1
 
 /-- Trait implementation: [e04::field::sub::{impl core::ops::function::FnOnce<(usize,), u64> for e04::field::sub::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 152:48-152:82 -/
+    Source: 'e04/src/field.rs', lines 153:48-153:82 -/
 @[reducible]
 def field.sub.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64 :
   core.ops.function.FnOnce field.sub.closure Std.Usize Std.U64 := {
@@ -1835,7 +1845,7 @@ def field.sub.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64 :
 }
 
 /-- Trait implementation: [e04::field::sub::{impl core::ops::function::FnMut<(usize,), u64> for e04::field::sub::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 152:48-152:82 -/
+    Source: 'e04/src/field.rs', lines 153:48-153:82 -/
 @[reducible]
 def field.sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64 :
   core.ops.function.FnMut field.sub.closure Std.Usize Std.U64 := {
@@ -1845,16 +1855,16 @@ def field.sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64 :
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 137:66-137:82 -/
+    Source: 'e04/src/field.rs', lines 138:66-138:82 -/
 def
   field.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_sub.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 52#u32
+  field_model.limbs_lt c 52#u32
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 137:66-137:82 -/
+    Source: 'e04/src/field.rs', lines 138:66-138:82 -/
 def
   field.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_sub.closure_2.closure) (_ : Unit) :
@@ -1866,7 +1876,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 137:66-137:82 -/
+    Source: 'e04/src/field.rs', lines 138:66-138:82 -/
 def
   field.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_sub.closure_2.closure) (_ : Unit) :
@@ -1878,7 +1888,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 137:66-137:82 -/
+    Source: 'e04/src/field.rs', lines 138:66-138:82 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -1889,7 +1899,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 137:66-137:82 -/
+    Source: 'e04/src/field.rs', lines 138:66-138:82 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -1902,7 +1912,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 137:66-137:82 -/
+    Source: 'e04/src/field.rs', lines 138:66-138:82 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -1915,7 +1925,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 def
   field.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_sub.closure_2)
@@ -1929,7 +1939,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 def
   field.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_sub.closure_2)
@@ -1943,7 +1953,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 def
   field.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_sub.closure_2) (fe : field.FieldElement51) :
@@ -1955,7 +1965,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -1966,7 +1976,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -1979,7 +1989,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -1992,26 +2002,26 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 137:18-137:64 -/
+    Source: 'e04/src/field.rs', lines 138:18-138:64 -/
 def
   field.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_sub.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, fe1, fe2) := c
-  let i ← specs.field.value fe
-  let i1 ← specs.field.value fe1
+  let i ← field_model.value fe
+  let i1 ← field_model.value fe1
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i i1
-  let i3 ← specs.p
+  let i3 ← field.p
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
-  let i5 ← specs.field.value fe2
+  let i5 ← field_model.value fe2
   let i6 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i5 i3
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i6
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 137:18-137:64 -/
+    Source: 'e04/src/field.rs', lines 138:18-138:64 -/
 def
   field.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_sub.closure_1.closure) (_ : Unit) :
@@ -2023,7 +2033,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 137:18-137:64 -/
+    Source: 'e04/src/field.rs', lines 138:18-138:64 -/
 def
   field.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_sub.closure_1.closure) (_ : Unit) :
@@ -2035,7 +2045,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 137:18-137:64 -/
+    Source: 'e04/src/field.rs', lines 138:18-138:64 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -2046,7 +2056,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 137:18-137:64 -/
+    Source: 'e04/src/field.rs', lines 138:18-138:64 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -2059,7 +2069,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 137:18-137:64 -/
+    Source: 'e04/src/field.rs', lines 138:18-138:64 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -2072,7 +2082,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 def
   field.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_sub.closure_1)
@@ -2087,7 +2097,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 def
   field.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_sub.closure_1)
@@ -2101,7 +2111,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 def
   field.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_sub.closure_1) (fe : field.FieldElement51) :
@@ -2113,7 +2123,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -2124,7 +2134,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -2137,7 +2147,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -2150,7 +2160,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_sub::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 def
   field.__anodized_fn_ensures_sub.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_sub.closure) (_ : Unit) :
@@ -2159,7 +2169,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_sub::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -2170,7 +2180,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub]:
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 def field.__anodized_fn_ensures_sub
   (a : field.FieldElement51) (b : field.FieldElement51)
   (__anodized_output : field.FieldElement51) :
@@ -2191,16 +2201,16 @@ def field.__anodized_fn_ensures_sub
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_sub::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 136:32-136:47 -/
+    Source: 'e04/src/field.rs', lines 137:32-137:47 -/
 def
   field.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_sub.closure_1) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_sub::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 136:32-136:47 -/
+    Source: 'e04/src/field.rs', lines 137:32-137:47 -/
 def
   field.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_sub.closure_1) (_ : Unit) :
@@ -2212,7 +2222,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_sub::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 136:32-136:47 -/
+    Source: 'e04/src/field.rs', lines 137:32-137:47 -/
 def
   field.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_sub.closure_1) (_ : Unit) :
@@ -2224,7 +2234,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_sub::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 136:32-136:47 -/
+    Source: 'e04/src/field.rs', lines 137:32-137:47 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -2235,7 +2245,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_sub::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 136:32-136:47 -/
+    Source: 'e04/src/field.rs', lines 137:32-137:47 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -2248,7 +2258,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_sub::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 136:32-136:47 -/
+    Source: 'e04/src/field.rs', lines 137:32-137:47 -/
 @[reducible]
 def field.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnTupleBool
   : core.ops.function.Fn field.__anodized_fn_requires_sub.closure_1 Unit Bool
@@ -2260,14 +2270,14 @@ def field.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnTupleBool
 }
 
 /-- [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_sub::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 136:15-136:30 -/
+    Source: 'e04/src/field.rs', lines 137:15-137:30 -/
 def
   field.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_sub.closure) (_ : Unit) : Result Bool := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_sub::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 136:15-136:30 -/
+    Source: 'e04/src/field.rs', lines 137:15-137:30 -/
 def
   field.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_sub.closure) (_ : Unit) :
@@ -2279,7 +2289,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_sub::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 136:15-136:30 -/
+    Source: 'e04/src/field.rs', lines 137:15-137:30 -/
 def
   field.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_sub.closure) (_ : Unit) : Result Bool := do
@@ -2289,7 +2299,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_sub::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 136:15-136:30 -/
+    Source: 'e04/src/field.rs', lines 137:15-137:30 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -2300,7 +2310,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_sub::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 136:15-136:30 -/
+    Source: 'e04/src/field.rs', lines 137:15-137:30 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -2313,7 +2323,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_sub::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 136:15-136:30 -/
+    Source: 'e04/src/field.rs', lines 137:15-137:30 -/
 @[reducible]
 def field.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnTupleBool :
   core.ops.function.Fn field.__anodized_fn_requires_sub.closure Unit Bool := {
@@ -2324,7 +2334,7 @@ def field.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnTupleBool :
 }
 
 /-- [e04::field::__anodized_fn_requires_sub]:
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 def field.__anodized_fn_requires_sub
   (a : field.FieldElement51) (b : field.FieldElement51) : Result Bool := do
   let b1 ←
@@ -2338,7 +2348,7 @@ def field.__anodized_fn_requires_sub
   ok ((true && b1) && b2)
 
 /-- [e04::field::sub]:
-    Source: 'e04/src/field.rs', lines 139:0-153:1
+    Source: 'e04/src/field.rs', lines 140:0-154:1
     Visibility: public -/
 def field.sub
   (a : field.FieldElement51) (b : field.FieldElement51) :
@@ -2350,16 +2360,16 @@ def field.sub
   field.FieldElement51.reduce a1
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 114:67-114:83 -/
+    Source: 'e04/src/field.rs', lines 115:67-115:83 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_sub_assign.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 52#u32
+  field_model.limbs_lt c 52#u32
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 114:67-114:83 -/
+    Source: 'e04/src/field.rs', lines 115:67-115:83 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_sub_assign.closure_2.closure) 
@@ -2372,7 +2382,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 114:67-114:83 -/
+    Source: 'e04/src/field.rs', lines 115:67-115:83 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_sub_assign.closure_2.closure) (_ : Unit) :
@@ -2384,7 +2394,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 114:67-114:83 -/
+    Source: 'e04/src/field.rs', lines 115:67-115:83 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -2395,7 +2405,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 114:67-114:83 -/
+    Source: 'e04/src/field.rs', lines 115:67-115:83 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -2408,7 +2418,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 114:67-114:83 -/
+    Source: 'e04/src/field.rs', lines 115:67-115:83 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -2421,7 +2431,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_sub_assign.closure_2)
@@ -2435,7 +2445,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_sub_assign.closure_2)
@@ -2449,7 +2459,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_sub_assign.closure_2)
@@ -2462,7 +2472,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -2473,7 +2483,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -2486,7 +2496,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -2499,26 +2509,26 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 114:18-114:65 -/
+    Source: 'e04/src/field.rs', lines 115:18-115:65 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_sub_assign.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, fe1, fe2) := c
-  let i ← specs.field.value fe
-  let i1 ← specs.field.value fe1
+  let i ← field_model.value fe
+  let i1 ← field_model.value fe1
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i i1
-  let i3 ← specs.p
+  let i3 ← field.p
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
-  let i5 ← specs.field.value fe2
+  let i5 ← field_model.value fe2
   let i6 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i5 i3
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i6
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 114:18-114:65 -/
+    Source: 'e04/src/field.rs', lines 115:18-115:65 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_sub_assign.closure_1.closure) 
@@ -2531,7 +2541,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 114:18-114:65 -/
+    Source: 'e04/src/field.rs', lines 115:18-115:65 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_sub_assign.closure_1.closure) (_ : Unit) :
@@ -2543,7 +2553,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 114:18-114:65 -/
+    Source: 'e04/src/field.rs', lines 115:18-115:65 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -2554,7 +2564,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 114:18-114:65 -/
+    Source: 'e04/src/field.rs', lines 115:18-115:65 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -2567,7 +2577,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 114:18-114:65 -/
+    Source: 'e04/src/field.rs', lines 115:18-115:65 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -2580,7 +2590,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_sub_assign.closure_1)
@@ -2595,7 +2605,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_sub_assign.closure_1)
@@ -2609,7 +2619,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_sub_assign.closure_1)
@@ -2622,7 +2632,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -2633,7 +2643,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -2646,7 +2656,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_sub_assign::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -2659,7 +2669,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_sub_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 def
   field.__anodized_fn_ensures_sub_assign.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_sub_assign.closure) (_ : Unit) :
@@ -2668,7 +2678,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_sub_assign::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_sub_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_sub_assign.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -2679,7 +2689,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign]:
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 def field.__anodized_fn_ensures_sub_assign
   (a : field.FieldElement51) (b : field.FieldElement51)
   (__anodized_output : field.FieldElement51) :
@@ -2700,16 +2710,16 @@ def field.__anodized_fn_ensures_sub_assign
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 113:33-113:48 -/
+    Source: 'e04/src/field.rs', lines 114:33-114:48 -/
 def
   field.__anodized_fn_requires_sub_assign.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_sub_assign.closure_1) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 113:33-113:48 -/
+    Source: 'e04/src/field.rs', lines 114:33-114:48 -/
 def
   field.__anodized_fn_requires_sub_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_sub_assign.closure_1) (_ : Unit) :
@@ -2721,7 +2731,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 113:33-113:48 -/
+    Source: 'e04/src/field.rs', lines 114:33-114:48 -/
 def
   field.__anodized_fn_requires_sub_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_sub_assign.closure_1) (_ : Unit) :
@@ -2733,7 +2743,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 113:33-113:48 -/
+    Source: 'e04/src/field.rs', lines 114:33-114:48 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -2744,7 +2754,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 113:33-113:48 -/
+    Source: 'e04/src/field.rs', lines 114:33-114:48 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -2757,7 +2767,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 113:33-113:48 -/
+    Source: 'e04/src/field.rs', lines 114:33-114:48 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub_assign.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -2770,16 +2780,16 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 113:15-113:31 -/
+    Source: 'e04/src/field.rs', lines 114:15-114:31 -/
 def
   field.__anodized_fn_requires_sub_assign.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_sub_assign.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 113:15-113:31 -/
+    Source: 'e04/src/field.rs', lines 114:15-114:31 -/
 def
   field.__anodized_fn_requires_sub_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_sub_assign.closure) (_ : Unit) :
@@ -2791,7 +2801,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 113:15-113:31 -/
+    Source: 'e04/src/field.rs', lines 114:15-114:31 -/
 def
   field.__anodized_fn_requires_sub_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_sub_assign.closure) (_ : Unit) :
@@ -2803,7 +2813,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 113:15-113:31 -/
+    Source: 'e04/src/field.rs', lines 114:15-114:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -2814,7 +2824,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 113:15-113:31 -/
+    Source: 'e04/src/field.rs', lines 114:15-114:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -2827,7 +2837,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_sub_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_sub_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 113:15-113:31 -/
+    Source: 'e04/src/field.rs', lines 114:15-114:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_sub_assign.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -2840,7 +2850,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_sub_assign]:
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 def field.__anodized_fn_requires_sub_assign
   (a : field.FieldElement51) (b : field.FieldElement51) : Result Bool := do
   let b1 ←
@@ -2854,7 +2864,7 @@ def field.__anodized_fn_requires_sub_assign
   ok ((true && b1) && b2)
 
 /-- [e04::field::sub_assign]:
-    Source: 'e04/src/field.rs', lines 116:0-118:1
+    Source: 'e04/src/field.rs', lines 117:0-119:1
     Visibility: public -/
 def field.sub_assign
   (a : field.FieldElement51) (b : field.FieldElement51) :
@@ -2863,7 +2873,7 @@ def field.sub_assign
   field.sub a b
 
 /-- [e04::field::{impl core::ops::arith::SubAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}::sub_assign]:
-    Source: 'e04/src/field.rs', lines 107:4-109:5
+    Source: 'e04/src/field.rs', lines 108:4-110:5
     Visibility: public -/
 def
   field.FieldElement51.Insts.CoreOpsArithSubAssignSharedAFieldElement51.sub_assign
@@ -2873,7 +2883,7 @@ def
   field.sub_assign self rhs
 
 /-- Trait implementation: [e04::field::{impl core::ops::arith::SubAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 99:0-110:1 -/
+    Source: 'e04/src/field.rs', lines 100:0-111:1 -/
 @[reducible]
 def field.FieldElement51.Insts.CoreOpsArithSubAssignSharedAFieldElement51 :
   core.ops.arith.SubAssign field.FieldElement51 field.FieldElement51 := {
@@ -2882,12 +2892,12 @@ def field.FieldElement51.Insts.CoreOpsArithSubAssignSharedAFieldElement51 :
 }
 
 /-- [e04::field::__anodized_fn_qualifiers_sub_assign]
-    Source: 'e04/src/field.rs', lines 112:0-115:2 -/
+    Source: 'e04/src/field.rs', lines 113:0-116:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_sub_assign : Std.U32 := 0#u32
 
 /-- [e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::sub]:
-    Source: 'e04/src/field.rs', lines 130:4-132:5
+    Source: 'e04/src/field.rs', lines 131:4-133:5
     Visibility: public -/
 def
   Shared0FieldElement51.Insts.CoreOpsArithSubSharedAFieldElement51FieldElement51.sub
@@ -2897,7 +2907,7 @@ def
   field.sub self rhs
 
 /-- Trait implementation: [e04::field::{impl core::ops::arith::Sub<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 120:0-133:1 -/
+    Source: 'e04/src/field.rs', lines 121:0-134:1 -/
 @[reducible]
 def
   Shared0FieldElement51.Insts.CoreOpsArithSubSharedAFieldElement51FieldElement51
@@ -2908,19 +2918,19 @@ def
 }
 
 /-- [e04::field::__anodized_fn_qualifiers_sub]
-    Source: 'e04/src/field.rs', lines 135:0-138:2 -/
+    Source: 'e04/src/field.rs', lines 136:0-139:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_sub : Std.U32 := 0#u32
 
 /-- [e04::field::mul::LOW_51_BIT_MASK]
-    Source: 'e04/src/field.rs', lines 254:4-254:50 -/
+    Source: 'e04/src/field.rs', lines 255:4-255:50 -/
 @[global_simps, irreducible]
 def field.mul.LOW_51_BIT_MASK : Result Std.U64 := do
   let i ← 1#u64 <<< 51#i32
   i - 1#u64
 
 /-- [e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 200:24-200:67 -/
+    Source: 'e04/src/field.rs', lines 201:24-201:67 -/
 def
   field.mul.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.mul.__anodized_fn_ensures_m.closure_1.closure) (_ : Unit) :
@@ -2935,7 +2945,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i3 i6
 
 /-- [e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 200:24-200:67 -/
+    Source: 'e04/src/field.rs', lines 201:24-201:67 -/
 def
   field.mul.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.mul.__anodized_fn_ensures_m.closure_1.closure) (_ : Unit) :
@@ -2947,7 +2957,7 @@ def
   ok (b, state)
 
 /-- [e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 200:24-200:67 -/
+    Source: 'e04/src/field.rs', lines 201:24-201:67 -/
 def
   field.mul.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.mul.__anodized_fn_ensures_m.closure_1.closure) (_ : Unit) :
@@ -2959,7 +2969,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 200:24-200:67 -/
+    Source: 'e04/src/field.rs', lines 201:24-201:67 -/
 @[reducible]
 def
   field.mul.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -2970,7 +2980,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 200:24-200:67 -/
+    Source: 'e04/src/field.rs', lines 201:24-201:67 -/
 @[reducible]
 def
   field.mul.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -2983,7 +2993,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 200:24-200:67 -/
+    Source: 'e04/src/field.rs', lines 201:24-201:67 -/
 @[reducible]
 def
   field.mul.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -2996,7 +3006,7 @@ def
 }
 
 /-- [e04::field::mul::__anodized_fn_ensures_m::{impl core::ops::function::Fn<(u128,), (bool, u128)> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 def
   field.mul.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnTupleU128PairBoolU128.call
   (c : field.mul.__anodized_fn_ensures_m.closure_1) (tupled_args : Std.U128) :
@@ -3010,7 +3020,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::mul::__anodized_fn_ensures_m::{impl core::ops::function::FnMut<(u128,), (bool, u128)> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 def
   field.mul.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnMutTupleU128PairBoolU128.call_mut
   (state : field.mul.__anodized_fn_ensures_m.closure_1) (args : Std.U128) :
@@ -3022,7 +3032,7 @@ def
   ok (p, state)
 
 /-- [e04::field::mul::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(u128,), (bool, u128)> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 def
   field.mul.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnOnceTupleU128PairBoolU128.call_once
   (c : field.mul.__anodized_fn_ensures_m.closure_1) (i : Std.U128) :
@@ -3034,7 +3044,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::mul::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(u128,), (bool, u128)> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 @[reducible]
 def
   field.mul.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnOnceTupleU128PairBoolU128
@@ -3045,7 +3055,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::mul::__anodized_fn_ensures_m::{impl core::ops::function::FnMut<(u128,), (bool, u128)> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 @[reducible]
 def
   field.mul.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnMutTupleU128PairBoolU128
@@ -3058,7 +3068,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::mul::__anodized_fn_ensures_m::{impl core::ops::function::Fn<(u128,), (bool, u128)> for e04::field::mul::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 @[reducible]
 def
   field.mul.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnTupleU128PairBoolU128
@@ -3071,7 +3081,7 @@ def
 }
 
 /-- [e04::field::mul::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(), u128> for e04::field::mul::__anodized_fn_ensures_m::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 def
   field.mul.__anodized_fn_ensures_m.closure.Insts.CoreOpsFunctionFnOnceTupleU128.call_once
   (c : field.mul.__anodized_fn_ensures_m.closure) (_ : Unit) :
@@ -3080,7 +3090,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::mul::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(), u128> for e04::field::mul::__anodized_fn_ensures_m::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 @[reducible]
 def
   field.mul.__anodized_fn_ensures_m.closure.Insts.CoreOpsFunctionFnOnceTupleU128
@@ -3091,7 +3101,7 @@ def
 }
 
 /-- [e04::field::mul::__anodized_fn_ensures_m]:
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 def field.mul.__anodized_fn_ensures_m
   (x : Std.U64) (y : Std.U64) (__anodized_output : Std.U128) :
   Result Bool
@@ -3107,29 +3117,29 @@ def field.mul.__anodized_fn_ensures_m
   ok __anodized_post
 
 /-- [e04::field::mul::__anodized_fn_requires_m]:
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 def field.mul.__anodized_fn_requires_m
   (x : Std.U64) (y : Std.U64) : Result Bool := do
   ok true
 
 /-- [e04::field::mul::m]:
-    Source: 'e04/src/field.rs', lines 201:4-201:62 -/
+    Source: 'e04/src/field.rs', lines 202:4-202:62 -/
 def field.mul.m (x : Std.U64) (y : Std.U64) : Result Std.U128 := do
   let i ← lift (UScalar.cast .U128 x)
   let i1 ← lift (UScalar.cast .U128 y)
   i * i1
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 193:64-193:80 -/
+    Source: 'e04/src/field.rs', lines 194:64-194:80 -/
 def
   field.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_mul.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 52#u32
+  field_model.limbs_lt c 52#u32
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 193:64-193:80 -/
+    Source: 'e04/src/field.rs', lines 194:64-194:80 -/
 def
   field.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_mul.closure_2.closure) (_ : Unit) :
@@ -3141,7 +3151,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 193:64-193:80 -/
+    Source: 'e04/src/field.rs', lines 194:64-194:80 -/
 def
   field.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_mul.closure_2.closure) (_ : Unit) :
@@ -3153,7 +3163,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 193:64-193:80 -/
+    Source: 'e04/src/field.rs', lines 194:64-194:80 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -3164,7 +3174,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 193:64-193:80 -/
+    Source: 'e04/src/field.rs', lines 194:64-194:80 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -3177,7 +3187,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 193:64-193:80 -/
+    Source: 'e04/src/field.rs', lines 194:64-194:80 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -3190,7 +3200,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 def
   field.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_mul.closure_2)
@@ -3204,7 +3214,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 def
   field.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_mul.closure_2)
@@ -3218,7 +3228,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 def
   field.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_mul.closure_2) (fe : field.FieldElement51) :
@@ -3230,7 +3240,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -3241,7 +3251,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -3254,7 +3264,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -3267,18 +3277,18 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 193:18-193:62 -/
+    Source: 'e04/src/field.rs', lines 194:18-194:62 -/
 def
   field.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_mul.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, fe1, fe2) := c
-  let i ← specs.field.value fe
-  let i1 ← specs.p
+  let i ← field_model.value fe
+  let i1 ← field.p
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i i1
-  let i3 ← specs.field.value fe1
-  let i4 ← specs.field.value fe2
+  let i3 ← field_model.value fe1
+  let i4 ← field_model.value fe2
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i3 i4
   let i6 ←
@@ -3286,7 +3296,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i2 i6
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 193:18-193:62 -/
+    Source: 'e04/src/field.rs', lines 194:18-194:62 -/
 def
   field.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_mul.closure_1.closure) (_ : Unit) :
@@ -3298,7 +3308,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 193:18-193:62 -/
+    Source: 'e04/src/field.rs', lines 194:18-194:62 -/
 def
   field.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_mul.closure_1.closure) (_ : Unit) :
@@ -3310,7 +3320,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 193:18-193:62 -/
+    Source: 'e04/src/field.rs', lines 194:18-194:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -3321,7 +3331,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 193:18-193:62 -/
+    Source: 'e04/src/field.rs', lines 194:18-194:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -3334,7 +3344,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 193:18-193:62 -/
+    Source: 'e04/src/field.rs', lines 194:18-194:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -3347,7 +3357,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 def
   field.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_mul.closure_1)
@@ -3362,7 +3372,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 def
   field.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_mul.closure_1)
@@ -3376,7 +3386,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 def
   field.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_mul.closure_1) (fe : field.FieldElement51) :
@@ -3388,7 +3398,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -3399,7 +3409,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -3412,7 +3422,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -3425,7 +3435,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_mul::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 def
   field.__anodized_fn_ensures_mul.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_mul.closure) (_ : Unit) :
@@ -3434,7 +3444,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_mul::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -3445,7 +3455,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul]:
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 def field.__anodized_fn_ensures_mul
   (a : field.FieldElement51) (b : field.FieldElement51)
   (__anodized_output : field.FieldElement51) :
@@ -3466,16 +3476,16 @@ def field.__anodized_fn_ensures_mul
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_mul::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 192:32-192:47 -/
+    Source: 'e04/src/field.rs', lines 193:32-193:47 -/
 def
   field.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_mul.closure_1) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_mul::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 192:32-192:47 -/
+    Source: 'e04/src/field.rs', lines 193:32-193:47 -/
 def
   field.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_mul.closure_1) (_ : Unit) :
@@ -3487,7 +3497,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_mul::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 192:32-192:47 -/
+    Source: 'e04/src/field.rs', lines 193:32-193:47 -/
 def
   field.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_mul.closure_1) (_ : Unit) :
@@ -3499,7 +3509,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_mul::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 192:32-192:47 -/
+    Source: 'e04/src/field.rs', lines 193:32-193:47 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -3510,7 +3520,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_mul::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 192:32-192:47 -/
+    Source: 'e04/src/field.rs', lines 193:32-193:47 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -3523,7 +3533,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_mul::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 192:32-192:47 -/
+    Source: 'e04/src/field.rs', lines 193:32-193:47 -/
 @[reducible]
 def field.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnTupleBool
   : core.ops.function.Fn field.__anodized_fn_requires_mul.closure_1 Unit Bool
@@ -3535,14 +3545,14 @@ def field.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnTupleBool
 }
 
 /-- [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_mul::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 192:15-192:30 -/
+    Source: 'e04/src/field.rs', lines 193:15-193:30 -/
 def
   field.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_mul.closure) (_ : Unit) : Result Bool := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_mul::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 192:15-192:30 -/
+    Source: 'e04/src/field.rs', lines 193:15-193:30 -/
 def
   field.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_mul.closure) (_ : Unit) :
@@ -3554,7 +3564,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_mul::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 192:15-192:30 -/
+    Source: 'e04/src/field.rs', lines 193:15-193:30 -/
 def
   field.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_mul.closure) (_ : Unit) : Result Bool := do
@@ -3564,7 +3574,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_mul::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 192:15-192:30 -/
+    Source: 'e04/src/field.rs', lines 193:15-193:30 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -3575,7 +3585,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_mul::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 192:15-192:30 -/
+    Source: 'e04/src/field.rs', lines 193:15-193:30 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -3588,7 +3598,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_mul::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 192:15-192:30 -/
+    Source: 'e04/src/field.rs', lines 193:15-193:30 -/
 @[reducible]
 def field.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnTupleBool :
   core.ops.function.Fn field.__anodized_fn_requires_mul.closure Unit Bool := {
@@ -3599,7 +3609,7 @@ def field.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnTupleBool :
 }
 
 /-- [e04::field::__anodized_fn_requires_mul]:
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 def field.__anodized_fn_requires_mul
   (a : field.FieldElement51) (b : field.FieldElement51) : Result Bool := do
   let b1 ←
@@ -3613,7 +3623,7 @@ def field.__anodized_fn_requires_mul
   ok ((true && b1) && b2)
 
 /-- [e04::field::mul]:
-    Source: 'e04/src/field.rs', lines 196:0-295:1
+    Source: 'e04/src/field.rs', lines 197:0-296:1
     Visibility: public -/
 def field.mul
   (a : field.FieldElement51) (b : field.FieldElement51) :
@@ -3739,16 +3749,16 @@ def field.mul
   ok out8
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 170:65-170:81 -/
+    Source: 'e04/src/field.rs', lines 171:65-171:81 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_mul_assign.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 52#u32
+  field_model.limbs_lt c 52#u32
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 170:65-170:81 -/
+    Source: 'e04/src/field.rs', lines 171:65-171:81 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_mul_assign.closure_2.closure) 
@@ -3761,7 +3771,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 170:65-170:81 -/
+    Source: 'e04/src/field.rs', lines 171:65-171:81 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_mul_assign.closure_2.closure) (_ : Unit) :
@@ -3773,7 +3783,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 170:65-170:81 -/
+    Source: 'e04/src/field.rs', lines 171:65-171:81 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -3784,7 +3794,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 170:65-170:81 -/
+    Source: 'e04/src/field.rs', lines 171:65-171:81 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -3797,7 +3807,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 170:65-170:81 -/
+    Source: 'e04/src/field.rs', lines 171:65-171:81 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -3810,7 +3820,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_mul_assign.closure_2)
@@ -3824,7 +3834,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_mul_assign.closure_2)
@@ -3838,7 +3848,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_mul_assign.closure_2)
@@ -3851,7 +3861,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -3862,7 +3872,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -3875,7 +3885,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -3888,18 +3898,18 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 170:18-170:63 -/
+    Source: 'e04/src/field.rs', lines 171:18-171:63 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_mul_assign.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, fe1, fe2) := c
-  let i ← specs.field.value fe
-  let i1 ← specs.p
+  let i ← field_model.value fe
+  let i1 ← field.p
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i i1
-  let i3 ← specs.field.value fe1
-  let i4 ← specs.field.value fe2
+  let i3 ← field_model.value fe1
+  let i4 ← field_model.value fe2
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i3 i4
   let i6 ←
@@ -3907,7 +3917,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i2 i6
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 170:18-170:63 -/
+    Source: 'e04/src/field.rs', lines 171:18-171:63 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_mul_assign.closure_1.closure) 
@@ -3920,7 +3930,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 170:18-170:63 -/
+    Source: 'e04/src/field.rs', lines 171:18-171:63 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_mul_assign.closure_1.closure) (_ : Unit) :
@@ -3932,7 +3942,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 170:18-170:63 -/
+    Source: 'e04/src/field.rs', lines 171:18-171:63 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -3943,7 +3953,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 170:18-170:63 -/
+    Source: 'e04/src/field.rs', lines 171:18-171:63 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -3956,7 +3966,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 170:18-170:63 -/
+    Source: 'e04/src/field.rs', lines 171:18-171:63 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -3969,7 +3979,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_mul_assign.closure_1)
@@ -3984,7 +3994,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_mul_assign.closure_1)
@@ -3998,7 +4008,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_mul_assign.closure_1)
@@ -4011,7 +4021,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -4022,7 +4032,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -4035,7 +4045,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_mul_assign::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -4048,7 +4058,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_mul_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 def
   field.__anodized_fn_ensures_mul_assign.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_mul_assign.closure) (_ : Unit) :
@@ -4057,7 +4067,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_mul_assign::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_mul_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_mul_assign.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -4068,7 +4078,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign]:
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 def field.__anodized_fn_ensures_mul_assign
   (a : field.FieldElement51) (b : field.FieldElement51)
   (__anodized_output : field.FieldElement51) :
@@ -4089,16 +4099,16 @@ def field.__anodized_fn_ensures_mul_assign
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 169:33-169:48 -/
+    Source: 'e04/src/field.rs', lines 170:33-170:48 -/
 def
   field.__anodized_fn_requires_mul_assign.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_mul_assign.closure_1) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 169:33-169:48 -/
+    Source: 'e04/src/field.rs', lines 170:33-170:48 -/
 def
   field.__anodized_fn_requires_mul_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_mul_assign.closure_1) (_ : Unit) :
@@ -4110,7 +4120,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 169:33-169:48 -/
+    Source: 'e04/src/field.rs', lines 170:33-170:48 -/
 def
   field.__anodized_fn_requires_mul_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_mul_assign.closure_1) (_ : Unit) :
@@ -4122,7 +4132,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 169:33-169:48 -/
+    Source: 'e04/src/field.rs', lines 170:33-170:48 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -4133,7 +4143,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 169:33-169:48 -/
+    Source: 'e04/src/field.rs', lines 170:33-170:48 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -4146,7 +4156,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 169:33-169:48 -/
+    Source: 'e04/src/field.rs', lines 170:33-170:48 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul_assign.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -4159,16 +4169,16 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 169:15-169:31 -/
+    Source: 'e04/src/field.rs', lines 170:15-170:31 -/
 def
   field.__anodized_fn_requires_mul_assign.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_mul_assign.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 169:15-169:31 -/
+    Source: 'e04/src/field.rs', lines 170:15-170:31 -/
 def
   field.__anodized_fn_requires_mul_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_mul_assign.closure) (_ : Unit) :
@@ -4180,7 +4190,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 169:15-169:31 -/
+    Source: 'e04/src/field.rs', lines 170:15-170:31 -/
 def
   field.__anodized_fn_requires_mul_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_mul_assign.closure) (_ : Unit) :
@@ -4192,7 +4202,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 169:15-169:31 -/
+    Source: 'e04/src/field.rs', lines 170:15-170:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -4203,7 +4213,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 169:15-169:31 -/
+    Source: 'e04/src/field.rs', lines 170:15-170:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -4216,7 +4226,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_mul_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_mul_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 169:15-169:31 -/
+    Source: 'e04/src/field.rs', lines 170:15-170:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_mul_assign.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -4229,7 +4239,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_mul_assign]:
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 def field.__anodized_fn_requires_mul_assign
   (a : field.FieldElement51) (b : field.FieldElement51) : Result Bool := do
   let b1 ←
@@ -4243,7 +4253,7 @@ def field.__anodized_fn_requires_mul_assign
   ok ((true && b1) && b2)
 
 /-- [e04::field::mul_assign]:
-    Source: 'e04/src/field.rs', lines 172:0-174:1
+    Source: 'e04/src/field.rs', lines 173:0-175:1
     Visibility: public -/
 def field.mul_assign
   (a : field.FieldElement51) (b : field.FieldElement51) :
@@ -4252,7 +4262,7 @@ def field.mul_assign
   field.mul a b
 
 /-- [e04::field::{impl core::ops::arith::MulAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}::mul_assign]:
-    Source: 'e04/src/field.rs', lines 163:4-165:5
+    Source: 'e04/src/field.rs', lines 164:4-166:5
     Visibility: public -/
 def
   field.FieldElement51.Insts.CoreOpsArithMulAssignSharedAFieldElement51.mul_assign
@@ -4262,7 +4272,7 @@ def
   field.mul_assign self rhs
 
 /-- Trait implementation: [e04::field::{impl core::ops::arith::MulAssign<&'a e04::field::FieldElement51> for e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 155:0-166:1 -/
+    Source: 'e04/src/field.rs', lines 156:0-167:1 -/
 @[reducible]
 def field.FieldElement51.Insts.CoreOpsArithMulAssignSharedAFieldElement51 :
   core.ops.arith.MulAssign field.FieldElement51 field.FieldElement51 := {
@@ -4271,12 +4281,12 @@ def field.FieldElement51.Insts.CoreOpsArithMulAssignSharedAFieldElement51 :
 }
 
 /-- [e04::field::__anodized_fn_qualifiers_mul_assign]
-    Source: 'e04/src/field.rs', lines 168:0-171:2 -/
+    Source: 'e04/src/field.rs', lines 169:0-172:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_mul_assign : Std.U32 := 0#u32
 
 /-- [e04::field::{impl core::ops::arith::Mul<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}::mul]:
-    Source: 'e04/src/field.rs', lines 186:4-188:5
+    Source: 'e04/src/field.rs', lines 187:4-189:5
     Visibility: public -/
 def
   Shared0FieldElement51.Insts.CoreOpsArithMulSharedAFieldElement51FieldElement51.mul
@@ -4286,7 +4296,7 @@ def
   field.mul self rhs
 
 /-- Trait implementation: [e04::field::{impl core::ops::arith::Mul<&'a e04::field::FieldElement51, e04::field::FieldElement51> for &'_1 e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 176:0-189:1 -/
+    Source: 'e04/src/field.rs', lines 177:0-190:1 -/
 @[reducible]
 def
   Shared0FieldElement51.Insts.CoreOpsArithMulSharedAFieldElement51FieldElement51
@@ -4297,17 +4307,17 @@ def
 }
 
 /-- [e04::field::__anodized_fn_qualifiers_mul]
-    Source: 'e04/src/field.rs', lines 191:0-194:2 -/
+    Source: 'e04/src/field.rs', lines 192:0-195:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_mul : Std.U32 := 0#u32
 
 /-- [e04::field::mul::__anodized_fn_qualifiers_m]
-    Source: 'e04/src/field.rs', lines 200:4-200:69 -/
+    Source: 'e04/src/field.rs', lines 201:4-201:69 -/
 @[global_simps, irreducible]
 def field.mul.__anodized_fn_qualifiers_m : Std.U32 := 0#u32
 
 /-- [e04::field::negate::{impl core::ops::function::FnMut<(usize,), u64> for e04::field::negate::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 453:48-453:73 -/
+    Source: 'e04/src/field.rs', lines 454:48-454:73 -/
 def field.negate.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
   (c : field.negate.closure) (tupled_args : Std.Usize) :
   Result (Std.U64 × field.negate.closure)
@@ -4318,7 +4328,7 @@ def field.negate.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
   ok (i2, c)
 
 /-- [e04::field::negate::{impl core::ops::function::FnOnce<(usize,), u64> for e04::field::negate::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 453:48-453:73 -/
+    Source: 'e04/src/field.rs', lines 454:48-454:73 -/
 def field.negate.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once
   (c : field.negate.closure) (i : Std.Usize) : Result Std.U64 := do
   let (i1, _) ←
@@ -4326,7 +4336,7 @@ def field.negate.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once
   ok i1
 
 /-- Trait implementation: [e04::field::negate::{impl core::ops::function::FnOnce<(usize,), u64> for e04::field::negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 453:48-453:73 -/
+    Source: 'e04/src/field.rs', lines 454:48-454:73 -/
 @[reducible]
 def field.negate.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64 :
   core.ops.function.FnOnce field.negate.closure Std.Usize Std.U64 := {
@@ -4335,7 +4345,7 @@ def field.negate.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64 :
 }
 
 /-- Trait implementation: [e04::field::negate::{impl core::ops::function::FnMut<(usize,), u64> for e04::field::negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 453:48-453:73 -/
+    Source: 'e04/src/field.rs', lines 454:48-454:73 -/
 @[reducible]
 def field.negate.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64 :
   core.ops.function.FnMut field.negate.closure Std.Usize Std.U64 := {
@@ -4345,16 +4355,16 @@ def field.negate.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64 :
 }
 
 /-- [e04::field::__anodized_fn_ensures_negate::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 450:65-450:81 -/
+    Source: 'e04/src/field.rs', lines 451:65-451:81 -/
 def
   field.__anodized_fn_ensures_negate.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_negate.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 52#u32
+  field_model.limbs_lt c 52#u32
 
 /-- [e04::field::__anodized_fn_ensures_negate::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 450:65-450:81 -/
+    Source: 'e04/src/field.rs', lines 451:65-451:81 -/
 def
   field.__anodized_fn_ensures_negate.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_negate.closure_2.closure) (_ : Unit) :
@@ -4366,7 +4376,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_negate::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 450:65-450:81 -/
+    Source: 'e04/src/field.rs', lines 451:65-451:81 -/
 def
   field.__anodized_fn_ensures_negate.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_negate.closure_2.closure) (_ : Unit) :
@@ -4378,7 +4388,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 450:65-450:81 -/
+    Source: 'e04/src/field.rs', lines 451:65-451:81 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -4389,7 +4399,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 450:65-450:81 -/
+    Source: 'e04/src/field.rs', lines 451:65-451:81 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -4402,7 +4412,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 450:65-450:81 -/
+    Source: 'e04/src/field.rs', lines 451:65-451:81 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -4415,7 +4425,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 def
   field.__anodized_fn_ensures_negate.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_negate.closure_2)
@@ -4429,7 +4439,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 def
   field.__anodized_fn_ensures_negate.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_negate.closure_2)
@@ -4443,7 +4453,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 def
   field.__anodized_fn_ensures_negate.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_negate.closure_2)
@@ -4456,7 +4466,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -4467,7 +4477,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -4480,7 +4490,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -4493,24 +4503,24 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_negate::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 450:18-450:63 -/
+    Source: 'e04/src/field.rs', lines 451:18-451:63 -/
 def
   field.__anodized_fn_ensures_negate.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_negate.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, fe1) := c
-  let i ← specs.field.value fe
-  let i1 ← specs.field.value fe1
+  let i ← field_model.value fe
+  let i1 ← field_model.value fe1
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i i1
-  let i3 ← specs.p
+  let i3 ← field.p
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
   let i5 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 0#i32
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i5
 
 /-- [e04::field::__anodized_fn_ensures_negate::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 450:18-450:63 -/
+    Source: 'e04/src/field.rs', lines 451:18-451:63 -/
 def
   field.__anodized_fn_ensures_negate.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_negate.closure_1.closure) (_ : Unit) :
@@ -4522,7 +4532,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_negate::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 450:18-450:63 -/
+    Source: 'e04/src/field.rs', lines 451:18-451:63 -/
 def
   field.__anodized_fn_ensures_negate.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_negate.closure_1.closure) (_ : Unit) :
@@ -4534,7 +4544,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 450:18-450:63 -/
+    Source: 'e04/src/field.rs', lines 451:18-451:63 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -4545,7 +4555,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 450:18-450:63 -/
+    Source: 'e04/src/field.rs', lines 451:18-451:63 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -4558,7 +4568,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_negate::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 450:18-450:63 -/
+    Source: 'e04/src/field.rs', lines 451:18-451:63 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -4571,7 +4581,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 def
   field.__anodized_fn_ensures_negate.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_negate.closure_1)
@@ -4586,7 +4596,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 def
   field.__anodized_fn_ensures_negate.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_negate.closure_1)
@@ -4600,7 +4610,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 def
   field.__anodized_fn_ensures_negate.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_negate.closure_1)
@@ -4613,7 +4623,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -4624,7 +4634,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -4637,7 +4647,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_negate::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -4650,7 +4660,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_negate::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 def
   field.__anodized_fn_ensures_negate.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_negate.closure) (_ : Unit) :
@@ -4659,7 +4669,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_negate::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_negate.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -4670,7 +4680,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_negate]:
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 def field.__anodized_fn_ensures_negate
   (a : field.FieldElement51) (__anodized_output : field.FieldElement51) :
   Result Bool
@@ -4690,16 +4700,16 @@ def field.__anodized_fn_ensures_negate
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_requires_negate::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_negate::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 449:14-449:30 -/
+    Source: 'e04/src/field.rs', lines 450:14-450:30 -/
 def
   field.__anodized_fn_requires_negate.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_negate.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_negate::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_negate::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 449:14-449:30 -/
+    Source: 'e04/src/field.rs', lines 450:14-450:30 -/
 def
   field.__anodized_fn_requires_negate.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_negate.closure) (_ : Unit) :
@@ -4711,7 +4721,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_negate::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_negate::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 449:14-449:30 -/
+    Source: 'e04/src/field.rs', lines 450:14-450:30 -/
 def
   field.__anodized_fn_requires_negate.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_negate.closure) (_ : Unit) :
@@ -4723,7 +4733,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_negate::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 449:14-449:30 -/
+    Source: 'e04/src/field.rs', lines 450:14-450:30 -/
 @[reducible]
 def
   field.__anodized_fn_requires_negate.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -4734,7 +4744,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_negate::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 449:14-449:30 -/
+    Source: 'e04/src/field.rs', lines 450:14-450:30 -/
 @[reducible]
 def
   field.__anodized_fn_requires_negate.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -4747,7 +4757,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_negate::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 449:14-449:30 -/
+    Source: 'e04/src/field.rs', lines 450:14-450:30 -/
 @[reducible]
 def
   field.__anodized_fn_requires_negate.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -4760,7 +4770,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_negate]:
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 def field.__anodized_fn_requires_negate
   (a : field.FieldElement51) : Result Bool := do
   let b ←
@@ -4770,7 +4780,7 @@ def field.__anodized_fn_requires_negate
   ok (true && b)
 
 /-- [e04::field::negate]:
-    Source: 'e04/src/field.rs', lines 452:0-454:1
+    Source: 'e04/src/field.rs', lines 453:0-455:1
     Visibility: public -/
 def field.negate (a : field.FieldElement51) : Result field.FieldElement51 := do
   let a1 ←
@@ -4779,16 +4789,16 @@ def field.negate (a : field.FieldElement51) : Result field.FieldElement51 := do
   field.FieldElement51.reduce a1
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 314:64-314:80 -/
+    Source: 'e04/src/field.rs', lines 315:64-315:80 -/
 def
   field.__anodized_fn_ensures_neg.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_neg.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 52#u32
+  field_model.limbs_lt c 52#u32
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 314:64-314:80 -/
+    Source: 'e04/src/field.rs', lines 315:64-315:80 -/
 def
   field.__anodized_fn_ensures_neg.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_neg.closure_2.closure) (_ : Unit) :
@@ -4800,7 +4810,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 314:64-314:80 -/
+    Source: 'e04/src/field.rs', lines 315:64-315:80 -/
 def
   field.__anodized_fn_ensures_neg.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_neg.closure_2.closure) (_ : Unit) :
@@ -4812,7 +4822,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 314:64-314:80 -/
+    Source: 'e04/src/field.rs', lines 315:64-315:80 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -4823,7 +4833,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 314:64-314:80 -/
+    Source: 'e04/src/field.rs', lines 315:64-315:80 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -4836,7 +4846,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 314:64-314:80 -/
+    Source: 'e04/src/field.rs', lines 315:64-315:80 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -4849,7 +4859,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 def
   field.__anodized_fn_ensures_neg.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_neg.closure_2)
@@ -4863,7 +4873,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 def
   field.__anodized_fn_ensures_neg.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_neg.closure_2)
@@ -4877,7 +4887,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 def
   field.__anodized_fn_ensures_neg.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_neg.closure_2) (fe : field.FieldElement51) :
@@ -4889,7 +4899,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -4900,7 +4910,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -4913,7 +4923,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -4926,24 +4936,24 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 314:18-314:62 -/
+    Source: 'e04/src/field.rs', lines 315:18-315:62 -/
 def
   field.__anodized_fn_ensures_neg.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_neg.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, fe1) := c
-  let i ← specs.field.value fe
-  let i1 ← specs.field.value fe1
+  let i ← field_model.value fe
+  let i1 ← field_model.value fe1
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i i1
-  let i3 ← specs.p
+  let i3 ← field.p
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
   let i5 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 0#i32
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i5
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 314:18-314:62 -/
+    Source: 'e04/src/field.rs', lines 315:18-315:62 -/
 def
   field.__anodized_fn_ensures_neg.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_neg.closure_1.closure) (_ : Unit) :
@@ -4955,7 +4965,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 314:18-314:62 -/
+    Source: 'e04/src/field.rs', lines 315:18-315:62 -/
 def
   field.__anodized_fn_ensures_neg.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_neg.closure_1.closure) (_ : Unit) :
@@ -4967,7 +4977,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 314:18-314:62 -/
+    Source: 'e04/src/field.rs', lines 315:18-315:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -4978,7 +4988,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 314:18-314:62 -/
+    Source: 'e04/src/field.rs', lines 315:18-315:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -4991,7 +5001,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_neg::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 314:18-314:62 -/
+    Source: 'e04/src/field.rs', lines 315:18-315:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -5004,7 +5014,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 def
   field.__anodized_fn_ensures_neg.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_neg.closure_1)
@@ -5019,7 +5029,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 def
   field.__anodized_fn_ensures_neg.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_neg.closure_1)
@@ -5033,7 +5043,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 def
   field.__anodized_fn_ensures_neg.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_neg.closure_1) (fe : field.FieldElement51) :
@@ -5045,7 +5055,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -5056,7 +5066,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -5069,7 +5079,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_neg::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -5082,7 +5092,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_neg::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 def
   field.__anodized_fn_ensures_neg.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_neg.closure) (_ : Unit) :
@@ -5091,7 +5101,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_neg::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_neg::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_neg.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -5102,7 +5112,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_neg]:
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 def field.__anodized_fn_ensures_neg
   (a : field.FieldElement51) (__anodized_output : field.FieldElement51) :
   Result Bool
@@ -5122,14 +5132,14 @@ def field.__anodized_fn_ensures_neg
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_requires_neg::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_neg::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 313:14-313:29 -/
+    Source: 'e04/src/field.rs', lines 314:14-314:29 -/
 def
   field.__anodized_fn_requires_neg.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_neg.closure) (_ : Unit) : Result Bool := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_neg::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_neg::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 313:14-313:29 -/
+    Source: 'e04/src/field.rs', lines 314:14-314:29 -/
 def
   field.__anodized_fn_requires_neg.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_neg.closure) (_ : Unit) :
@@ -5141,7 +5151,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_neg::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_neg::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 313:14-313:29 -/
+    Source: 'e04/src/field.rs', lines 314:14-314:29 -/
 def
   field.__anodized_fn_requires_neg.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_neg.closure) (_ : Unit) : Result Bool := do
@@ -5151,7 +5161,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_neg::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_neg::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 313:14-313:29 -/
+    Source: 'e04/src/field.rs', lines 314:14-314:29 -/
 @[reducible]
 def
   field.__anodized_fn_requires_neg.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -5162,7 +5172,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_neg::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_neg::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 313:14-313:29 -/
+    Source: 'e04/src/field.rs', lines 314:14-314:29 -/
 @[reducible]
 def
   field.__anodized_fn_requires_neg.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -5175,7 +5185,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_neg::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_neg::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 313:14-313:29 -/
+    Source: 'e04/src/field.rs', lines 314:14-314:29 -/
 @[reducible]
 def field.__anodized_fn_requires_neg.closure.Insts.CoreOpsFunctionFnTupleBool :
   core.ops.function.Fn field.__anodized_fn_requires_neg.closure Unit Bool := {
@@ -5186,7 +5196,7 @@ def field.__anodized_fn_requires_neg.closure.Insts.CoreOpsFunctionFnTupleBool :
 }
 
 /-- [e04::field::__anodized_fn_requires_neg]:
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 def field.__anodized_fn_requires_neg
   (a : field.FieldElement51) : Result Bool := do
   let b ←
@@ -5196,20 +5206,20 @@ def field.__anodized_fn_requires_neg
   ok (true && b)
 
 /-- [e04::field::neg]:
-    Source: 'e04/src/field.rs', lines 316:0-318:1
+    Source: 'e04/src/field.rs', lines 317:0-319:1
     Visibility: public -/
 def field.neg (a : field.FieldElement51) : Result field.FieldElement51 := do
   field.negate a
 
 /-- [e04::field::{impl core::ops::arith::Neg<e04::field::FieldElement51> for &'_0 e04::field::FieldElement51}::neg]:
-    Source: 'e04/src/field.rs', lines 307:4-309:5
+    Source: 'e04/src/field.rs', lines 308:4-310:5
     Visibility: public -/
 def Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51.neg
   (self : field.FieldElement51) : Result field.FieldElement51 := do
   field.neg self
 
 /-- Trait implementation: [e04::field::{impl core::ops::arith::Neg<e04::field::FieldElement51> for &'_0 e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 297:0-310:1 -/
+    Source: 'e04/src/field.rs', lines 298:0-311:1 -/
 @[reducible]
 def Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51 :
   core.ops.arith.Neg field.FieldElement51 field.FieldElement51 := {
@@ -5217,19 +5227,19 @@ def Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51 :
 }
 
 /-- [e04::field::__anodized_fn_qualifiers_neg]
-    Source: 'e04/src/field.rs', lines 312:0-315:2 -/
+    Source: 'e04/src/field.rs', lines 313:0-316:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_neg : Std.U32 := 0#u32
 
-/-- [e04::specs::field::same]:
-    Source: 'e04/src/specs/field.rs', lines 22:0-24:1
+/-- [e04::field_model::same]:
+    Source: 'e04/src/field_model.rs', lines 16:0-18:1
     Visibility: public -/
-def specs.field.same
+def field_model.same
   (a : field.FieldElement51) (b : field.FieldElement51) : Result Bool := do
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 a b
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}::call]:
-    Source: 'e04/src/field.rs', lines 380:17-380:81 -/
+    Source: 'e04/src/field.rs', lines 381:17-381:81 -/
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_conditional_assign.closure_1.closure)
@@ -5239,11 +5249,11 @@ def
   let (c1, fe, fe1, fe2) := c
   let i ← subtle.Choice.unwrap_u8 c1
   if i = 0#u8
-  then specs.field.same fe fe1
-  else specs.field.same fe fe2
+  then field_model.same fe fe1
+  else field_model.same fe fe2
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 380:17-380:81 -/
+    Source: 'e04/src/field.rs', lines 381:17-381:81 -/
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_conditional_assign.closure_1.closure)
@@ -5257,7 +5267,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'e04/src/field.rs', lines 380:17-380:81 -/
+    Source: 'e04/src/field.rs', lines 381:17-381:81 -/
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_conditional_assign.closure_1.closure)
@@ -5270,7 +5280,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 380:17-380:81 -/
+    Source: 'e04/src/field.rs', lines 381:17-381:81 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -5282,7 +5292,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 380:17-380:81 -/
+    Source: 'e04/src/field.rs', lines 381:17-381:81 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -5296,7 +5306,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 380:17-380:81 -/
+    Source: 'e04/src/field.rs', lines 381:17-381:81 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -5310,7 +5320,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}<'_0, '_1, '_2, '_3>}::call]:
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_conditional_assign.closure_1)
@@ -5325,7 +5335,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}<'_0, '_1, '_2, '_3>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_conditional_assign.closure_1)
@@ -5339,7 +5349,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_conditional_assign.closure_1)
@@ -5352,7 +5362,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_assign::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -5364,7 +5374,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_assign::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -5378,7 +5388,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_assign::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_assign::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_assign.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -5392,7 +5402,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_conditional_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 def
   field.__anodized_fn_ensures_conditional_assign.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_conditional_assign.closure) (_ : Unit) :
@@ -5401,7 +5411,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_assign::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_conditional_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_assign.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -5413,7 +5423,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_assign]:
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 def field.__anodized_fn_ensures_conditional_assign
   (a : field.FieldElement51) (b : field.FieldElement51)
   (choice : subtle.Choice) (__anodized_output : field.FieldElement51) :
@@ -5430,7 +5440,7 @@ def field.__anodized_fn_ensures_conditional_assign
   ok __anodized_post
 
 /-- [e04::field::__anodized_fn_requires_conditional_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_assign::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 379:14-379:37 -/
+    Source: 'e04/src/field.rs', lines 380:14-380:37 -/
 def
   field.__anodized_fn_requires_conditional_assign.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_conditional_assign.closure) (_ : Unit) :
@@ -5440,7 +5450,7 @@ def
   ok (i <= 1#u8)
 
 /-- [e04::field::__anodized_fn_requires_conditional_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_assign::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 379:14-379:37 -/
+    Source: 'e04/src/field.rs', lines 380:14-380:37 -/
 def
   field.__anodized_fn_requires_conditional_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_conditional_assign.closure) (_ : Unit)
@@ -5453,7 +5463,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_conditional_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 379:14-379:37 -/
+    Source: 'e04/src/field.rs', lines 380:14-380:37 -/
 def
   field.__anodized_fn_requires_conditional_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_conditional_assign.closure) (_ : Unit) :
@@ -5465,7 +5475,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_assign::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 379:14-379:37 -/
+    Source: 'e04/src/field.rs', lines 380:14-380:37 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -5476,7 +5486,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_assign::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 379:14-379:37 -/
+    Source: 'e04/src/field.rs', lines 380:14-380:37 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -5489,7 +5499,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_assign::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_assign::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 379:14-379:37 -/
+    Source: 'e04/src/field.rs', lines 380:14-380:37 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_assign.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -5502,7 +5512,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_conditional_assign]:
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 def field.__anodized_fn_requires_conditional_assign
   (a : field.FieldElement51) (b : field.FieldElement51)
   (choice : subtle.Choice) :
@@ -5515,7 +5525,7 @@ def field.__anodized_fn_requires_conditional_assign
   ok (true && b1)
 
 /-- [e04::field::conditional_assign]:
-    Source: 'e04/src/field.rs', lines 382:0-390:1
+    Source: 'e04/src/field.rs', lines 383:0-391:1
     Visibility: public -/
 def field.conditional_assign
   (a : field.FieldElement51) (b : field.FieldElement51)
@@ -5550,7 +5560,7 @@ def field.conditional_assign
   ok a5
 
 /-- [e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}::conditional_assign]:
-    Source: 'e04/src/field.rs', lines 333:4-335:5
+    Source: 'e04/src/field.rs', lines 334:4-336:5
     Visibility: public -/
 def field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_assign
   (self : field.FieldElement51) (other : field.FieldElement51)
@@ -5560,7 +5570,7 @@ def field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_assign
   field.conditional_assign self other choice
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{closure}<'_0, '_1, '_2, '_3, '_4>}::call]:
-    Source: 'e04/src/field.rs', lines 358:24-362:5 -/
+    Source: 'e04/src/field.rs', lines 359:24-363:5 -/
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_conditional_swap.closure_1.closure)
@@ -5571,18 +5581,18 @@ def
   let i ← subtle.Choice.unwrap_u8 c1
   if i = 0#u8
   then
-    let b ← specs.field.same fe fe1
+    let b ← field_model.same fe fe1
     if b
-    then specs.field.same fe2 fe3
+    then field_model.same fe2 fe3
     else ok false
   else
-    let b ← specs.field.same fe fe3
+    let b ← field_model.same fe fe3
     if b
-    then specs.field.same fe2 fe1
+    then field_model.same fe2 fe1
     else ok false
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{closure}<'_0, '_1, '_2, '_3, '_4>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 358:24-362:5 -/
+    Source: 'e04/src/field.rs', lines 359:24-363:5 -/
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_conditional_swap.closure_1.closure)
@@ -5596,7 +5606,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{closure}<'_0, '_1, '_2, '_3, '_4>}::call_once]:
-    Source: 'e04/src/field.rs', lines 358:24-362:5 -/
+    Source: 'e04/src/field.rs', lines 359:24-363:5 -/
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_conditional_swap.closure_1.closure)
@@ -5609,7 +5619,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{closure}<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'e04/src/field.rs', lines 358:24-362:5 -/
+    Source: 'e04/src/field.rs', lines 359:24-363:5 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -5620,7 +5630,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{closure}<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'e04/src/field.rs', lines 358:24-362:5 -/
+    Source: 'e04/src/field.rs', lines 359:24-363:5 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -5633,7 +5643,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}::{closure}<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'e04/src/field.rs', lines 358:24-362:5 -/
+    Source: 'e04/src/field.rs', lines 359:24-363:5 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -5646,7 +5656,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{impl core::ops::function::Fn<((e04::field::FieldElement51, e04::field::FieldElement51),), (bool, (e04::field::FieldElement51, e04::field::FieldElement51))> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}<'_0, '_1, '_2, '_3>}::call]:
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.Insts.CoreOpsFunctionFnTuplePairFieldElement51FieldElement51PairBoolPairFieldElement51FieldElement51.call
   (c : field.__anodized_fn_ensures_conditional_swap.closure_1)
@@ -5662,7 +5672,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{impl core::ops::function::FnMut<((e04::field::FieldElement51, e04::field::FieldElement51),), (bool, (e04::field::FieldElement51, e04::field::FieldElement51))> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}<'_0, '_1, '_2, '_3>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.Insts.CoreOpsFunctionFnMutTuplePairFieldElement51FieldElement51PairBoolPairFieldElement51FieldElement51.call_mut
   (state : field.__anodized_fn_ensures_conditional_swap.closure_1)
@@ -5676,7 +5686,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{impl core::ops::function::FnOnce<((e04::field::FieldElement51, e04::field::FieldElement51),), (bool, (e04::field::FieldElement51, e04::field::FieldElement51))> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairFieldElement51FieldElement51PairBoolPairFieldElement51FieldElement51.call_once
   (c : field.__anodized_fn_ensures_conditional_swap.closure_1)
@@ -5689,7 +5699,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_swap::{impl core::ops::function::FnOnce<((e04::field::FieldElement51, e04::field::FieldElement51),), (bool, (e04::field::FieldElement51, e04::field::FieldElement51))> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairFieldElement51FieldElement51PairBoolPairFieldElement51FieldElement51
@@ -5702,7 +5712,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_swap::{impl core::ops::function::FnMut<((e04::field::FieldElement51, e04::field::FieldElement51),), (bool, (e04::field::FieldElement51, e04::field::FieldElement51))> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.Insts.CoreOpsFunctionFnMutTuplePairFieldElement51FieldElement51PairBoolPairFieldElement51FieldElement51
@@ -5717,7 +5727,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_swap::{impl core::ops::function::Fn<((e04::field::FieldElement51, e04::field::FieldElement51),), (bool, (e04::field::FieldElement51, e04::field::FieldElement51))> for e04::field::__anodized_fn_ensures_conditional_swap::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_swap.closure_1.Insts.CoreOpsFunctionFnTuplePairFieldElement51FieldElement51PairBoolPairFieldElement51FieldElement51
@@ -5731,7 +5741,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap::{impl core::ops::function::FnOnce<(), (e04::field::FieldElement51, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_swap::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 def
   field.__anodized_fn_ensures_conditional_swap.closure.Insts.CoreOpsFunctionFnOnceTuplePairFieldElement51FieldElement51.call_once
   (c : field.__anodized_fn_ensures_conditional_swap.closure) (_ : Unit) :
@@ -5740,7 +5750,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_swap::{impl core::ops::function::FnOnce<(), (e04::field::FieldElement51, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_swap::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_swap.closure.Insts.CoreOpsFunctionFnOnceTuplePairFieldElement51FieldElement51
@@ -5752,7 +5762,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_swap]:
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 def field.__anodized_fn_ensures_conditional_swap
   (a : field.FieldElement51) (b : field.FieldElement51)
   (choice : subtle.Choice)
@@ -5770,7 +5780,7 @@ def field.__anodized_fn_ensures_conditional_swap
   ok __anodized_post
 
 /-- [e04::field::__anodized_fn_requires_conditional_swap::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_swap::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 357:14-357:37 -/
+    Source: 'e04/src/field.rs', lines 358:14-358:37 -/
 def
   field.__anodized_fn_requires_conditional_swap.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_conditional_swap.closure) (_ : Unit) :
@@ -5780,7 +5790,7 @@ def
   ok (i <= 1#u8)
 
 /-- [e04::field::__anodized_fn_requires_conditional_swap::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_swap::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 357:14-357:37 -/
+    Source: 'e04/src/field.rs', lines 358:14-358:37 -/
 def
   field.__anodized_fn_requires_conditional_swap.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_conditional_swap.closure) (_ : Unit) :
@@ -5792,7 +5802,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_conditional_swap::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_swap::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 357:14-357:37 -/
+    Source: 'e04/src/field.rs', lines 358:14-358:37 -/
 def
   field.__anodized_fn_requires_conditional_swap.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_conditional_swap.closure) (_ : Unit) :
@@ -5804,7 +5814,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_swap::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_swap::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 357:14-357:37 -/
+    Source: 'e04/src/field.rs', lines 358:14-358:37 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_swap.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -5815,7 +5825,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_swap::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_swap::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 357:14-357:37 -/
+    Source: 'e04/src/field.rs', lines 358:14-358:37 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_swap.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -5828,7 +5838,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_swap::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_swap::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 357:14-357:37 -/
+    Source: 'e04/src/field.rs', lines 358:14-358:37 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_swap.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -5841,7 +5851,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_conditional_swap]:
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 def field.__anodized_fn_requires_conditional_swap
   (a : field.FieldElement51) (b : field.FieldElement51)
   (choice : subtle.Choice) :
@@ -5854,7 +5864,7 @@ def field.__anodized_fn_requires_conditional_swap
   ok (true && b1)
 
 /-- [e04::field::conditional_swap]:
-    Source: 'e04/src/field.rs', lines 364:0-376:1
+    Source: 'e04/src/field.rs', lines 365:0-377:1
     Visibility: public -/
 def field.conditional_swap
   (a : field.FieldElement51) (b : field.FieldElement51)
@@ -5894,7 +5904,7 @@ def field.conditional_swap
   ok (a9, a10)
 
 /-- [e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}::conditional_swap]:
-    Source: 'e04/src/field.rs', lines 329:4-331:5
+    Source: 'e04/src/field.rs', lines 330:4-332:5
     Visibility: public -/
 def field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_swap
   (a : field.FieldElement51) (b : field.FieldElement51)
@@ -5904,7 +5914,7 @@ def field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_swap
   field.conditional_swap a b choice
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}::call]:
-    Source: 'e04/src/field.rs', lines 340:17-340:80 -/
+    Source: 'e04/src/field.rs', lines 341:17-341:80 -/
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_conditional_select.closure_1.closure)
@@ -5914,11 +5924,11 @@ def
   let (c1, fe, fe1, fe2) := c
   let i ← subtle.Choice.unwrap_u8 c1
   if i = 0#u8
-  then specs.field.same fe fe1
-  else specs.field.same fe fe2
+  then field_model.same fe fe1
+  else field_model.same fe fe2
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 340:17-340:80 -/
+    Source: 'e04/src/field.rs', lines 341:17-341:80 -/
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_conditional_select.closure_1.closure)
@@ -5932,7 +5942,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'e04/src/field.rs', lines 340:17-340:80 -/
+    Source: 'e04/src/field.rs', lines 341:17-341:80 -/
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_conditional_select.closure_1.closure)
@@ -5945,7 +5955,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 340:17-340:80 -/
+    Source: 'e04/src/field.rs', lines 341:17-341:80 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -5957,7 +5967,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 340:17-340:80 -/
+    Source: 'e04/src/field.rs', lines 341:17-341:80 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -5971,7 +5981,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 340:17-340:80 -/
+    Source: 'e04/src/field.rs', lines 341:17-341:80 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -5985,7 +5995,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}<'_0, '_1, '_2, '_3>}::call]:
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_conditional_select.closure_1)
@@ -6000,7 +6010,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}<'_0, '_1, '_2, '_3>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_conditional_select.closure_1)
@@ -6014,7 +6024,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_conditional_select.closure_1)
@@ -6027,7 +6037,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_select::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -6039,7 +6049,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_select::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -6053,7 +6063,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_select::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_select::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_select.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -6067,7 +6077,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_conditional_select::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 def
   field.__anodized_fn_ensures_conditional_select.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_conditional_select.closure) (_ : Unit) :
@@ -6076,7 +6086,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_select::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_conditional_select::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_select.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -6088,7 +6098,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_select]:
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 def field.__anodized_fn_ensures_conditional_select
   (a : field.FieldElement51) (b : field.FieldElement51)
   (choice : subtle.Choice) (__anodized_output : field.FieldElement51) :
@@ -6105,7 +6115,7 @@ def field.__anodized_fn_ensures_conditional_select
   ok __anodized_post
 
 /-- [e04::field::__anodized_fn_requires_conditional_select::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_select::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 339:14-339:37 -/
+    Source: 'e04/src/field.rs', lines 340:14-340:37 -/
 def
   field.__anodized_fn_requires_conditional_select.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_conditional_select.closure) (_ : Unit) :
@@ -6115,7 +6125,7 @@ def
   ok (i <= 1#u8)
 
 /-- [e04::field::__anodized_fn_requires_conditional_select::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_select::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 339:14-339:37 -/
+    Source: 'e04/src/field.rs', lines 340:14-340:37 -/
 def
   field.__anodized_fn_requires_conditional_select.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_conditional_select.closure) (_ : Unit)
@@ -6128,7 +6138,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_conditional_select::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_select::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 339:14-339:37 -/
+    Source: 'e04/src/field.rs', lines 340:14-340:37 -/
 def
   field.__anodized_fn_requires_conditional_select.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_conditional_select.closure) (_ : Unit) :
@@ -6140,7 +6150,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_select::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_select::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 339:14-339:37 -/
+    Source: 'e04/src/field.rs', lines 340:14-340:37 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_select.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -6151,7 +6161,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_select::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_select::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 339:14-339:37 -/
+    Source: 'e04/src/field.rs', lines 340:14-340:37 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_select.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -6164,7 +6174,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_select::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_select::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 339:14-339:37 -/
+    Source: 'e04/src/field.rs', lines 340:14-340:37 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_select.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -6177,7 +6187,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_conditional_select]:
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 def field.__anodized_fn_requires_conditional_select
   (a : field.FieldElement51) (b : field.FieldElement51)
   (choice : subtle.Choice) :
@@ -6190,7 +6200,7 @@ def field.__anodized_fn_requires_conditional_select
   ok (true && b1)
 
 /-- [e04::field::conditional_select]:
-    Source: 'e04/src/field.rs', lines 342:0-354:1
+    Source: 'e04/src/field.rs', lines 343:0-355:1
     Visibility: public -/
 def field.conditional_select
   (a : field.FieldElement51) (b : field.FieldElement51)
@@ -6220,7 +6230,7 @@ def field.conditional_select
   ok (Array.make 5#usize [ i2, i5, i8, i11, i14 ])
 
 /-- [e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}::conditional_select]:
-    Source: 'e04/src/field.rs', lines 321:4-327:5
+    Source: 'e04/src/field.rs', lines 322:4-328:5
     Visibility: public -/
 def field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_select
   (a : field.FieldElement51) (b : field.FieldElement51)
@@ -6230,7 +6240,7 @@ def field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_select
   field.conditional_select a b choice
 
 /-- Trait implementation: [e04::field::{impl subtle::ConditionallySelectable for e04::field::FieldElement51}]
-    Source: 'e04/src/field.rs', lines 320:0-336:1 -/
+    Source: 'e04/src/field.rs', lines 321:0-337:1 -/
 @[reducible]
 def field.FieldElement51.Insts.SubtleConditionallySelectable :
   subtle.ConditionallySelectable field.FieldElement51 := {
@@ -6244,22 +6254,22 @@ def field.FieldElement51.Insts.SubtleConditionallySelectable :
 }
 
 /-- [e04::field::__anodized_fn_qualifiers_conditional_select]
-    Source: 'e04/src/field.rs', lines 338:0-341:2 -/
+    Source: 'e04/src/field.rs', lines 339:0-342:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_conditional_select : Std.U32 := 0#u32
 
 /-- [e04::field::__anodized_fn_qualifiers_conditional_swap]
-    Source: 'e04/src/field.rs', lines 356:0-363:2 -/
+    Source: 'e04/src/field.rs', lines 357:0-364:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_conditional_swap : Std.U32 := 0#u32
 
 /-- [e04::field::__anodized_fn_qualifiers_conditional_assign]
-    Source: 'e04/src/field.rs', lines 378:0-381:2 -/
+    Source: 'e04/src/field.rs', lines 379:0-382:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_conditional_assign : Std.U32 := 0#u32
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_conditional_negate::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 def
   field.__anodized_fn_ensures_conditional_negate.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_conditional_negate.closure) (_ : Unit) :
@@ -6268,7 +6278,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_negate::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_conditional_negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_negate.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -6280,7 +6290,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 395:17-397:5 -/
+    Source: 'e04/src/field.rs', lines 396:17-398:5 -/
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_conditional_negate.closure_1.closure)
@@ -6290,24 +6300,24 @@ def
   let (c1, fe, fe1) := c
   let i ← subtle.Choice.unwrap_u8 c1
   if i = 0#u8
-  then specs.field.same fe fe1
+  then field_model.same fe fe1
   else
-    let i1 ← specs.field.value fe
-    let i2 ← specs.field.value fe1
+    let i1 ← field_model.value fe
+    let i2 ← field_model.value fe1
     let i3 ←
       anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i1 i2
-    let i4 ← specs.p
+    let i4 ← field.p
     let i5 ←
       anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i3 i4
     let i6 ←
       anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 0#i32
     let b ← anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i5 i6
     if b
-    then specs.field.limbs_lt fe 52#u32
+    then field_model.limbs_lt fe 52#u32
     else ok false
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 395:17-397:5 -/
+    Source: 'e04/src/field.rs', lines 396:17-398:5 -/
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_conditional_negate.closure_1.closure)
@@ -6321,7 +6331,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 395:17-397:5 -/
+    Source: 'e04/src/field.rs', lines 396:17-398:5 -/
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_conditional_negate.closure_1.closure)
@@ -6334,7 +6344,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 395:17-397:5 -/
+    Source: 'e04/src/field.rs', lines 396:17-398:5 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -6346,7 +6356,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 395:17-397:5 -/
+    Source: 'e04/src/field.rs', lines 396:17-398:5 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -6360,7 +6370,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 395:17-397:5 -/
+    Source: 'e04/src/field.rs', lines 396:17-398:5 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -6374,7 +6384,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_conditional_negate.closure_1)
@@ -6389,7 +6399,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_conditional_negate.closure_1)
@@ -6403,7 +6413,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_conditional_negate.closure_1)
@@ -6416,7 +6426,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_negate::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -6428,7 +6438,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_negate::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -6442,7 +6452,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_conditional_negate::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_conditional_negate::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_conditional_negate.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -6456,7 +6466,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 394:33-394:56 -/
+    Source: 'e04/src/field.rs', lines 395:33-395:56 -/
 def
   field.__anodized_fn_requires_conditional_negate.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_conditional_negate.closure_1) (_ : Unit) :
@@ -6466,7 +6476,7 @@ def
   ok (i <= 1#u8)
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 394:33-394:56 -/
+    Source: 'e04/src/field.rs', lines 395:33-395:56 -/
 def
   field.__anodized_fn_requires_conditional_negate.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_conditional_negate.closure_1)
@@ -6479,7 +6489,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 394:33-394:56 -/
+    Source: 'e04/src/field.rs', lines 395:33-395:56 -/
 def
   field.__anodized_fn_requires_conditional_negate.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_conditional_negate.closure_1) (_ : Unit) :
@@ -6491,7 +6501,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 394:33-394:56 -/
+    Source: 'e04/src/field.rs', lines 395:33-395:56 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_negate.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -6502,7 +6512,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 394:33-394:56 -/
+    Source: 'e04/src/field.rs', lines 395:33-395:56 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_negate.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -6515,7 +6525,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 394:33-394:56 -/
+    Source: 'e04/src/field.rs', lines 395:33-395:56 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_negate.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -6528,16 +6538,16 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 394:15-394:31 -/
+    Source: 'e04/src/field.rs', lines 395:15-395:31 -/
 def
   field.__anodized_fn_requires_conditional_negate.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_conditional_negate.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 394:15-394:31 -/
+    Source: 'e04/src/field.rs', lines 395:15-395:31 -/
 def
   field.__anodized_fn_requires_conditional_negate.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_conditional_negate.closure) (_ : Unit)
@@ -6550,7 +6560,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 394:15-394:31 -/
+    Source: 'e04/src/field.rs', lines 395:15-395:31 -/
 def
   field.__anodized_fn_requires_conditional_negate.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_conditional_negate.closure) (_ : Unit) :
@@ -6562,7 +6572,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 394:15-394:31 -/
+    Source: 'e04/src/field.rs', lines 395:15-395:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_negate.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -6573,7 +6583,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 394:15-394:31 -/
+    Source: 'e04/src/field.rs', lines 395:15-395:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_negate.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -6586,7 +6596,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_conditional_negate::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_conditional_negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 394:15-394:31 -/
+    Source: 'e04/src/field.rs', lines 395:15-395:31 -/
 @[reducible]
 def
   field.__anodized_fn_requires_conditional_negate.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -6599,7 +6609,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_conditional_negate]:
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 def field.__anodized_fn_requires_conditional_negate
   (a : field.FieldElement51) (choice : subtle.Choice) : Result Bool := do
   let b ←
@@ -6613,7 +6623,7 @@ def field.__anodized_fn_requires_conditional_negate
   ok ((true && b) && b1)
 
 /-- [e04::field::__anodized_fn_ensures_conditional_negate]:
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 def field.__anodized_fn_ensures_conditional_negate
   (a : field.FieldElement51) (choice : subtle.Choice)
   (__anodized_output : field.FieldElement51) :
@@ -6630,12 +6640,12 @@ def field.__anodized_fn_ensures_conditional_negate
   ok __anodized_post
 
 /-- [e04::field::__anodized_fn_qualifiers_conditional_negate]
-    Source: 'e04/src/field.rs', lines 393:0-398:2 -/
+    Source: 'e04/src/field.rs', lines 394:0-399:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_conditional_negate : Std.U32 := 0#u32
 
 /-- [e04::field::conditional_negate]:
-    Source: 'e04/src/field.rs', lines 399:0-403:1
+    Source: 'e04/src/field.rs', lines 400:0-404:1
     Visibility: public -/
 def field.conditional_negate
   (a : field.FieldElement51) (choice : subtle.Choice) :
@@ -6646,13 +6656,13 @@ def field.conditional_negate
     Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51 a choice
 
 /-- [e04::field::{e04::field::FieldElement51}::from_limbs]:
-    Source: 'e04/src/field.rs', lines 407:4-409:5 -/
+    Source: 'e04/src/field.rs', lines 408:4-410:5 -/
 def field.FieldElement51.from_limbs
   (limbs : Array Std.U64 5#usize) : Result field.FieldElement51 := do
   ok limbs
 
 /-- [e04::field::{e04::field::FieldElement51}::ZERO]
-    Source: 'e04/src/field.rs', lines 412:4-412:81
+    Source: 'e04/src/field.rs', lines 413:4-413:81
     Visibility: public -/
 @[global_simps, irreducible]
 def field.FieldElement51.ZERO : Result field.FieldElement51 :=
@@ -6660,7 +6670,7 @@ def field.FieldElement51.ZERO : Result field.FieldElement51 :=
   field.FieldElement51.from_limbs a
 
 /-- [e04::field::{e04::field::FieldElement51}::ONE]
-    Source: 'e04/src/field.rs', lines 414:4-414:80
+    Source: 'e04/src/field.rs', lines 415:4-415:80
     Visibility: public -/
 @[global_simps, irreducible]
 def field.FieldElement51.ONE : Result field.FieldElement51 :=
@@ -6668,7 +6678,7 @@ def field.FieldElement51.ONE : Result field.FieldElement51 :=
     (Array.make 5#usize [ 1#u64, 0#u64, 0#u64, 0#u64, 0#u64 ])
 
 /-- [e04::field::{e04::field::FieldElement51}::MINUS_ONE]
-    Source: 'e04/src/field.rs', lines 416:4-422:7
+    Source: 'e04/src/field.rs', lines 417:4-423:7
     Visibility: public -/
 @[global_simps, irreducible]
 def field.FieldElement51.MINUS_ONE : Result field.FieldElement51 :=
@@ -6679,7 +6689,7 @@ def field.FieldElement51.MINUS_ONE : Result field.FieldElement51 :=
       ])
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_from_limbs::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 def
   field.__anodized_fn_ensures_from_limbs.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_from_limbs.closure) (_ : Unit) :
@@ -6688,7 +6698,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_limbs::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_from_limbs::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_limbs.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -6699,7 +6709,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 425:20-425:32 -/
+    Source: 'e04/src/field.rs', lines 426:20-426:32 -/
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_from_limbs.closure_1.closure) (_ : Unit) :
@@ -6709,7 +6719,7 @@ def
   core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 a a1
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 425:20-425:32 -/
+    Source: 'e04/src/field.rs', lines 426:20-426:32 -/
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_from_limbs.closure_1.closure) 
@@ -6722,7 +6732,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 425:20-425:32 -/
+    Source: 'e04/src/field.rs', lines 426:20-426:32 -/
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_from_limbs.closure_1.closure) (_ : Unit) :
@@ -6734,7 +6744,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 425:20-425:32 -/
+    Source: 'e04/src/field.rs', lines 426:20-426:32 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -6745,7 +6755,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 425:20-425:32 -/
+    Source: 'e04/src/field.rs', lines 426:20-426:32 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -6758,7 +6768,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 425:20-425:32 -/
+    Source: 'e04/src/field.rs', lines 426:20-426:32 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -6771,7 +6781,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_from_limbs.closure_1)
@@ -6786,7 +6796,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_from_limbs.closure_1)
@@ -6800,7 +6810,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_from_limbs.closure_1)
@@ -6813,7 +6823,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_limbs::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -6824,7 +6834,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_limbs::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -6837,7 +6847,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_limbs::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_limbs::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_limbs.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -6850,13 +6860,13 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_from_limbs]:
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 def field.__anodized_fn_requires_from_limbs
   (input : Array Std.U64 5#usize) : Result Bool := do
   ok true
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs]:
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 def field.__anodized_fn_ensures_from_limbs
   (input : Array Std.U64 5#usize) (__anodized_output : field.FieldElement51) :
   Result Bool
@@ -6872,19 +6882,19 @@ def field.__anodized_fn_ensures_from_limbs
   ok __anodized_post
 
 /-- [e04::field::__anodized_fn_qualifiers_from_limbs]
-    Source: 'e04/src/field.rs', lines 425:0-425:34 -/
+    Source: 'e04/src/field.rs', lines 426:0-426:34 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_from_limbs : Std.U32 := 0#u32
 
 /-- [e04::field::from_limbs]:
-    Source: 'e04/src/field.rs', lines 426:0-428:1
+    Source: 'e04/src/field.rs', lines 427:0-429:1
     Visibility: public -/
 def field.from_limbs
   (input : Array Std.U64 5#usize) : Result field.FieldElement51 := do
   field.FieldElement51.from_limbs input
 
 /-- [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_zero::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 def
   field.__anodized_fn_ensures_zero.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_zero.closure) (_ : Unit) :
@@ -6893,7 +6903,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_zero::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -6904,18 +6914,18 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 431:21-431:46 -/
+    Source: 'e04/src/field.rs', lines 432:21-432:46 -/
 def
   field.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_zero.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.field.value c
+  let i ← field_model.value c
   let i1 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 0#i32
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i1
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 431:21-431:46 -/
+    Source: 'e04/src/field.rs', lines 432:21-432:46 -/
 def
   field.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_zero.closure_1.closure) (_ : Unit) :
@@ -6927,7 +6937,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 431:21-431:46 -/
+    Source: 'e04/src/field.rs', lines 432:21-432:46 -/
 def
   field.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_zero.closure_1.closure) (_ : Unit) :
@@ -6939,7 +6949,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:21-431:46 -/
+    Source: 'e04/src/field.rs', lines 432:21-432:46 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -6950,7 +6960,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:21-431:46 -/
+    Source: 'e04/src/field.rs', lines 432:21-432:46 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -6963,7 +6973,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:21-431:46 -/
+    Source: 'e04/src/field.rs', lines 432:21-432:46 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -6976,7 +6986,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 def
   field.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_zero.closure_1)
@@ -6990,7 +7000,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 def
   field.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_zero.closure_1)
@@ -7004,7 +7014,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 def
   field.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_zero.closure_1) (fe : field.FieldElement51)
@@ -7017,7 +7027,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -7028,7 +7038,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -7041,7 +7051,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -7054,16 +7064,16 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 431:48-431:64 -/
+    Source: 'e04/src/field.rs', lines 432:48-432:64 -/
 def
   field.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_zero.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 51#u32
+  field_model.limbs_lt c 51#u32
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 431:48-431:64 -/
+    Source: 'e04/src/field.rs', lines 432:48-432:64 -/
 def
   field.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_zero.closure_2.closure) (_ : Unit) :
@@ -7075,7 +7085,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 431:48-431:64 -/
+    Source: 'e04/src/field.rs', lines 432:48-432:64 -/
 def
   field.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_zero.closure_2.closure) (_ : Unit) :
@@ -7087,7 +7097,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:48-431:64 -/
+    Source: 'e04/src/field.rs', lines 432:48-432:64 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -7098,7 +7108,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:48-431:64 -/
+    Source: 'e04/src/field.rs', lines 432:48-432:64 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -7111,7 +7121,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:48-431:64 -/
+    Source: 'e04/src/field.rs', lines 432:48-432:64 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -7124,7 +7134,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 def
   field.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_zero.closure_2)
@@ -7138,7 +7148,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 def
   field.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_zero.closure_2)
@@ -7152,7 +7162,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 def
   field.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_zero.closure_2) (fe : field.FieldElement51)
@@ -7165,7 +7175,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -7176,7 +7186,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -7189,7 +7199,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_zero::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_zero::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -7202,12 +7212,12 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_zero]:
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 def field.__anodized_fn_requires_zero : Result Bool := do
   ok true
 
 /-- [e04::field::__anodized_fn_ensures_zero]:
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 def field.__anodized_fn_ensures_zero
   (__anodized_output : field.FieldElement51) : Result Bool := do
   let __anodized_output1 ←
@@ -7225,18 +7235,18 @@ def field.__anodized_fn_ensures_zero
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_qualifiers_zero]
-    Source: 'e04/src/field.rs', lines 431:0-431:67 -/
+    Source: 'e04/src/field.rs', lines 432:0-432:67 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_zero : Std.U32 := 0#u32
 
 /-- [e04::field::zero]:
-    Source: 'e04/src/field.rs', lines 432:0-434:1
+    Source: 'e04/src/field.rs', lines 433:0-435:1
     Visibility: public -/
 def field.zero : Result field.FieldElement51 := do
   field.FieldElement51.ZERO
 
 /-- [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_one::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 def
   field.__anodized_fn_ensures_one.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_one.closure) (_ : Unit) :
@@ -7245,7 +7255,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_one::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -7256,18 +7266,18 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#1}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 437:21-437:46 -/
+    Source: 'e04/src/field.rs', lines 438:21-438:46 -/
 def
   field.__anodized_fn_ensures_one.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_one.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.field.value c
+  let i ← field_model.value c
   let i1 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 1#i32
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i1
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#1}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 437:21-437:46 -/
+    Source: 'e04/src/field.rs', lines 438:21-438:46 -/
 def
   field.__anodized_fn_ensures_one.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_one.closure_1.closure) (_ : Unit) :
@@ -7279,7 +7289,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#1}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 437:21-437:46 -/
+    Source: 'e04/src/field.rs', lines 438:21-438:46 -/
 def
   field.__anodized_fn_ensures_one.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_one.closure_1.closure) (_ : Unit) :
@@ -7291,7 +7301,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:21-437:46 -/
+    Source: 'e04/src/field.rs', lines 438:21-438:46 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -7302,7 +7312,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:21-437:46 -/
+    Source: 'e04/src/field.rs', lines 438:21-438:46 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -7315,7 +7325,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:21-437:46 -/
+    Source: 'e04/src/field.rs', lines 438:21-438:46 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -7328,7 +7338,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 def
   field.__anodized_fn_ensures_one.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_one.closure_1)
@@ -7342,7 +7352,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 def
   field.__anodized_fn_ensures_one.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_one.closure_1)
@@ -7356,7 +7366,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 def
   field.__anodized_fn_ensures_one.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_one.closure_1) (fe : field.FieldElement51) :
@@ -7368,7 +7378,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -7379,7 +7389,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -7392,7 +7402,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -7405,16 +7415,16 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 437:48-437:64 -/
+    Source: 'e04/src/field.rs', lines 438:48-438:64 -/
 def
   field.__anodized_fn_ensures_one.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_one.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 51#u32
+  field_model.limbs_lt c 51#u32
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 437:48-437:64 -/
+    Source: 'e04/src/field.rs', lines 438:48-438:64 -/
 def
   field.__anodized_fn_ensures_one.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_one.closure_2.closure) (_ : Unit) :
@@ -7426,7 +7436,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 437:48-437:64 -/
+    Source: 'e04/src/field.rs', lines 438:48-438:64 -/
 def
   field.__anodized_fn_ensures_one.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_one.closure_2.closure) (_ : Unit) :
@@ -7438,7 +7448,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:48-437:64 -/
+    Source: 'e04/src/field.rs', lines 438:48-438:64 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -7449,7 +7459,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:48-437:64 -/
+    Source: 'e04/src/field.rs', lines 438:48-438:64 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -7462,7 +7472,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_one::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:48-437:64 -/
+    Source: 'e04/src/field.rs', lines 438:48-438:64 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -7475,7 +7485,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 def
   field.__anodized_fn_ensures_one.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_one.closure_2)
@@ -7489,7 +7499,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 def
   field.__anodized_fn_ensures_one.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_one.closure_2)
@@ -7503,7 +7513,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 def
   field.__anodized_fn_ensures_one.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_one.closure_2) (fe : field.FieldElement51) :
@@ -7515,7 +7525,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -7526,7 +7536,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -7539,7 +7549,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_one::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_one::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_one.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -7552,12 +7562,12 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_one]:
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 def field.__anodized_fn_requires_one : Result Bool := do
   ok true
 
 /-- [e04::field::__anodized_fn_ensures_one]:
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 def field.__anodized_fn_ensures_one
   (__anodized_output : field.FieldElement51) : Result Bool := do
   let __anodized_output1 ←
@@ -7575,18 +7585,18 @@ def field.__anodized_fn_ensures_one
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_qualifiers_one]
-    Source: 'e04/src/field.rs', lines 437:0-437:67 -/
+    Source: 'e04/src/field.rs', lines 438:0-438:67 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_one : Std.U32 := 0#u32
 
 /-- [e04::field::one]:
-    Source: 'e04/src/field.rs', lines 438:0-440:1
+    Source: 'e04/src/field.rs', lines 439:0-441:1
     Visibility: public -/
 def field.one : Result field.FieldElement51 := do
   field.FieldElement51.ONE
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_minus_one::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 def
   field.__anodized_fn_ensures_minus_one.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_minus_one.closure) (_ : Unit) :
@@ -7595,7 +7605,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_minus_one::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -7606,20 +7616,20 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 443:21-443:41 -/
+    Source: 'e04/src/field.rs', lines 444:21-444:41 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_minus_one.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.field.value c
+  let i ← field_model.value c
   let i1 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithAddI32int.add i 1#i32
-  let i2 ← specs.p
+  let i2 ← field.p
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i1 i2
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 443:21-443:41 -/
+    Source: 'e04/src/field.rs', lines 444:21-444:41 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_minus_one.closure_1.closure) (_ : Unit)
@@ -7632,7 +7642,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 443:21-443:41 -/
+    Source: 'e04/src/field.rs', lines 444:21-444:41 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_minus_one.closure_1.closure) (_ : Unit) :
@@ -7644,7 +7654,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:21-443:41 -/
+    Source: 'e04/src/field.rs', lines 444:21-444:41 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -7655,7 +7665,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:21-443:41 -/
+    Source: 'e04/src/field.rs', lines 444:21-444:41 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -7668,7 +7678,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:21-443:41 -/
+    Source: 'e04/src/field.rs', lines 444:21-444:41 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -7681,7 +7691,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_minus_one.closure_1)
@@ -7695,7 +7705,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_minus_one.closure_1)
@@ -7709,7 +7719,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_minus_one.closure_1)
@@ -7722,7 +7732,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -7733,7 +7743,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -7746,7 +7756,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -7759,16 +7769,16 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 443:43-443:59 -/
+    Source: 'e04/src/field.rs', lines 444:43-444:59 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_minus_one.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 51#u32
+  field_model.limbs_lt c 51#u32
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 443:43-443:59 -/
+    Source: 'e04/src/field.rs', lines 444:43-444:59 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_minus_one.closure_2.closure) (_ : Unit)
@@ -7781,7 +7791,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 443:43-443:59 -/
+    Source: 'e04/src/field.rs', lines 444:43-444:59 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_minus_one.closure_2.closure) (_ : Unit) :
@@ -7793,7 +7803,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:43-443:59 -/
+    Source: 'e04/src/field.rs', lines 444:43-444:59 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -7804,7 +7814,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:43-443:59 -/
+    Source: 'e04/src/field.rs', lines 444:43-444:59 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -7817,7 +7827,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:43-443:59 -/
+    Source: 'e04/src/field.rs', lines 444:43-444:59 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -7830,7 +7840,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_minus_one.closure_2)
@@ -7844,7 +7854,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_minus_one.closure_2)
@@ -7858,7 +7868,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 def
   field.__anodized_fn_ensures_minus_one.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_minus_one.closure_2)
@@ -7871,7 +7881,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -7882,7 +7892,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -7895,7 +7905,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_minus_one::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_minus_one::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_minus_one.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -7908,12 +7918,12 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_minus_one]:
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 def field.__anodized_fn_requires_minus_one : Result Bool := do
   ok true
 
 /-- [e04::field::__anodized_fn_ensures_minus_one]:
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 def field.__anodized_fn_ensures_minus_one
   (__anodized_output : field.FieldElement51) : Result Bool := do
   let __anodized_output1 ←
@@ -7931,23 +7941,23 @@ def field.__anodized_fn_ensures_minus_one
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_qualifiers_minus_one]
-    Source: 'e04/src/field.rs', lines 443:0-443:62 -/
+    Source: 'e04/src/field.rs', lines 444:0-444:62 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_minus_one : Std.U32 := 0#u32
 
 /-- [e04::field::minus_one]:
-    Source: 'e04/src/field.rs', lines 444:0-446:1
+    Source: 'e04/src/field.rs', lines 445:0-447:1
     Visibility: public -/
 def field.minus_one : Result field.FieldElement51 := do
   field.FieldElement51.MINUS_ONE
 
 /-- [e04::field::__anodized_fn_qualifiers_negate]
-    Source: 'e04/src/field.rs', lines 448:0-451:2 -/
+    Source: 'e04/src/field.rs', lines 449:0-452:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_negate : Std.U32 := 0#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_negate::{impl core::ops::function::FnOnce<(), ()> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_negate::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_negate.closure.Insts.CoreOpsFunctionFnOnceTupleTuple.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_negate.closure) (_ : Unit) :
@@ -7956,7 +7966,7 @@ def
   ok ()
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_negate::{impl core::ops::function::FnOnce<(), ()> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_negate::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_negate.closure.Insts.CoreOpsFunctionFnOnceTupleTuple
@@ -7967,13 +7977,13 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_negate]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def field.FieldElement51.__anodized_fn_requires_negate
   (self : field.FieldElement51) : Result (Bool × field.FieldElement51) := do
   ok (true, self)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_negate]:
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 def field.FieldElement51.__anodized_fn_ensures_negate
   (self : field.FieldElement51) (_ : Unit) :
   Result (Bool × field.FieldElement51)
@@ -7984,24 +7994,24 @@ def field.FieldElement51.__anodized_fn_ensures_negate
   ok (true, self)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_qualifiers_negate]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[global_simps, irreducible]
 def field.FieldElement51.__anodized_fn_qualifiers_negate : Std.U32 := 0#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_qualifiers_reduce]
-    Source: 'e04/src/field.rs', lines 456:0-456:7 -/
+    Source: 'e04/src/field.rs', lines 457:0-457:7 -/
 @[global_simps, irreducible]
 def field.FieldElement51.__anodized_fn_qualifiers_reduce : Std.U32 := 0#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::negate]:
-    Source: 'e04/src/field.rs', lines 467:4-469:5
+    Source: 'e04/src/field.rs', lines 468:4-470:5
     Visibility: public -/
 def field.FieldElement51.negate
   (self : field.FieldElement51) : Result field.FieldElement51 := do
   field.negate self
 
 /-- [e04::field::{e04::field::FieldElement51}::from_bytes::load8_at]:
-    Source: 'e04/src/field.rs', lines 528:8-537:9 -/
+    Source: 'e04/src/field.rs', lines 529:8-538:9 -/
 def field.FieldElement51.from_bytes.load8_at
   (input : Slice Std.U8) (i : Std.Usize) : Result Std.U64 := do
   let i1 ← Slice.index_usize input i
@@ -8043,7 +8053,7 @@ def field.FieldElement51.from_bytes.load8_at
   ok (i32 ||| i36)
 
 /-- [e04::field::{e04::field::FieldElement51}::from_bytes]:
-    Source: 'e04/src/field.rs', lines 527:4-552:5
+    Source: 'e04/src/field.rs', lines 528:4-553:5
     Visibility: public -/
 def field.FieldElement51.from_bytes
   (bytes : Array Std.U8 32#usize) : Result field.FieldElement51 := do
@@ -8071,7 +8081,7 @@ def field.FieldElement51.from_bytes
   ok (Array.make 5#usize [ i2, i5, i8, i11, i14 ])
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_from_bytes::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.__anodized_fn_ensures_from_bytes.closure) (_ : Unit) :
@@ -8080,7 +8090,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::__anodized_fn_ensures_from_bytes::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -8090,11 +8100,11 @@ def
     field.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
 }
 
-/-- [e04::specs::bytes]: loop body 0:
-    Source: 'e04/src/specs.rs', lines 65:4-68:5
+/-- [e04::model::bytes]: loop body 0:
+    Source: 'e04/src/model.rs', lines 49:4-52:5
     Visibility: public -/
 @[rust_loop_body]
-def specs.bytes_loop.body
+def model.bytes_loop.body
   (bytes : Slice Std.U8) (iter : core.ops.range.Range Std.Usize)
   (r : anodized_logic.arithmetic.int) (weight : anodized_logic.arithmetic.int)
   :
@@ -8119,49 +8129,49 @@ def specs.bytes_loop.body
         weight 256#i32
     ok (cont (iter1, r1, weight1))
 
-/-- [e04::specs::bytes]: loop 0:
-    Source: 'e04/src/specs.rs', lines 65:4-68:5
+/-- [e04::model::bytes]: loop 0:
+    Source: 'e04/src/model.rs', lines 49:4-52:5
     Visibility: public -/
 @[rust_loop]
-def specs.bytes_loop
+def model.bytes_loop
   (iter : core.ops.range.Range Std.Usize) (bytes : Slice Std.U8)
   (r : anodized_logic.arithmetic.int) (weight : anodized_logic.arithmetic.int)
   :
   Result anodized_logic.arithmetic.int
   := do
   loop
-    (fun (iter1, r1, weight1) => specs.bytes_loop.body bytes iter1 r1 weight1)
+    (fun (iter1, r1, weight1) => model.bytes_loop.body bytes iter1 r1 weight1)
     (iter, r, weight)
 
-/-- [e04::specs::bytes]:
-    Source: 'e04/src/specs.rs', lines 62:0-70:1
+/-- [e04::model::bytes]:
+    Source: 'e04/src/model.rs', lines 46:0-54:1
     Visibility: public -/
-def specs.bytes
+def model.bytes
   (bytes : Slice Std.U8) : Result anodized_logic.arithmetic.int := do
   let r ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 0#i32
   let weight ←
     anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 1#i32
   let i := Slice.len bytes
-  specs.bytes_loop { start := 0#usize, «end» := i } bytes r weight
+  model.bytes_loop { start := 0#usize, «end» := i } bytes r weight
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 555:21-555:58 -/
+    Source: 'e04/src/field.rs', lines 556:21-556:58 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_from_bytes.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, a) := c
-  let i ← specs.field.value fe
+  let i ← field_model.value fe
   let s ← lift (Array.to_slice a)
-  let i1 ← specs.bytes s
-  let i2 ← specs.pow2 255#u32
+  let i1 ← model.bytes s
+  let i2 ← model.pow2 255#u32
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i1 i2
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i3
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 555:21-555:58 -/
+    Source: 'e04/src/field.rs', lines 556:21-556:58 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_from_bytes.closure_1.closure) 
@@ -8174,7 +8184,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 555:21-555:58 -/
+    Source: 'e04/src/field.rs', lines 556:21-556:58 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_from_bytes.closure_1.closure) (_ : Unit) :
@@ -8186,7 +8196,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 555:21-555:58 -/
+    Source: 'e04/src/field.rs', lines 556:21-556:58 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -8197,7 +8207,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 555:21-555:58 -/
+    Source: 'e04/src/field.rs', lines 556:21-556:58 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -8210,7 +8220,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 555:21-555:58 -/
+    Source: 'e04/src/field.rs', lines 556:21-556:58 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -8223,7 +8233,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_from_bytes.closure_1)
@@ -8238,7 +8248,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_from_bytes.closure_1)
@@ -8252,7 +8262,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_from_bytes.closure_1)
@@ -8265,7 +8275,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -8276,7 +8286,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -8289,7 +8299,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -8302,16 +8312,16 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 555:60-555:76 -/
+    Source: 'e04/src/field.rs', lines 556:60-556:76 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_from_bytes.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 51#u32
+  field_model.limbs_lt c 51#u32
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 555:60-555:76 -/
+    Source: 'e04/src/field.rs', lines 556:60-556:76 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_from_bytes.closure_2.closure) 
@@ -8324,7 +8334,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 555:60-555:76 -/
+    Source: 'e04/src/field.rs', lines 556:60-556:76 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_from_bytes.closure_2.closure) (_ : Unit) :
@@ -8336,7 +8346,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 555:60-555:76 -/
+    Source: 'e04/src/field.rs', lines 556:60-556:76 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -8347,7 +8357,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 555:60-555:76 -/
+    Source: 'e04/src/field.rs', lines 556:60-556:76 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -8360,7 +8370,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 555:60-555:76 -/
+    Source: 'e04/src/field.rs', lines 556:60-556:76 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -8373,7 +8383,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.__anodized_fn_ensures_from_bytes.closure_2)
@@ -8387,7 +8397,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.__anodized_fn_ensures_from_bytes.closure_2)
@@ -8401,7 +8411,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.__anodized_fn_ensures_from_bytes.closure_2)
@@ -8414,7 +8424,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -8425,7 +8435,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -8438,7 +8448,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -8451,13 +8461,13 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_from_bytes]:
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 def field.__anodized_fn_requires_from_bytes
   (input : Array Std.U8 32#usize) : Result Bool := do
   ok true
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes]:
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 def field.__anodized_fn_ensures_from_bytes
   (input : Array Std.U8 32#usize) (__anodized_output : field.FieldElement51) :
   Result Bool
@@ -8477,19 +8487,19 @@ def field.__anodized_fn_ensures_from_bytes
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_qualifiers_from_bytes]
-    Source: 'e04/src/field.rs', lines 555:0-555:79 -/
+    Source: 'e04/src/field.rs', lines 556:0-556:79 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_from_bytes : Std.U32 := 0#u32
 
 /-- [e04::field::from_bytes]:
-    Source: 'e04/src/field.rs', lines 556:0-558:1
+    Source: 'e04/src/field.rs', lines 557:0-559:1
     Visibility: public -/
 def field.from_bytes
   (input : Array Std.U8 32#usize) : Result field.FieldElement51 := do
   field.FieldElement51.from_bytes input
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnOnce<(), [u8; 32usize]> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU832.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_to_bytes.closure) (_ : Unit)
@@ -8499,7 +8509,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnOnce<(), [u8; 32usize]> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU832
@@ -8511,7 +8521,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 564:24-564:69 -/
+    Source: 'e04/src/field.rs', lines 565:24-565:62 -/
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.closure)
@@ -8520,15 +8530,15 @@ def
   := do
   let (a, fe) := c
   let s ← lift (Array.to_slice a)
-  let i ← specs.bytes s
-  let i1 ← specs.field.value fe
-  let i2 ← specs.p
+  let i ← model.bytes s
+  let i1 ← field_model.value fe
+  let i2 ← field.p
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i1 i2
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i3
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 564:24-564:69 -/
+    Source: 'e04/src/field.rs', lines 565:24-565:62 -/
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -8543,7 +8553,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 564:24-564:69 -/
+    Source: 'e04/src/field.rs', lines 565:24-565:62 -/
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.closure)
@@ -8556,7 +8566,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 564:24-564:69 -/
+    Source: 'e04/src/field.rs', lines 565:24-565:62 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -8568,7 +8578,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 564:24-564:69 -/
+    Source: 'e04/src/field.rs', lines 565:24-565:62 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -8582,7 +8592,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 564:24-564:69 -/
+    Source: 'e04/src/field.rs', lines 565:24-565:62 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -8596,7 +8606,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::Fn<([u8; 32usize],), (bool, [u8; 32usize])> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnTupleArrayU832PairBoolArrayU832.call
   (c : field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1)
@@ -8611,7 +8621,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnMut<([u8; 32usize],), (bool, [u8; 32usize])> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleArrayU832PairBoolArrayU832.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1)
@@ -8625,7 +8635,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnOnce<([u8; 32usize],), (bool, [u8; 32usize])> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU832PairBoolArrayU832.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1)
@@ -8638,7 +8648,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnOnce<([u8; 32usize],), (bool, [u8; 32usize])> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU832PairBoolArrayU832
@@ -8650,7 +8660,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnMut<([u8; 32usize],), (bool, [u8; 32usize])> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleArrayU832PairBoolArrayU832
@@ -8664,7 +8674,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::Fn<([u8; 32usize],), (bool, [u8; 32usize])> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnTupleArrayU832PairBoolArrayU832
@@ -8678,7 +8688,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::Fn<(), u32> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure.Insts.CoreOpsFunctionFnTupleU32.call
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure) (_ : Unit) :
@@ -8687,7 +8697,7 @@ def
   ok c
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnMut<(), u32> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure.Insts.CoreOpsFunctionFnMutTupleU32.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_pow2k.closure) 
@@ -8700,7 +8710,7 @@ def
   ok (i, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnOnce<(), u32> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure.Insts.CoreOpsFunctionFnOnceTupleU32.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure) (_ : Unit) :
@@ -8712,7 +8722,7 @@ def
   ok i
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnOnce<(), u32> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure.Insts.CoreOpsFunctionFnOnceTupleU32
@@ -8723,7 +8733,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnMut<(), u32> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure.Insts.CoreOpsFunctionFnMutTupleU32
@@ -8736,7 +8746,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::Fn<(), u32> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure.Insts.CoreOpsFunctionFnTupleU32
@@ -8749,7 +8759,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_1) (_ : Unit) :
@@ -8758,7 +8768,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -8769,11 +8779,11 @@ def
     field.FieldElement51.__anodized_fn_ensures_pow2k.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
 }
 
-/-- [e04::specs::repeated_square]: loop body 0:
-    Source: 'e04/src/specs.rs', lines 97:4-99:5
+/-- [e04::model::repeated_square]: loop body 0:
+    Source: 'e04/src/model.rs', lines 80:4-82:5
     Visibility: public -/
 @[rust_loop_body]
-def specs.repeated_square_loop.body
+def model.repeated_square_loop.body
   (modulus : anodized_logic.arithmetic.int)
   (iter : core.ops.range.Range Std.U32) (r : anodized_logic.arithmetic.int) :
   Result (ControlFlow ((core.ops.range.Range Std.U32) ×
@@ -8792,34 +8802,34 @@ def specs.repeated_square_loop.body
       anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i1 i2
     ok (cont (iter1, r1))
 
-/-- [e04::specs::repeated_square]: loop 0:
-    Source: 'e04/src/specs.rs', lines 97:4-99:5
+/-- [e04::model::repeated_square]: loop 0:
+    Source: 'e04/src/model.rs', lines 80:4-82:5
     Visibility: public -/
 @[rust_loop]
-def specs.repeated_square_loop
+def model.repeated_square_loop
   (iter : core.ops.range.Range Std.U32)
   (modulus : anodized_logic.arithmetic.int) (r : anodized_logic.arithmetic.int)
   :
   Result anodized_logic.arithmetic.int
   := do
   loop
-    (fun (iter1, r1) => specs.repeated_square_loop.body modulus iter1 r1)
+    (fun (iter1, r1) => model.repeated_square_loop.body modulus iter1 r1)
     (iter, r)
 
-/-- [e04::specs::repeated_square]:
-    Source: 'e04/src/specs.rs', lines 94:0-101:1
+/-- [e04::model::repeated_square]:
+    Source: 'e04/src/model.rs', lines 77:0-84:1
     Visibility: public -/
-def specs.repeated_square
+def model.repeated_square
   (x : anodized_logic.arithmetic.int) (k : Std.U32) :
   Result anodized_logic.arithmetic.int
   := do
-  let modulus ← specs.p
+  let modulus ← field.p
   let i ← anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone modulus
   let r ← anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem x i
-  specs.repeated_square_loop { start := 0#u32, «end» := k } modulus r
+  model.repeated_square_loop { start := 0#u32, «end» := k } modulus r
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 660:22-660:93 -/
+    Source: 'e04/src/field.rs', lines 661:22-661:86 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.closure)
@@ -8827,16 +8837,16 @@ def
   Result Bool
   := do
   let (fe, fe1, i) := c
-  let i1 ← specs.field.value fe
-  let i2 ← specs.p
+  let i1 ← field_model.value fe
+  let i2 ← field.p
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i1 i2
-  let i4 ← specs.field.value fe1
-  let i5 ← specs.repeated_square i4 i
+  let i4 ← field_model.value fe1
+  let i5 ← model.repeated_square i4 i
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i3 i5
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 660:22-660:93 -/
+    Source: 'e04/src/field.rs', lines 661:22-661:86 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.closure)
@@ -8850,7 +8860,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 660:22-660:93 -/
+    Source: 'e04/src/field.rs', lines 661:22-661:86 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.closure)
@@ -8863,7 +8873,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 660:22-660:93 -/
+    Source: 'e04/src/field.rs', lines 661:22-661:86 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -8875,7 +8885,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 660:22-660:93 -/
+    Source: 'e04/src/field.rs', lines 661:22-661:86 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -8889,7 +8899,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 660:22-660:93 -/
+    Source: 'e04/src/field.rs', lines 661:22-661:86 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -8903,7 +8913,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2)
@@ -8918,7 +8928,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2)
@@ -8932,7 +8942,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2)
@@ -8945,7 +8955,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -8957,7 +8967,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -8971,7 +8981,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#2}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -8985,17 +8995,17 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 660:95-660:111 -/
+    Source: 'e04/src/field.rs', lines 661:88-661:104 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 52#u32
+  field_model.limbs_lt c 52#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 660:95-660:111 -/
+    Source: 'e04/src/field.rs', lines 661:88-661:104 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.closure)
@@ -9009,7 +9019,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 660:95-660:111 -/
+    Source: 'e04/src/field.rs', lines 661:88-661:104 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.closure)
@@ -9022,7 +9032,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 660:95-660:111 -/
+    Source: 'e04/src/field.rs', lines 661:88-661:104 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -9034,7 +9044,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 660:95-660:111 -/
+    Source: 'e04/src/field.rs', lines 661:88-661:104 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -9048,7 +9058,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 660:95-660:111 -/
+    Source: 'e04/src/field.rs', lines 661:88-661:104 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -9062,7 +9072,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3)
@@ -9076,7 +9086,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3)
@@ -9090,7 +9100,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3)
@@ -9103,7 +9113,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -9115,7 +9125,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -9129,7 +9139,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#3}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_pow2k.closure_3.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -9143,7 +9153,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square.closure) (_ : Unit) :
@@ -9152,7 +9162,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -9164,7 +9174,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 691:22-691:86 -/
+    Source: 'e04/src/field.rs', lines 692:22-692:72 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure)
@@ -9172,10 +9182,10 @@ def
   Result Bool
   := do
   let (fe, fe1) := c
-  let i ← specs.field.value fe
-  let i1 ← specs.p
+  let i ← field_model.value fe
+  let i1 ← field.p
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i i1
-  let i3 ← specs.field.value fe1
+  let i3 ← field_model.value fe1
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i3 i3
   let i5 ←
@@ -9183,7 +9193,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i2 i5
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 691:22-691:86 -/
+    Source: 'e04/src/field.rs', lines 692:22-692:72 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure)
@@ -9197,7 +9207,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 691:22-691:86 -/
+    Source: 'e04/src/field.rs', lines 692:22-692:72 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure)
@@ -9210,7 +9220,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 691:22-691:86 -/
+    Source: 'e04/src/field.rs', lines 692:22-692:72 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -9222,7 +9232,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 691:22-691:86 -/
+    Source: 'e04/src/field.rs', lines 692:22-692:72 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -9236,7 +9246,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 691:22-691:86 -/
+    Source: 'e04/src/field.rs', lines 692:22-692:72 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -9250,7 +9260,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.FieldElement51.__anodized_fn_ensures_square.closure_1)
@@ -9265,7 +9275,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_square.closure_1)
@@ -9279,7 +9289,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square.closure_1)
@@ -9292,7 +9302,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -9304,7 +9314,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -9318,7 +9328,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -9332,17 +9342,17 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 691:88-691:104 -/
+    Source: 'e04/src/field.rs', lines 692:74-692:90 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_square.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 52#u32
+  field_model.limbs_lt c 52#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 691:88-691:104 -/
+    Source: 'e04/src/field.rs', lines 692:74-692:90 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_square.closure_2.closure)
@@ -9356,7 +9366,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 691:88-691:104 -/
+    Source: 'e04/src/field.rs', lines 692:74-692:90 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square.closure_2.closure)
@@ -9369,7 +9379,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 691:88-691:104 -/
+    Source: 'e04/src/field.rs', lines 692:74-692:90 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -9381,7 +9391,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 691:88-691:104 -/
+    Source: 'e04/src/field.rs', lines 692:74-692:90 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -9395,7 +9405,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 691:88-691:104 -/
+    Source: 'e04/src/field.rs', lines 692:74-692:90 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -9409,7 +9419,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.FieldElement51.__anodized_fn_ensures_square.closure_2)
@@ -9423,7 +9433,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_square.closure_2)
@@ -9437,7 +9447,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square.closure_2)
@@ -9450,7 +9460,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -9462,7 +9472,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -9476,7 +9486,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -9490,7 +9500,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square2.closure) (_ : Unit) :
@@ -9499,7 +9509,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnOnce<(), e04::field::FieldElement51> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
@@ -9511,7 +9521,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 706:22-706:90 -/
+    Source: 'e04/src/field.rs', lines 707:22-707:76 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_square2.closure_1.closure)
@@ -9519,10 +9529,10 @@ def
   Result Bool
   := do
   let (fe, fe1) := c
-  let i ← specs.field.value fe
-  let i1 ← specs.p
+  let i ← field_model.value fe
+  let i1 ← field.p
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i i1
-  let i3 ← specs.field.value fe1
+  let i3 ← field_model.value fe1
   let i4 ← I32.Insts.CoreOpsArithMulintint.mul 2#i32 i3
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i4 i3
@@ -9531,7 +9541,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i2 i6
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 706:22-706:90 -/
+    Source: 'e04/src/field.rs', lines 707:22-707:76 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -9546,7 +9556,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 706:22-706:90 -/
+    Source: 'e04/src/field.rs', lines 707:22-707:76 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square2.closure_1.closure)
@@ -9559,7 +9569,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 706:22-706:90 -/
+    Source: 'e04/src/field.rs', lines 707:22-707:76 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -9571,7 +9581,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 706:22-706:90 -/
+    Source: 'e04/src/field.rs', lines 707:22-707:76 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -9585,7 +9595,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 706:22-706:90 -/
+    Source: 'e04/src/field.rs', lines 707:22-707:76 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -9599,7 +9609,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.FieldElement51.__anodized_fn_ensures_square2.closure_1)
@@ -9614,7 +9624,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_square2.closure_1)
@@ -9628,7 +9638,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square2.closure_1)
@@ -9641,7 +9651,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -9653,7 +9663,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -9667,7 +9677,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -9681,17 +9691,17 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 706:92-706:108 -/
+    Source: 'e04/src/field.rs', lines 707:78-707:94 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_ensures_square2.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 53#u32
+  field_model.limbs_lt c 53#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 706:92-706:108 -/
+    Source: 'e04/src/field.rs', lines 707:78-707:94 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -9706,7 +9716,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 706:92-706:108 -/
+    Source: 'e04/src/field.rs', lines 707:78-707:94 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square2.closure_2.closure)
@@ -9719,7 +9729,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 706:92-706:108 -/
+    Source: 'e04/src/field.rs', lines 707:78-707:94 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -9731,7 +9741,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 706:92-706:108 -/
+    Source: 'e04/src/field.rs', lines 707:78-707:94 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -9745,7 +9755,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 706:92-706:108 -/
+    Source: 'e04/src/field.rs', lines 707:78-707:94 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -9759,7 +9769,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   (c : field.FieldElement51.__anodized_fn_ensures_square2.closure_2)
@@ -9773,7 +9783,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
   (state : field.FieldElement51.__anodized_fn_ensures_square2.closure_2)
@@ -9787,7 +9797,7 @@ def
   ok (p, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
   (c : field.FieldElement51.__anodized_fn_ensures_square2.closure_2)
@@ -9800,7 +9810,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnOnce<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
@@ -9812,7 +9822,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::FnMut<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
@@ -9826,7 +9836,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{impl core::ops::function::Fn<(e04::field::FieldElement51,), (bool, e04::field::FieldElement51)> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#2}<'_0>}]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_ensures_square2.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
@@ -9840,13 +9850,13 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_to_bytes]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def field.FieldElement51.__anodized_fn_requires_to_bytes
   (self : field.FieldElement51) : Result Bool := do
   ok true
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def field.FieldElement51.__anodized_fn_ensures_to_bytes
   (self : field.FieldElement51) (__anodized_output : Array Std.U8 32#usize) :
   Result Bool
@@ -9862,17 +9872,17 @@ def field.FieldElement51.__anodized_fn_ensures_to_bytes
   ok __anodized_post
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 658:26-658:44 -/
+    Source: 'e04/src/field.rs', lines 659:26-659:44 -/
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_requires_pow2k.closure_1) (_ : Unit)
   :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 658:26-658:44 -/
+    Source: 'e04/src/field.rs', lines 659:26-659:44 -/
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_requires_pow2k.closure_1)
@@ -9885,7 +9895,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 658:26-658:44 -/
+    Source: 'e04/src/field.rs', lines 659:26-659:44 -/
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_requires_pow2k.closure_1) (_ : Unit)
@@ -9898,7 +9908,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 658:26-658:44 -/
+    Source: 'e04/src/field.rs', lines 659:26-659:44 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -9909,7 +9919,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 658:26-658:44 -/
+    Source: 'e04/src/field.rs', lines 659:26-659:44 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -9922,7 +9932,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 658:26-658:44 -/
+    Source: 'e04/src/field.rs', lines 659:26-659:44 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -9935,7 +9945,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 658:19-658:24 -/
+    Source: 'e04/src/field.rs', lines 659:19-659:24 -/
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_requires_pow2k.closure) (_ : Unit) :
@@ -9944,7 +9954,7 @@ def
   ok (c > 0#u32)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 658:19-658:24 -/
+    Source: 'e04/src/field.rs', lines 659:19-659:24 -/
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_requires_pow2k.closure)
@@ -9957,7 +9967,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 658:19-658:24 -/
+    Source: 'e04/src/field.rs', lines 659:19-659:24 -/
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_requires_pow2k.closure) (_ : Unit) :
@@ -9969,7 +9979,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 658:19-658:24 -/
+    Source: 'e04/src/field.rs', lines 659:19-659:24 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -9980,7 +9990,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 658:19-658:24 -/
+    Source: 'e04/src/field.rs', lines 659:19-659:24 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -9993,7 +10003,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 658:19-658:24 -/
+    Source: 'e04/src/field.rs', lines 659:19-659:24 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_pow2k.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -10006,7 +10016,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def field.FieldElement51.__anodized_fn_requires_pow2k
   (self : field.FieldElement51) (k : Std.U32) : Result Bool := do
   let b ←
@@ -10020,7 +10030,7 @@ def field.FieldElement51.__anodized_fn_requires_pow2k
   ok ((true && b) && b1)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def field.FieldElement51.__anodized_fn_ensures_pow2k
   (self : field.FieldElement51) (k : Std.U32)
   (__anodized_output : field.FieldElement51) :
@@ -10045,16 +10055,16 @@ def field.FieldElement51.__anodized_fn_ensures_pow2k
   ok __anodized_post1
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 690:18-690:36 -/
+    Source: 'e04/src/field.rs', lines 691:18-691:36 -/
 def
   field.FieldElement51.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_requires_square.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 690:18-690:36 -/
+    Source: 'e04/src/field.rs', lines 691:18-691:36 -/
 def
   field.FieldElement51.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_requires_square.closure)
@@ -10067,7 +10077,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 690:18-690:36 -/
+    Source: 'e04/src/field.rs', lines 691:18-691:36 -/
 def
   field.FieldElement51.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_requires_square.closure) (_ : Unit) :
@@ -10079,7 +10089,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 690:18-690:36 -/
+    Source: 'e04/src/field.rs', lines 691:18-691:36 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -10090,7 +10100,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 690:18-690:36 -/
+    Source: 'e04/src/field.rs', lines 691:18-691:36 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -10103,7 +10113,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 690:18-690:36 -/
+    Source: 'e04/src/field.rs', lines 691:18-691:36 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -10116,7 +10126,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def field.FieldElement51.__anodized_fn_requires_square
   (self : field.FieldElement51) : Result Bool := do
   let b ←
@@ -10126,7 +10136,7 @@ def field.FieldElement51.__anodized_fn_requires_square
   ok (true && b)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def field.FieldElement51.__anodized_fn_ensures_square
   (self : field.FieldElement51) (__anodized_output : field.FieldElement51) :
   Result Bool
@@ -10146,17 +10156,17 @@ def field.FieldElement51.__anodized_fn_ensures_square
   ok __anodized_post1
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 705:18-705:36 -/
+    Source: 'e04/src/field.rs', lines 706:18-706:36 -/
 def
   field.FieldElement51.__anodized_fn_requires_square2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.__anodized_fn_requires_square2.closure) (_ : Unit)
   :
   Result Bool
   := do
-  specs.field.limbs_lt c 54#u32
+  field_model.limbs_lt c 54#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 705:18-705:36 -/
+    Source: 'e04/src/field.rs', lines 706:18-706:36 -/
 def
   field.FieldElement51.__anodized_fn_requires_square2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.FieldElement51.__anodized_fn_requires_square2.closure)
@@ -10169,7 +10179,7 @@ def
   ok (b, state)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 705:18-705:36 -/
+    Source: 'e04/src/field.rs', lines 706:18-706:36 -/
 def
   field.FieldElement51.__anodized_fn_requires_square2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.FieldElement51.__anodized_fn_requires_square2.closure) (_ : Unit)
@@ -10182,7 +10192,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{impl core::ops::function::FnOnce<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 705:18-705:36 -/
+    Source: 'e04/src/field.rs', lines 706:18-706:36 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_square2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -10193,7 +10203,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 705:18-705:36 -/
+    Source: 'e04/src/field.rs', lines 706:18-706:36 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_square2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -10206,7 +10216,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 705:18-705:36 -/
+    Source: 'e04/src/field.rs', lines 706:18-706:36 -/
 @[reducible]
 def
   field.FieldElement51.__anodized_fn_requires_square2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -10219,7 +10229,7 @@ def
 }
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def field.FieldElement51.__anodized_fn_requires_square2
   (self : field.FieldElement51) : Result Bool := do
   let b ←
@@ -10229,7 +10239,7 @@ def field.FieldElement51.__anodized_fn_requires_square2
   ok (true && b)
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def field.FieldElement51.__anodized_fn_ensures_square2
   (self : field.FieldElement51) (__anodized_output : field.FieldElement51) :
   Result Bool
@@ -10249,40 +10259,40 @@ def field.FieldElement51.__anodized_fn_ensures_square2
   ok __anodized_post1
 
 /-- [e04::field::{e04::field::FieldElement51}::square2::{impl core::ops::function::Fn<(), bool> for e04::field::{e04::field::FieldElement51}::square2::{closure}}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def field.FieldElement51.square2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.FieldElement51.square2.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::field::{e04::field::FieldElement51}::square2::{impl core::ops::function::Fn<(), ()> for e04::field::{e04::field::FieldElement51}::square2::{closure#1}}::call]:
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 def
   field.FieldElement51.square2.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : field.FieldElement51.square2.closure_1) (_ : Unit) : Result Unit := do
   ok ()
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_qualifiers_to_bytes]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[global_simps, irreducible]
 def field.FieldElement51.__anodized_fn_qualifiers_to_bytes : Std.U32 := 0#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_qualifiers_pow2k]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[global_simps, irreducible]
 def field.FieldElement51.__anodized_fn_qualifiers_pow2k : Std.U32 := 0#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_qualifiers_square]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[global_simps, irreducible]
 def field.FieldElement51.__anodized_fn_qualifiers_square : Std.U32 := 0#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_qualifiers_square2]
-    Source: 'e04/src/field.rs', lines 560:0-560:7 -/
+    Source: 'e04/src/field.rs', lines 561:0-561:7 -/
 @[global_simps, irreducible]
 def field.FieldElement51.__anodized_fn_qualifiers_square2 : Std.U32 := 0#u32
 
 /-- [e04::field::{e04::field::FieldElement51}::to_bytes]:
-    Source: 'e04/src/field.rs', lines 566:4-648:5
+    Source: 'e04/src/field.rs', lines 567:4-649:5
     Visibility: public -/
 def field.FieldElement51.to_bytes
   (self : field.FieldElement51) : Result (Array Std.U8 32#usize) := do
@@ -10457,14 +10467,14 @@ def field.FieldElement51.to_bytes
   ok s32
 
 /-- [e04::field::square_limbs::LOW_51_BIT_MASK]
-    Source: 'e04/src/field.rs', lines 785:4-785:50 -/
+    Source: 'e04/src/field.rs', lines 786:4-786:50 -/
 @[global_simps, irreducible]
 def field.square_limbs.LOW_51_BIT_MASK : Result Std.U64 := do
   let i ← 1#u64 <<< 51#i32
   i - 1#u64
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 736:24-736:67 -/
+    Source: 'e04/src/field.rs', lines 737:24-737:67 -/
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.square_limbs.__anodized_fn_ensures_m.closure_1.closure) 
@@ -10480,7 +10490,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i3 i6
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 736:24-736:67 -/
+    Source: 'e04/src/field.rs', lines 737:24-737:67 -/
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.square_limbs.__anodized_fn_ensures_m.closure_1.closure)
@@ -10493,7 +10503,7 @@ def
   ok (b, state)
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 736:24-736:67 -/
+    Source: 'e04/src/field.rs', lines 737:24-737:67 -/
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.square_limbs.__anodized_fn_ensures_m.closure_1.closure) 
@@ -10506,7 +10516,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 736:24-736:67 -/
+    Source: 'e04/src/field.rs', lines 737:24-737:67 -/
 @[reducible]
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -10517,7 +10527,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 736:24-736:67 -/
+    Source: 'e04/src/field.rs', lines 737:24-737:67 -/
 @[reducible]
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -10530,7 +10540,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 736:24-736:67 -/
+    Source: 'e04/src/field.rs', lines 737:24-737:67 -/
 @[reducible]
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -10543,7 +10553,7 @@ def
 }
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m::{impl core::ops::function::Fn<(u128,), (bool, u128)> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnTupleU128PairBoolU128.call
   (c : field.square_limbs.__anodized_fn_ensures_m.closure_1)
@@ -10558,7 +10568,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m::{impl core::ops::function::FnMut<(u128,), (bool, u128)> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnMutTupleU128PairBoolU128.call_mut
   (state : field.square_limbs.__anodized_fn_ensures_m.closure_1)
@@ -10572,7 +10582,7 @@ def
   ok (p, state)
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(u128,), (bool, u128)> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnOnceTupleU128PairBoolU128.call_once
   (c : field.square_limbs.__anodized_fn_ensures_m.closure_1) (i : Std.U128) :
@@ -10584,7 +10594,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::square_limbs::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(u128,), (bool, u128)> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 @[reducible]
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnOnceTupleU128PairBoolU128
@@ -10596,7 +10606,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::square_limbs::__anodized_fn_ensures_m::{impl core::ops::function::FnMut<(u128,), (bool, u128)> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 @[reducible]
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnMutTupleU128PairBoolU128
@@ -10610,7 +10620,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::square_limbs::__anodized_fn_ensures_m::{impl core::ops::function::Fn<(u128,), (bool, u128)> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 @[reducible]
 def
   field.square_limbs.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnTupleU128PairBoolU128
@@ -10623,7 +10633,7 @@ def
 }
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(), u128> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 def
   field.square_limbs.__anodized_fn_ensures_m.closure.Insts.CoreOpsFunctionFnOnceTupleU128.call_once
   (c : field.square_limbs.__anodized_fn_ensures_m.closure) (_ : Unit) :
@@ -10632,7 +10642,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::square_limbs::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(), u128> for e04::field::square_limbs::__anodized_fn_ensures_m::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 @[reducible]
 def
   field.square_limbs.__anodized_fn_ensures_m.closure.Insts.CoreOpsFunctionFnOnceTupleU128
@@ -10643,7 +10653,7 @@ def
 }
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m]:
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 def field.square_limbs.__anodized_fn_ensures_m
   (x : Std.U64) (y : Std.U64) (__anodized_output : Std.U128) :
   Result Bool
@@ -10659,29 +10669,29 @@ def field.square_limbs.__anodized_fn_ensures_m
   ok __anodized_post
 
 /-- [e04::field::square_limbs::__anodized_fn_requires_m]:
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 def field.square_limbs.__anodized_fn_requires_m
   (x : Std.U64) (y : Std.U64) : Result Bool := do
   ok true
 
 /-- [e04::field::square_limbs::m]:
-    Source: 'e04/src/field.rs', lines 737:4-739:5 -/
+    Source: 'e04/src/field.rs', lines 738:4-740:5 -/
 def field.square_limbs.m (x : Std.U64) (y : Std.U64) : Result Std.U128 := do
   let i ← lift (UScalar.cast .U128 x)
   let i1 ← lift (UScalar.cast .U128 y)
   i * i1
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 730:133-730:155 -/
+    Source: 'e04/src/field.rs', lines 731:119-731:141 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_square_limbs.closure_3.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.bounded c 52#u32
+  model.bounded c 52#u32
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 730:133-730:155 -/
+    Source: 'e04/src/field.rs', lines 731:119-731:141 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_square_limbs.closure_3.closure)
@@ -10694,7 +10704,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 730:133-730:155 -/
+    Source: 'e04/src/field.rs', lines 731:119-731:141 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_square_limbs.closure_3.closure) (_ : Unit) :
@@ -10706,7 +10716,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 730:133-730:155 -/
+    Source: 'e04/src/field.rs', lines 731:119-731:141 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -10717,7 +10727,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 730:133-730:155 -/
+    Source: 'e04/src/field.rs', lines 731:119-731:141 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -10730,7 +10740,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 730:133-730:155 -/
+    Source: 'e04/src/field.rs', lines 731:119-731:141 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -10743,7 +10753,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::Fn<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.Insts.CoreOpsFunctionFnTupleArrayU645PairBoolArrayU645.call
   (c : field.__anodized_fn_ensures_square_limbs.closure_3)
@@ -10757,7 +10767,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnMut<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.Insts.CoreOpsFunctionFnMutTupleArrayU645PairBoolArrayU645.call_mut
   (state : field.__anodized_fn_ensures_square_limbs.closure_3)
@@ -10771,7 +10781,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnOnce<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.Insts.CoreOpsFunctionFnOnceTupleArrayU645PairBoolArrayU645.call_once
   (c : field.__anodized_fn_ensures_square_limbs.closure_3)
@@ -10784,7 +10794,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnOnce<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}<'_0>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.Insts.CoreOpsFunctionFnOnceTupleArrayU645PairBoolArrayU645
@@ -10795,7 +10805,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnMut<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}<'_0>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.Insts.CoreOpsFunctionFnMutTupleArrayU645PairBoolArrayU645
@@ -10808,7 +10818,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::Fn<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#3}<'_0>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_3.Insts.CoreOpsFunctionFnTupleArrayU645PairBoolArrayU645
@@ -10821,7 +10831,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 730:18-730:131 -/
+    Source: 'e04/src/field.rs', lines 731:18-731:117 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_ensures_square_limbs.closure_2.closure) (_ : Unit) :
@@ -10829,13 +10839,13 @@ def
   := do
   let (a, a1) := c
   let s ← lift (Array.to_slice a)
-  let i ← specs.limbs s 51#u32
-  let i1 ← specs.p
+  let i ← model.limbs s 51#u32
+  let i1 ← field.p
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i i1
   let s1 ← lift (Array.to_slice a1)
-  let i3 ← specs.limbs s1 51#u32
+  let i3 ← model.limbs s1 51#u32
   let s2 ← lift (Array.to_slice a1)
-  let i4 ← specs.limbs s2 51#u32
+  let i4 ← model.limbs s2 51#u32
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i3 i4
   let i6 ←
@@ -10843,7 +10853,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i2 i6
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 730:18-730:131 -/
+    Source: 'e04/src/field.rs', lines 731:18-731:117 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_ensures_square_limbs.closure_2.closure)
@@ -10856,7 +10866,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 730:18-730:131 -/
+    Source: 'e04/src/field.rs', lines 731:18-731:117 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_ensures_square_limbs.closure_2.closure) (_ : Unit) :
@@ -10868,7 +10878,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 730:18-730:131 -/
+    Source: 'e04/src/field.rs', lines 731:18-731:117 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -10879,7 +10889,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 730:18-730:131 -/
+    Source: 'e04/src/field.rs', lines 731:18-731:117 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -10892,7 +10902,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 730:18-730:131 -/
+    Source: 'e04/src/field.rs', lines 731:18-731:117 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -10905,7 +10915,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::Fn<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}<'_0, '_1>}::call]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.Insts.CoreOpsFunctionFnTupleArrayU645PairBoolArrayU645.call
   (c : field.__anodized_fn_ensures_square_limbs.closure_2)
@@ -10920,7 +10930,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnMut<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.Insts.CoreOpsFunctionFnMutTupleArrayU645PairBoolArrayU645.call_mut
   (state : field.__anodized_fn_ensures_square_limbs.closure_2)
@@ -10934,7 +10944,7 @@ def
   ok (p, state)
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnOnce<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.Insts.CoreOpsFunctionFnOnceTupleArrayU645PairBoolArrayU645.call_once
   (c : field.__anodized_fn_ensures_square_limbs.closure_2)
@@ -10947,7 +10957,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnOnce<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.Insts.CoreOpsFunctionFnOnceTupleArrayU645PairBoolArrayU645
@@ -10958,7 +10968,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnMut<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.Insts.CoreOpsFunctionFnMutTupleArrayU645PairBoolArrayU645
@@ -10971,7 +10981,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::Fn<([u64; 5usize],), (bool, [u64; 5usize])> for e04::field::__anodized_fn_ensures_square_limbs::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_2.Insts.CoreOpsFunctionFnTupleArrayU645PairBoolArrayU645
@@ -10984,7 +10994,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnOnce<(), [u64; 5usize]> for e04::field::__anodized_fn_ensures_square_limbs::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU645.call_once
   (c : field.__anodized_fn_ensures_square_limbs.closure_1) (_ : Unit) :
@@ -10993,7 +11003,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnOnce<(), [u64; 5usize]> for e04::field::__anodized_fn_ensures_square_limbs::{closure#1}<'_0>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU645
@@ -11004,7 +11014,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::Fn<(), [u64; 5usize]> for e04::field::__anodized_fn_ensures_square_limbs::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure.Insts.CoreOpsFunctionFnTupleArrayU645.call
   (c : field.__anodized_fn_ensures_square_limbs.closure) (_ : Unit) :
@@ -11013,7 +11023,7 @@ def
   ok c
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnMut<(), [u64; 5usize]> for e04::field::__anodized_fn_ensures_square_limbs::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure.Insts.CoreOpsFunctionFnMutTupleArrayU645.call_mut
   (state : field.__anodized_fn_ensures_square_limbs.closure) (_ : Unit) :
@@ -11026,7 +11036,7 @@ def
   ok (a, state)
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnOnce<(), [u64; 5usize]> for e04::field::__anodized_fn_ensures_square_limbs::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def
   field.__anodized_fn_ensures_square_limbs.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU645.call_once
   (c : field.__anodized_fn_ensures_square_limbs.closure) (_ : Unit) :
@@ -11038,7 +11048,7 @@ def
   ok a
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnOnce<(), [u64; 5usize]> for e04::field::__anodized_fn_ensures_square_limbs::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU645
@@ -11049,7 +11059,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::FnMut<(), [u64; 5usize]> for e04::field::__anodized_fn_ensures_square_limbs::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure.Insts.CoreOpsFunctionFnMutTupleArrayU645
@@ -11062,7 +11072,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_ensures_square_limbs::{impl core::ops::function::Fn<(), [u64; 5usize]> for e04::field::__anodized_fn_ensures_square_limbs::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[reducible]
 def
   field.__anodized_fn_ensures_square_limbs.closure.Insts.CoreOpsFunctionFnTupleArrayU645
@@ -11075,7 +11085,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def field.__anodized_fn_ensures_square_limbs
   (a : Array Std.U64 5#usize) (__anodized_output : Array Std.U64 5#usize) :
   Result Bool
@@ -11099,16 +11109,16 @@ def field.__anodized_fn_ensures_square_limbs
   ok __anodized_post1
 
 /-- [e04::field::__anodized_fn_requires_square_limbs::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_square_limbs::{closure}<'_0>}::call]:
-    Source: 'e04/src/field.rs', lines 728:14-728:36 -/
+    Source: 'e04/src/field.rs', lines 729:14-729:36 -/
 def
   field.__anodized_fn_requires_square_limbs.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : field.__anodized_fn_requires_square_limbs.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.bounded c 54#u32
+  model.bounded c 54#u32
 
 /-- [e04::field::__anodized_fn_requires_square_limbs::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_square_limbs::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/field.rs', lines 728:14-728:36 -/
+    Source: 'e04/src/field.rs', lines 729:14-729:36 -/
 def
   field.__anodized_fn_requires_square_limbs.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : field.__anodized_fn_requires_square_limbs.closure) (_ : Unit) :
@@ -11120,7 +11130,7 @@ def
   ok (b, state)
 
 /-- [e04::field::__anodized_fn_requires_square_limbs::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_square_limbs::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/field.rs', lines 728:14-728:36 -/
+    Source: 'e04/src/field.rs', lines 729:14-729:36 -/
 def
   field.__anodized_fn_requires_square_limbs.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : field.__anodized_fn_requires_square_limbs.closure) (_ : Unit) :
@@ -11132,7 +11142,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_square_limbs::{impl core::ops::function::FnOnce<(), bool> for e04::field::__anodized_fn_requires_square_limbs::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 728:14-728:36 -/
+    Source: 'e04/src/field.rs', lines 729:14-729:36 -/
 @[reducible]
 def
   field.__anodized_fn_requires_square_limbs.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -11143,7 +11153,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_square_limbs::{impl core::ops::function::FnMut<(), bool> for e04::field::__anodized_fn_requires_square_limbs::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 728:14-728:36 -/
+    Source: 'e04/src/field.rs', lines 729:14-729:36 -/
 @[reducible]
 def
   field.__anodized_fn_requires_square_limbs.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -11156,7 +11166,7 @@ def
 }
 
 /-- Trait implementation: [e04::field::__anodized_fn_requires_square_limbs::{impl core::ops::function::Fn<(), bool> for e04::field::__anodized_fn_requires_square_limbs::{closure}<'_0>}]
-    Source: 'e04/src/field.rs', lines 728:14-728:36 -/
+    Source: 'e04/src/field.rs', lines 729:14-729:36 -/
 @[reducible]
 def
   field.__anodized_fn_requires_square_limbs.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -11169,7 +11179,7 @@ def
 }
 
 /-- [e04::field::__anodized_fn_requires_square_limbs]:
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 def field.__anodized_fn_requires_square_limbs
   (a : Array Std.U64 5#usize) : Result Bool := do
   let b ←
@@ -11179,7 +11189,7 @@ def field.__anodized_fn_requires_square_limbs
   ok (true && b)
 
 /-- [e04::field::square_limbs]:
-    Source: 'e04/src/field.rs', lines 733:0-827:1 -/
+    Source: 'e04/src/field.rs', lines 734:0-828:1 -/
 def field.square_limbs
   (a : Array Std.U64 5#usize) : Result (Array Std.U64 5#usize) := do
   let i ← Array.index_usize a 3#usize
@@ -11273,7 +11283,7 @@ def field.square_limbs
   Array.update a7 0#usize i63
 
 /-- [e04::field::{e04::field::FieldElement51}::pow2k]: loop body 0:
-    Source: 'e04/src/field.rs', lines 667:8-677:9
+    Source: 'e04/src/field.rs', lines 668:8-678:9
     Visibility: public -/
 @[rust_loop_body]
 def field.FieldElement51.pow2k_loop.body
@@ -11288,7 +11298,7 @@ def field.FieldElement51.pow2k_loop.body
   else ok (cont (k1, a1))
 
 /-- [e04::field::{e04::field::FieldElement51}::pow2k]: loop 0:
-    Source: 'e04/src/field.rs', lines 667:8-677:9
+    Source: 'e04/src/field.rs', lines 668:8-678:9
     Visibility: public -/
 @[rust_loop]
 def field.FieldElement51.pow2k_loop
@@ -11300,7 +11310,7 @@ def field.FieldElement51.pow2k_loop
     (k, a)
 
 /-- [e04::field::{e04::field::FieldElement51}::pow2k]:
-    Source: 'e04/src/field.rs', lines 662:4-680:5
+    Source: 'e04/src/field.rs', lines 663:4-681:5
     Visibility: public -/
 def field.FieldElement51.pow2k
   (self : field.FieldElement51) (k : Std.U32) :
@@ -11311,7 +11321,7 @@ def field.FieldElement51.pow2k
   ok a
 
 /-- [e04::field::{e04::field::FieldElement51}::square]:
-    Source: 'e04/src/field.rs', lines 693:4-695:5
+    Source: 'e04/src/field.rs', lines 694:4-696:5
     Visibility: public -/
 def field.FieldElement51.square
   (self : field.FieldElement51) : Result field.FieldElement51 := do
@@ -11319,7 +11329,7 @@ def field.FieldElement51.square
   ok a
 
 /-- [e04::field::{e04::field::FieldElement51}::square2]: loop body 0:
-    Source: 'e04/src/field.rs', lines 560:0-712:9
+    Source: 'e04/src/field.rs', lines 561:0-713:9
     Visibility: public -/
 @[rust_loop_body]
 def field.FieldElement51.square2_loop.body
@@ -11340,7 +11350,7 @@ def field.FieldElement51.square2_loop.body
                                back im1))
 
 /-- [e04::field::{e04::field::FieldElement51}::square2]: loop 0:
-    Source: 'e04/src/field.rs', lines 560:0-712:9
+    Source: 'e04/src/field.rs', lines 561:0-713:9
     Visibility: public -/
 @[rust_loop]
 def field.FieldElement51.square2_loop
@@ -11354,7 +11364,7 @@ def field.FieldElement51.square2_loop
     (iter, back)
 
 /-- [e04::field::{e04::field::FieldElement51}::square2]:
-    Source: 'e04/src/field.rs', lines 708:4-716:5
+    Source: 'e04/src/field.rs', lines 709:4-717:5
     Visibility: public -/
 def field.FieldElement51.square2
   (self : field.FieldElement51) : Result field.FieldElement51 := do
@@ -11367,24 +11377,128 @@ def field.FieldElement51.square2
   ok square1
 
 /-- [e04::field::__anodized_fn_qualifiers_square_limbs]
-    Source: 'e04/src/field.rs', lines 727:0-731:2 -/
+    Source: 'e04/src/field.rs', lines 728:0-732:2 -/
 @[global_simps, irreducible]
 def field.__anodized_fn_qualifiers_square_limbs : Std.U32 := 0#u32
 
 /-- [e04::field::square_limbs::__anodized_fn_qualifiers_m]
-    Source: 'e04/src/field.rs', lines 736:4-736:69 -/
+    Source: 'e04/src/field.rs', lines 737:4-737:69 -/
 @[global_simps, irreducible]
 def field.square_limbs.__anodized_fn_qualifiers_m : Std.U32 := 0#u32
 
+/-- [e04::model::radix]:
+    Source: 'e04/src/model.rs', lines 18:0-20:1
+    Visibility: public -/
+def model.radix : Result anodized_logic.arithmetic.int := do
+  model.pow2 260#u32
+
+/-- [e04::model::wide]: loop body 0:
+    Source: 'e04/src/model.rs', lines 39:4-42:5
+    Visibility: public -/
+@[rust_loop_body]
+def model.wide_loop.body
+  (limbs : Array Std.U128 9#usize) (base : anodized_logic.arithmetic.int)
+  (iter : core.ops.range.Range Std.Usize) (r : anodized_logic.arithmetic.int)
+  (weight : anodized_logic.arithmetic.int) :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
+    anodized_logic.arithmetic.int × anodized_logic.arithmetic.int)
+    anodized_logic.arithmetic.int)
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done r)
+  | some i =>
+    let i1 ← anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone weight
+    let i2 ← Array.index_usize limbs i
+    let i3 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from i2
+    let i4 ←
+      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i1 i3
+    let r1 ←
+      anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add r i4
+    let i5 ← anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone base
+    let weight1 ←
+      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul weight i5
+    ok (cont (iter1, r1, weight1))
+
+/-- [e04::model::wide]: loop 0:
+    Source: 'e04/src/model.rs', lines 39:4-42:5
+    Visibility: public -/
+@[rust_loop]
+def model.wide_loop
+  (iter : core.ops.range.Range Std.Usize) (limbs : Array Std.U128 9#usize)
+  (r : anodized_logic.arithmetic.int) (weight : anodized_logic.arithmetic.int)
+  (base : anodized_logic.arithmetic.int) :
+  Result anodized_logic.arithmetic.int
+  := do
+  loop
+    (fun (iter1, r1, weight1) => model.wide_loop.body limbs base iter1 r1
+      weight1)
+    (iter, r, weight)
+
+/-- [e04::model::wide]:
+    Source: 'e04/src/model.rs', lines 35:0-44:1
+    Visibility: public -/
+def model.wide
+  (limbs : Array Std.U128 9#usize) : Result anodized_logic.arithmetic.int := do
+  let r ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 0#i32
+  let weight ←
+    anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 1#i32
+  let base ← model.pow2 52#u32
+  model.wide_loop { start := 0#usize, «end» := 9#usize } limbs r weight base
+
+/-- [e04::model::wide_bounded]: loop body 0:
+    Source: 'e04/src/model.rs', lines 68:4-74:1
+    Visibility: public -/
+@[rust_loop_body]
+def model.wide_bounded_loop.body
+  (limbs : Array Std.U128 9#usize) (bound : anodized_logic.arithmetic.int)
+  (iter : core.ops.range.Range Std.Usize) :
+  Result (ControlFlow (core.ops.range.Range Std.Usize) Bool)
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done true)
+  | some i =>
+    let i1 ← Array.index_usize limbs i
+    let i2 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from i1
+    let b ←
+      anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge i2 bound
+    if b
+    then ok (done false)
+    else ok (cont iter1)
+
+/-- [e04::model::wide_bounded]: loop 0:
+    Source: 'e04/src/model.rs', lines 68:4-74:1
+    Visibility: public -/
+@[rust_loop]
+def model.wide_bounded_loop
+  (iter : core.ops.range.Range Std.Usize) (limbs : Array Std.U128 9#usize)
+  (bound : anodized_logic.arithmetic.int) :
+  Result Bool
+  := do
+  loop
+    (fun iter1 => model.wide_bounded_loop.body limbs bound iter1)
+    iter
+
+/-- [e04::model::wide_bounded]:
+    Source: 'e04/src/model.rs', lines 66:0-74:1
+    Visibility: public -/
+def model.wide_bounded
+  (limbs : Array Std.U128 9#usize) (bits : Std.U32) : Result Bool := do
+  let bound ← model.pow2 bits
+  model.wide_bounded_loop { start := 0#usize, «end» := 9#usize } limbs bound
+
 /-- [e04::scalar::{impl core::clone::Clone for e04::scalar::Scalar52}::clone]:
-    Source: 'e04/src/scalar.rs', lines 27:15-27:20
+    Source: 'e04/src/scalar.rs', lines 24:15-24:20
     Visibility: public -/
 def scalar.Scalar52.Insts.CoreCloneClone.clone
   (self : scalar.Scalar52) : Result scalar.Scalar52 := do
   ok self
 
 /-- Trait implementation: [e04::scalar::{impl core::clone::Clone for e04::scalar::Scalar52}]
-    Source: 'e04/src/scalar.rs', lines 27:15-27:20 -/
+    Source: 'e04/src/scalar.rs', lines 24:15-24:20 -/
 @[reducible]
 def scalar.Scalar52.Insts.CoreCloneClone : core.clone.Clone scalar.Scalar52
   := {
@@ -11392,7 +11506,7 @@ def scalar.Scalar52.Insts.CoreCloneClone : core.clone.Clone scalar.Scalar52
 }
 
 /-- Trait implementation: [e04::scalar::{impl core::marker::Copy for e04::scalar::Scalar52}]
-    Source: 'e04/src/scalar.rs', lines 27:9-27:13 -/
+    Source: 'e04/src/scalar.rs', lines 24:9-24:13 -/
 @[reducible]
 def scalar.Scalar52.Insts.CoreMarkerCopy : core.marker.Copy scalar.Scalar52
   := {
@@ -11400,14 +11514,14 @@ def scalar.Scalar52.Insts.CoreMarkerCopy : core.marker.Copy scalar.Scalar52
 }
 
 /-- [e04::scalar::{impl core::ops::index::Index<usize, u64> for e04::scalar::Scalar52}::index]:
-    Source: 'e04/src/scalar.rs', lines 32:4-34:5
+    Source: 'e04/src/scalar.rs', lines 29:4-31:5
     Visibility: public -/
 def scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index
   (self : scalar.Scalar52) (_index : Std.Usize) : Result Std.U64 := do
   Array.index_usize self _index
 
 /-- Trait implementation: [e04::scalar::{impl core::ops::index::Index<usize, u64> for e04::scalar::Scalar52}]
-    Source: 'e04/src/scalar.rs', lines 30:0-35:1 -/
+    Source: 'e04/src/scalar.rs', lines 27:0-32:1 -/
 @[reducible]
 def scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64 : core.ops.index.Index
   scalar.Scalar52 Std.Usize Std.U64 := {
@@ -11415,7 +11529,7 @@ def scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64 : core.ops.index.Index
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_index::{impl core::ops::function::FnOnce<(), u64> for e04::scalar::__anodized_fn_ensures_index::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 def
   scalar.__anodized_fn_ensures_index.closure.Insts.CoreOpsFunctionFnOnceTupleU64.call_once
   (c : scalar.__anodized_fn_ensures_index.closure) (_ : Unit) :
@@ -11424,7 +11538,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index::{impl core::ops::function::FnOnce<(), u64> for e04::scalar::__anodized_fn_ensures_index::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index.closure.Insts.CoreOpsFunctionFnOnceTupleU64
@@ -11435,7 +11549,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_index::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_index::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 37:41-37:56 -/
+    Source: 'e04/src/scalar.rs', lines 34:41-34:56 -/
 def
   scalar.__anodized_fn_ensures_index.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_index.closure_1.closure) (_ : Unit) :
@@ -11446,7 +11560,7 @@ def
   ok (i = i2)
 
 /-- [e04::scalar::__anodized_fn_ensures_index::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_index::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 37:41-37:56 -/
+    Source: 'e04/src/scalar.rs', lines 34:41-34:56 -/
 def
   scalar.__anodized_fn_ensures_index.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_index.closure_1.closure) (_ : Unit) :
@@ -11458,7 +11572,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_index::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_index::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 37:41-37:56 -/
+    Source: 'e04/src/scalar.rs', lines 34:41-34:56 -/
 def
   scalar.__anodized_fn_ensures_index.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_index.closure_1.closure) (_ : Unit) :
@@ -11470,7 +11584,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_index::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 37:41-37:56 -/
+    Source: 'e04/src/scalar.rs', lines 34:41-34:56 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -11481,7 +11595,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_index::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 37:41-37:56 -/
+    Source: 'e04/src/scalar.rs', lines 34:41-34:56 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -11494,7 +11608,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_index::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 37:41-37:56 -/
+    Source: 'e04/src/scalar.rs', lines 34:41-34:56 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -11507,7 +11621,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_index::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e04::scalar::__anodized_fn_ensures_index::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 def
   scalar.__anodized_fn_ensures_index.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call
   (c : scalar.__anodized_fn_ensures_index.closure_1) (tupled_args : Std.U64) :
@@ -11521,7 +11635,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_index::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e04::scalar::__anodized_fn_ensures_index::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 def
   scalar.__anodized_fn_ensures_index.closure_1.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64.call_mut
   (state : scalar.__anodized_fn_ensures_index.closure_1) (args : Std.U64) :
@@ -11533,7 +11647,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_index::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e04::scalar::__anodized_fn_ensures_index::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 def
   scalar.__anodized_fn_ensures_index.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64.call_once
   (c : scalar.__anodized_fn_ensures_index.closure_1) (i : Std.U64) :
@@ -11545,7 +11659,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e04::scalar::__anodized_fn_ensures_index::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64
@@ -11556,7 +11670,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e04::scalar::__anodized_fn_ensures_index::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index.closure_1.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64
@@ -11569,7 +11683,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e04::scalar::__anodized_fn_ensures_index::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64
@@ -11582,7 +11696,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_index::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_index::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 37:17-37:26 -/
+    Source: 'e04/src/scalar.rs', lines 34:17-34:26 -/
 def
   scalar.__anodized_fn_requires_index.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_requires_index.closure) (_ : Unit) :
@@ -11591,7 +11705,7 @@ def
   ok (c < 5#usize)
 
 /-- [e04::scalar::__anodized_fn_requires_index::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_index::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 37:17-37:26 -/
+    Source: 'e04/src/scalar.rs', lines 34:17-34:26 -/
 def
   scalar.__anodized_fn_requires_index.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_requires_index.closure) (_ : Unit) :
@@ -11603,7 +11717,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_requires_index::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_index::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 37:17-37:26 -/
+    Source: 'e04/src/scalar.rs', lines 34:17-34:26 -/
 def
   scalar.__anodized_fn_requires_index.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_requires_index.closure) (_ : Unit) :
@@ -11615,7 +11729,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_index::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_index::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 37:17-37:26 -/
+    Source: 'e04/src/scalar.rs', lines 34:17-34:26 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_index.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -11626,7 +11740,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_index::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_index::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 37:17-37:26 -/
+    Source: 'e04/src/scalar.rs', lines 34:17-34:26 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_index.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -11639,7 +11753,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_index::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_index::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 37:17-37:26 -/
+    Source: 'e04/src/scalar.rs', lines 34:17-34:26 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_index.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -11652,7 +11766,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_index]:
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 def scalar.__anodized_fn_requires_index
   (a : scalar.Scalar52) (index : Std.Usize) : Result Bool := do
   let b ←
@@ -11662,7 +11776,7 @@ def scalar.__anodized_fn_requires_index
   ok (true && b)
 
 /-- [e04::scalar::__anodized_fn_ensures_index]:
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 def scalar.__anodized_fn_ensures_index
   (a : scalar.Scalar52) (index : Std.Usize) (__anodized_output : Std.U64) :
   Result Bool
@@ -11678,19 +11792,19 @@ def scalar.__anodized_fn_ensures_index
   ok __anodized_post
 
 /-- [e04::scalar::__anodized_fn_qualifiers_index]
-    Source: 'e04/src/scalar.rs', lines 37:0-37:58 -/
+    Source: 'e04/src/scalar.rs', lines 34:0-34:58 -/
 @[global_simps, irreducible]
 def scalar.__anodized_fn_qualifiers_index : Std.U32 := 0#u32
 
 /-- [e04::scalar::index]:
-    Source: 'e04/src/scalar.rs', lines 38:0-40:1
+    Source: 'e04/src/scalar.rs', lines 35:0-37:1
     Visibility: public -/
 def scalar.index
   (a : scalar.Scalar52) (index : Std.Usize) : Result Std.U64 := do
   scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index a index
 
 /-- [e04::scalar::{impl core::ops::index::IndexMut<usize, u64> for e04::scalar::Scalar52}::index_mut]:
-    Source: 'e04/src/scalar.rs', lines 43:4-45:5
+    Source: 'e04/src/scalar.rs', lines 40:4-42:5
     Visibility: public -/
 def scalar.Scalar52.Insts.CoreOpsIndexIndexMutUsizeU64.index_mut
   (self : scalar.Scalar52) (_index : Std.Usize) :
@@ -11702,7 +11816,7 @@ def scalar.Scalar52.Insts.CoreOpsIndexIndexMutUsizeU64.index_mut
   ok (i, back)
 
 /-- Trait implementation: [e04::scalar::{impl core::ops::index::IndexMut<usize, u64> for e04::scalar::Scalar52}]
-    Source: 'e04/src/scalar.rs', lines 42:0-46:1 -/
+    Source: 'e04/src/scalar.rs', lines 39:0-43:1 -/
 @[reducible]
 def scalar.Scalar52.Insts.CoreOpsIndexIndexMutUsizeU64 :
   core.ops.index.IndexMut scalar.Scalar52 Std.Usize Std.U64 := {
@@ -11711,7 +11825,7 @@ def scalar.Scalar52.Insts.CoreOpsIndexIndexMutUsizeU64 :
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_index_mut::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::__anodized_fn_ensures_index_mut::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 def
   scalar.__anodized_fn_ensures_index_mut.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.__anodized_fn_ensures_index_mut.closure) (_ : Unit) :
@@ -11720,7 +11834,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index_mut::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::__anodized_fn_ensures_index_mut::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index_mut.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -11730,11 +11844,11 @@ def
     scalar.__anodized_fn_ensures_index_mut.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
 }
 
-/-- [e04::specs::scalar::updated_limb]: loop body 0:
-    Source: 'e04/src/specs/scalar.rs', lines 20:4-26:1
+/-- [e04::scalar_model::updated_limb]: loop body 0:
+    Source: 'e04/src/scalar_model.rs', lines 17:4-23:1
     Visibility: public -/
 @[rust_loop_body]
-def specs.scalar.updated_limb_loop.body
+def scalar_model.updated_limb_loop.body
   (index : Std.Usize) (new : Std.U64) (iter : core.ops.range.Range Std.Usize)
   (r : scalar.Scalar52) (a : scalar.Scalar52) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × scalar.Scalar52 ×
@@ -11756,44 +11870,44 @@ def specs.scalar.updated_limb_loop.body
     then ok (done false)
     else ok (cont (iter1, r, a1))
 
-/-- [e04::specs::scalar::updated_limb]: loop 0:
-    Source: 'e04/src/specs/scalar.rs', lines 20:4-26:1
+/-- [e04::scalar_model::updated_limb]: loop 0:
+    Source: 'e04/src/scalar_model.rs', lines 17:4-23:1
     Visibility: public -/
 @[rust_loop]
-def specs.scalar.updated_limb_loop
+def scalar_model.updated_limb_loop
   (iter : core.ops.range.Range Std.Usize) (r : scalar.Scalar52)
   (a : scalar.Scalar52) (index : Std.Usize) (new : Std.U64) :
   Result Bool
   := do
   loop
-    (fun (iter1, r1, a1) => specs.scalar.updated_limb_loop.body index new iter1
+    (fun (iter1, r1, a1) => scalar_model.updated_limb_loop.body index new iter1
       r1 a1)
     (iter, r, a)
 
-/-- [e04::specs::scalar::updated_limb]:
-    Source: 'e04/src/specs/scalar.rs', lines 19:0-26:1
+/-- [e04::scalar_model::updated_limb]:
+    Source: 'e04/src/scalar_model.rs', lines 16:0-23:1
     Visibility: public -/
 @[reducible]
-def specs.scalar.updated_limb
+def scalar_model.updated_limb
   (r : scalar.Scalar52) (a : scalar.Scalar52) (index : Std.Usize)
   (new : Std.U64) :
   Result Bool
   := do
-  specs.scalar.updated_limb_loop { start := 0#usize, «end» := 5#usize } r a
+  scalar_model.updated_limb_loop { start := 0#usize, «end» := 5#usize } r a
     index new
 
 /-- [e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}::call]:
-    Source: 'e04/src/scalar.rs', lines 51:17-51:49 -/
+    Source: 'e04/src/scalar.rs', lines 48:17-48:49 -/
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_index_mut.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (s, s1, i, i1) := c
-  specs.scalar.updated_limb s s1 i i1
+  scalar_model.updated_limb s s1 i i1
 
 /-- [e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 51:17-51:49 -/
+    Source: 'e04/src/scalar.rs', lines 48:17-48:49 -/
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_index_mut.closure_1.closure) 
@@ -11806,7 +11920,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 51:17-51:49 -/
+    Source: 'e04/src/scalar.rs', lines 48:17-48:49 -/
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_index_mut.closure_1.closure) (_ : Unit) :
@@ -11818,7 +11932,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/scalar.rs', lines 51:17-51:49 -/
+    Source: 'e04/src/scalar.rs', lines 48:17-48:49 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -11829,7 +11943,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/scalar.rs', lines 51:17-51:49 -/
+    Source: 'e04/src/scalar.rs', lines 48:17-48:49 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -11842,7 +11956,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/scalar.rs', lines 51:17-51:49 -/
+    Source: 'e04/src/scalar.rs', lines 48:17-48:49 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -11855,7 +11969,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_index_mut::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}<'_0, '_1, '_2, '_3>}::call]:
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.__anodized_fn_ensures_index_mut.closure_1)
@@ -11870,7 +11984,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_index_mut::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}<'_0, '_1, '_2, '_3>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.__anodized_fn_ensures_index_mut.closure_1)
@@ -11884,7 +11998,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_index_mut::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.__anodized_fn_ensures_index_mut.closure_1) (s : scalar.Scalar52)
@@ -11897,7 +12011,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index_mut::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -11908,7 +12022,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index_mut::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -11921,7 +12035,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_index_mut::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_index_mut::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_index_mut.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -11934,7 +12048,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_index_mut::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_index_mut::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 50:14-50:23 -/
+    Source: 'e04/src/scalar.rs', lines 47:14-47:23 -/
 def
   scalar.__anodized_fn_requires_index_mut.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_requires_index_mut.closure) (_ : Unit) :
@@ -11943,7 +12057,7 @@ def
   ok (c < 5#usize)
 
 /-- [e04::scalar::__anodized_fn_requires_index_mut::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_index_mut::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 50:14-50:23 -/
+    Source: 'e04/src/scalar.rs', lines 47:14-47:23 -/
 def
   scalar.__anodized_fn_requires_index_mut.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_requires_index_mut.closure) (_ : Unit) :
@@ -11955,7 +12069,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_requires_index_mut::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_index_mut::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 50:14-50:23 -/
+    Source: 'e04/src/scalar.rs', lines 47:14-47:23 -/
 def
   scalar.__anodized_fn_requires_index_mut.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_requires_index_mut.closure) (_ : Unit) :
@@ -11967,7 +12081,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_index_mut::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_index_mut::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 50:14-50:23 -/
+    Source: 'e04/src/scalar.rs', lines 47:14-47:23 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_index_mut.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -11978,7 +12092,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_index_mut::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_index_mut::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 50:14-50:23 -/
+    Source: 'e04/src/scalar.rs', lines 47:14-47:23 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_index_mut.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -11991,7 +12105,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_index_mut::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_index_mut::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 50:14-50:23 -/
+    Source: 'e04/src/scalar.rs', lines 47:14-47:23 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_index_mut.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -12004,7 +12118,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_index_mut]:
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 def scalar.__anodized_fn_requires_index_mut
   (a : scalar.Scalar52) (index : Std.Usize) (new : Std.U64) : Result Bool := do
   let b ←
@@ -12014,7 +12128,7 @@ def scalar.__anodized_fn_requires_index_mut
   ok (true && b)
 
 /-- [e04::scalar::__anodized_fn_ensures_index_mut]:
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 def scalar.__anodized_fn_ensures_index_mut
   (a : scalar.Scalar52) (index : Std.Usize) (new : Std.U64)
   (__anodized_output : scalar.Scalar52) :
@@ -12031,12 +12145,12 @@ def scalar.__anodized_fn_ensures_index_mut
   ok __anodized_post
 
 /-- [e04::scalar::__anodized_fn_qualifiers_index_mut]
-    Source: 'e04/src/scalar.rs', lines 49:0-52:2 -/
+    Source: 'e04/src/scalar.rs', lines 46:0-49:2 -/
 @[global_simps, irreducible]
 def scalar.__anodized_fn_qualifiers_index_mut : Std.U32 := 0#u32
 
 /-- [e04::scalar::index_mut]:
-    Source: 'e04/src/scalar.rs', lines 53:0-57:1
+    Source: 'e04/src/scalar.rs', lines 50:0-54:1
     Visibility: public -/
 def scalar.index_mut
   (a : scalar.Scalar52) (index : Std.Usize) (new : Std.U64) :
@@ -12047,7 +12161,7 @@ def scalar.index_mut
   ok (index_mut_back new)
 
 /-- [e04::scalar::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(), u128> for e04::scalar::__anodized_fn_ensures_m::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 def
   scalar.__anodized_fn_ensures_m.closure.Insts.CoreOpsFunctionFnOnceTupleU128.call_once
   (c : scalar.__anodized_fn_ensures_m.closure) (_ : Unit) :
@@ -12056,7 +12170,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(), u128> for e04::scalar::__anodized_fn_ensures_m::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 @[reducible]
 def scalar.__anodized_fn_ensures_m.closure.Insts.CoreOpsFunctionFnOnceTupleU128
   : core.ops.function.FnOnce scalar.__anodized_fn_ensures_m.closure Unit
@@ -12066,7 +12180,7 @@ def scalar.__anodized_fn_ensures_m.closure.Insts.CoreOpsFunctionFnOnceTupleU128
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 61:20-61:63 -/
+    Source: 'e04/src/scalar.rs', lines 58:20-58:63 -/
 def
   scalar.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_m.closure_1.closure) (_ : Unit) :
@@ -12081,7 +12195,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i3 i6
 
 /-- [e04::scalar::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 61:20-61:63 -/
+    Source: 'e04/src/scalar.rs', lines 58:20-58:63 -/
 def
   scalar.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_m.closure_1.closure) (_ : Unit) :
@@ -12093,7 +12207,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 61:20-61:63 -/
+    Source: 'e04/src/scalar.rs', lines 58:20-58:63 -/
 def
   scalar.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_m.closure_1.closure) (_ : Unit) :
@@ -12105,7 +12219,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 61:20-61:63 -/
+    Source: 'e04/src/scalar.rs', lines 58:20-58:63 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -12116,7 +12230,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 61:20-61:63 -/
+    Source: 'e04/src/scalar.rs', lines 58:20-58:63 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -12129,7 +12243,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_m::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_m::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 61:20-61:63 -/
+    Source: 'e04/src/scalar.rs', lines 58:20-58:63 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_m.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -12142,7 +12256,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_m::{impl core::ops::function::Fn<(u128,), (bool, u128)> for e04::scalar::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 def
   scalar.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnTupleU128PairBoolU128.call
   (c : scalar.__anodized_fn_ensures_m.closure_1) (tupled_args : Std.U128) :
@@ -12156,7 +12270,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_m::{impl core::ops::function::FnMut<(u128,), (bool, u128)> for e04::scalar::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 def
   scalar.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnMutTupleU128PairBoolU128.call_mut
   (state : scalar.__anodized_fn_ensures_m.closure_1) (args : Std.U128) :
@@ -12168,7 +12282,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(u128,), (bool, u128)> for e04::scalar::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 def
   scalar.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnOnceTupleU128PairBoolU128.call_once
   (c : scalar.__anodized_fn_ensures_m.closure_1) (i : Std.U128) :
@@ -12180,7 +12294,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_m::{impl core::ops::function::FnOnce<(u128,), (bool, u128)> for e04::scalar::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnOnceTupleU128PairBoolU128
@@ -12191,7 +12305,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_m::{impl core::ops::function::FnMut<(u128,), (bool, u128)> for e04::scalar::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnMutTupleU128PairBoolU128
@@ -12204,7 +12318,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_m::{impl core::ops::function::Fn<(u128,), (bool, u128)> for e04::scalar::__anodized_fn_ensures_m::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_m.closure_1.Insts.CoreOpsFunctionFnTupleU128PairBoolU128
@@ -12217,13 +12331,13 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_m]:
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 def scalar.__anodized_fn_requires_m
   (x : Std.U64) (y : Std.U64) : Result Bool := do
   ok true
 
 /-- [e04::scalar::__anodized_fn_ensures_m]:
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 def scalar.__anodized_fn_ensures_m
   (x : Std.U64) (y : Std.U64) (__anodized_output : Std.U128) :
   Result Bool
@@ -12239,19 +12353,19 @@ def scalar.__anodized_fn_ensures_m
   ok __anodized_post
 
 /-- [e04::scalar::__anodized_fn_qualifiers_m]
-    Source: 'e04/src/scalar.rs', lines 61:0-61:65 -/
+    Source: 'e04/src/scalar.rs', lines 58:0-58:65 -/
 @[global_simps, irreducible]
 def scalar.__anodized_fn_qualifiers_m : Std.U32 := 0#u32
 
 /-- [e04::scalar::m]:
-    Source: 'e04/src/scalar.rs', lines 62:0-64:1 -/
+    Source: 'e04/src/scalar.rs', lines 59:0-61:1 -/
 def scalar.m (x : Std.U64) (y : Std.U64) : Result Std.U128 := do
   let i ← lift (UScalar.cast .U128 x)
   let i1 ← lift (UScalar.cast .U128 y)
   i * i1
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::__anodized_fn_ensures_zero::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 def
   scalar.__anodized_fn_ensures_zero.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.__anodized_fn_ensures_zero.closure) (_ : Unit) :
@@ -12260,7 +12374,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::__anodized_fn_ensures_zero::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -12270,27 +12384,27 @@ def
     scalar.__anodized_fn_ensures_zero.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
 }
 
-/-- [e04::specs::scalar::value]:
-    Source: 'e04/src/specs/scalar.rs', lines 11:0-13:1
+/-- [e04::scalar_model::value]:
+    Source: 'e04/src/scalar_model.rs', lines 8:0-10:1
     Visibility: public -/
-def specs.scalar.value
+def scalar_model.value
   (x : scalar.Scalar52) : Result anodized_logic.arithmetic.int := do
   let s ← lift (Array.to_slice x)
-  specs.limbs s 52#u32
+  model.limbs s 52#u32
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 67:21-67:46 -/
+    Source: 'e04/src/scalar.rs', lines 64:21-64:46 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_zero.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
+  let i ← scalar_model.value c
   let i1 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 0#i32
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i1
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 67:21-67:46 -/
+    Source: 'e04/src/scalar.rs', lines 64:21-64:46 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_zero.closure_1.closure) (_ : Unit) :
@@ -12302,7 +12416,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 67:21-67:46 -/
+    Source: 'e04/src/scalar.rs', lines 64:21-64:46 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_zero.closure_1.closure) (_ : Unit) :
@@ -12314,7 +12428,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:21-67:46 -/
+    Source: 'e04/src/scalar.rs', lines 64:21-64:46 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -12325,7 +12439,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:21-67:46 -/
+    Source: 'e04/src/scalar.rs', lines 64:21-64:46 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -12338,7 +12452,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:21-67:46 -/
+    Source: 'e04/src/scalar.rs', lines 64:21-64:46 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -12351,7 +12465,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.__anodized_fn_ensures_zero.closure_1)
@@ -12365,7 +12479,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.__anodized_fn_ensures_zero.closure_1)
@@ -12379,7 +12493,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.__anodized_fn_ensures_zero.closure_1) (s : scalar.Scalar52) :
@@ -12391,7 +12505,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -12402,7 +12516,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -12415,7 +12529,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -12427,24 +12541,24 @@ def
     scalar.__anodized_fn_ensures_zero.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
 }
 
-/-- [e04::specs::scalar::limbs_lt]:
-    Source: 'e04/src/specs/scalar.rs', lines 15:0-17:1
+/-- [e04::scalar_model::limbs_lt]:
+    Source: 'e04/src/scalar_model.rs', lines 12:0-14:1
     Visibility: public -/
-def specs.scalar.limbs_lt
+def scalar_model.limbs_lt
   (x : scalar.Scalar52) (bits : Std.U32) : Result Bool := do
-  specs.bounded x bits
+  model.bounded x bits
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 67:48-67:64 -/
+    Source: 'e04/src/scalar.rs', lines 64:48-64:64 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_zero.closure_2.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 67:48-67:64 -/
+    Source: 'e04/src/scalar.rs', lines 64:48-64:64 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_zero.closure_2.closure) (_ : Unit) :
@@ -12456,7 +12570,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 67:48-67:64 -/
+    Source: 'e04/src/scalar.rs', lines 64:48-64:64 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_zero.closure_2.closure) (_ : Unit) :
@@ -12468,7 +12582,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:48-67:64 -/
+    Source: 'e04/src/scalar.rs', lines 64:48-64:64 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -12479,7 +12593,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:48-67:64 -/
+    Source: 'e04/src/scalar.rs', lines 64:48-64:64 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -12492,7 +12606,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:48-67:64 -/
+    Source: 'e04/src/scalar.rs', lines 64:48-64:64 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -12505,7 +12619,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.__anodized_fn_ensures_zero.closure_2)
@@ -12519,7 +12633,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.__anodized_fn_ensures_zero.closure_2)
@@ -12533,7 +12647,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 def
   scalar.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.__anodized_fn_ensures_zero.closure_2) (s : scalar.Scalar52) :
@@ -12545,7 +12659,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -12556,7 +12670,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -12569,7 +12683,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_zero::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_zero::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_zero.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -12582,12 +12696,12 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_zero]:
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 def scalar.__anodized_fn_requires_zero : Result Bool := do
   ok true
 
 /-- [e04::scalar::__anodized_fn_ensures_zero]:
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 def scalar.__anodized_fn_ensures_zero
   (__anodized_output : scalar.Scalar52) : Result Bool := do
   let __anodized_output1 ←
@@ -12605,12 +12719,12 @@ def scalar.__anodized_fn_ensures_zero
   ok __anodized_post1
 
 /-- [e04::scalar::__anodized_fn_qualifiers_zero]
-    Source: 'e04/src/scalar.rs', lines 67:0-67:67 -/
+    Source: 'e04/src/scalar.rs', lines 64:0-64:67 -/
 @[global_simps, irreducible]
 def scalar.__anodized_fn_qualifiers_zero : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::ZERO]
-    Source: 'e04/src/scalar.rs', lines 75:4-75:57
+    Source: 'e04/src/scalar.rs', lines 72:4-72:57
     Visibility: public -/
 @[global_simps, irreducible]
 def scalar.Scalar52.ZERO : scalar.Scalar52 :=
@@ -12618,13 +12732,13 @@ def scalar.Scalar52.ZERO : scalar.Scalar52 :=
   a
 
 /-- [e04::scalar::zero]:
-    Source: 'e04/src/scalar.rs', lines 68:0-70:1
+    Source: 'e04/src/scalar.rs', lines 65:0-67:1
     Visibility: public -/
 def scalar.zero : Result scalar.Scalar52 := do
   ok scalar.Scalar52.ZERO
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure) (_ : Unit) :
@@ -12633,7 +12747,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -12645,7 +12759,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 78:25-78:57 -/
+    Source: 'e04/src/scalar.rs', lines 75:25-75:57 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.closure)
@@ -12653,13 +12767,13 @@ def
   Result Bool
   := do
   let (s, a) := c
-  let i ← specs.scalar.value s
+  let i ← scalar_model.value s
   let s1 ← lift (Array.to_slice a)
-  let i1 ← specs.bytes s1
+  let i1 ← model.bytes s1
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 78:25-78:57 -/
+    Source: 'e04/src/scalar.rs', lines 75:25-75:57 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.closure)
@@ -12673,7 +12787,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 78:25-78:57 -/
+    Source: 'e04/src/scalar.rs', lines 75:25-75:57 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.closure)
@@ -12686,7 +12800,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 78:25-78:57 -/
+    Source: 'e04/src/scalar.rs', lines 75:25-75:57 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -12698,7 +12812,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 78:25-78:57 -/
+    Source: 'e04/src/scalar.rs', lines 75:25-75:57 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -12712,7 +12826,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 78:25-78:57 -/
+    Source: 'e04/src/scalar.rs', lines 75:25-75:57 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -12726,7 +12840,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1)
@@ -12741,7 +12855,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1)
@@ -12755,7 +12869,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1)
@@ -12768,7 +12882,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -12780,7 +12894,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -12794,7 +12908,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -12808,17 +12922,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 78:59-78:75 -/
+    Source: 'e04/src/scalar.rs', lines 75:59-75:75 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 78:59-78:75 -/
+    Source: 'e04/src/scalar.rs', lines 75:59-75:75 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.closure)
@@ -12832,7 +12946,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 78:59-78:75 -/
+    Source: 'e04/src/scalar.rs', lines 75:59-75:75 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.closure)
@@ -12845,7 +12959,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 78:59-78:75 -/
+    Source: 'e04/src/scalar.rs', lines 75:59-75:75 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -12857,7 +12971,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 78:59-78:75 -/
+    Source: 'e04/src/scalar.rs', lines 75:59-75:75 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -12871,7 +12985,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 78:59-78:75 -/
+    Source: 'e04/src/scalar.rs', lines 75:59-75:75 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -12885,7 +12999,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2)
@@ -12899,7 +13013,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2)
@@ -12913,7 +13027,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2)
@@ -12926,7 +13040,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -12938,7 +13052,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -12952,7 +13066,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -12966,7 +13080,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure)
@@ -12976,7 +13090,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -12987,18 +13101,8 @@ def
     scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
 }
 
-/-- [e04::specs::l]:
-    Source: 'e04/src/specs.rs', lines 29:0-31:1
-    Visibility: public -/
-def specs.l : Result anodized_logic.arithmetic.int := do
-  let i ← specs.pow2 252#u32
-  let i1 ←
-    anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from
-      27742317777372353535851937790883648493#u128
-  anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i i1
-
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 102:25-102:70 -/
+    Source: 'e04/src/scalar.rs', lines 99:25-99:74 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.closure)
@@ -13006,16 +13110,16 @@ def
   Result Bool
   := do
   let (s, a) := c
-  let i ← specs.scalar.value s
+  let i ← scalar_model.value s
   let s1 ← lift (Array.to_slice a)
-  let i1 ← specs.bytes s1
-  let i2 ← specs.l
+  let i1 ← model.bytes s1
+  let i2 ← constants.l
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i1 i2
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i3
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 102:25-102:70 -/
+    Source: 'e04/src/scalar.rs', lines 99:25-99:74 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -13030,7 +13134,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 102:25-102:70 -/
+    Source: 'e04/src/scalar.rs', lines 99:25-99:74 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.closure)
@@ -13043,7 +13147,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 102:25-102:70 -/
+    Source: 'e04/src/scalar.rs', lines 99:25-99:74 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -13055,7 +13159,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 102:25-102:70 -/
+    Source: 'e04/src/scalar.rs', lines 99:25-99:74 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -13069,7 +13173,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 102:25-102:70 -/
+    Source: 'e04/src/scalar.rs', lines 99:25-99:74 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -13083,7 +13187,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1)
@@ -13098,7 +13202,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1)
@@ -13112,7 +13216,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1)
@@ -13125,7 +13229,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -13137,7 +13241,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -13151,7 +13255,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -13165,17 +13269,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 102:72-102:88 -/
+    Source: 'e04/src/scalar.rs', lines 99:76-99:92 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 102:72-102:88 -/
+    Source: 'e04/src/scalar.rs', lines 99:76-99:92 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -13190,7 +13294,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 102:72-102:88 -/
+    Source: 'e04/src/scalar.rs', lines 99:76-99:92 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.closure)
@@ -13203,7 +13307,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 102:72-102:88 -/
+    Source: 'e04/src/scalar.rs', lines 99:76-99:92 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -13215,7 +13319,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 102:72-102:88 -/
+    Source: 'e04/src/scalar.rs', lines 99:76-99:92 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -13229,7 +13333,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 102:72-102:88 -/
+    Source: 'e04/src/scalar.rs', lines 99:76-99:92 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -13243,7 +13347,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2)
@@ -13257,7 +13361,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2)
@@ -13271,7 +13375,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2)
@@ -13284,7 +13388,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -13296,7 +13400,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -13310,7 +13414,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -13324,7 +13428,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnOnce<(), [u8; 32usize]> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU832.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure) (_ : Unit) :
@@ -13333,7 +13437,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnOnce<(), [u8; 32usize]> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU832
@@ -13345,7 +13449,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 137:21-137:53 -/
+    Source: 'e04/src/scalar.rs', lines 134:21-134:53 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.closure)
@@ -13354,12 +13458,12 @@ def
   := do
   let (a, s) := c
   let s1 ← lift (Array.to_slice a)
-  let i ← specs.bytes s1
-  let i1 ← specs.scalar.value s
+  let i ← model.bytes s1
+  let i1 ← scalar_model.value s
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 137:21-137:53 -/
+    Source: 'e04/src/scalar.rs', lines 134:21-134:53 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.closure)
@@ -13373,7 +13477,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 137:21-137:53 -/
+    Source: 'e04/src/scalar.rs', lines 134:21-134:53 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.closure)
@@ -13386,7 +13490,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 137:21-137:53 -/
+    Source: 'e04/src/scalar.rs', lines 134:21-134:53 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -13398,7 +13502,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 137:21-137:53 -/
+    Source: 'e04/src/scalar.rs', lines 134:21-134:53 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -13412,7 +13516,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 137:21-137:53 -/
+    Source: 'e04/src/scalar.rs', lines 134:21-134:53 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -13426,7 +13530,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::Fn<([u8; 32usize],), (bool, [u8; 32usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnTupleArrayU832PairBoolArrayU832.call
   (c : scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1)
@@ -13441,7 +13545,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnMut<([u8; 32usize],), (bool, [u8; 32usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleArrayU832PairBoolArrayU832.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1)
@@ -13455,7 +13559,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnOnce<([u8; 32usize],), (bool, [u8; 32usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU832PairBoolArrayU832.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1)
@@ -13468,7 +13572,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnOnce<([u8; 32usize],), (bool, [u8; 32usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU832PairBoolArrayU832
@@ -13480,7 +13584,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::FnMut<([u8; 32usize],), (bool, [u8; 32usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleArrayU832PairBoolArrayU832
@@ -13494,7 +13598,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{impl core::ops::function::Fn<([u8; 32usize],), (bool, [u8; 32usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_to_bytes.closure_1.Insts.CoreOpsFunctionFnTupleArrayU832PairBoolArrayU832
@@ -13508,7 +13612,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_add.closure) (_ : Unit) :
@@ -13517,7 +13621,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -13528,7 +13632,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 182:22-182:69 -/
+    Source: 'e04/src/scalar.rs', lines 179:22-179:73 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_add.closure_1.closure) (_ : Unit)
@@ -13536,18 +13640,18 @@ def
   Result Bool
   := do
   let (s, s1, s2) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.scalar.value s1
-  let i2 ← specs.scalar.value s2
+  let i ← scalar_model.value s
+  let i1 ← scalar_model.value s1
+  let i2 ← scalar_model.value s2
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i1 i2
-  let i4 ← specs.l
+  let i4 ← constants.l
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i3 i4
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i5
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 182:22-182:69 -/
+    Source: 'e04/src/scalar.rs', lines 179:22-179:73 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_add.closure_1.closure)
@@ -13560,7 +13664,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 182:22-182:69 -/
+    Source: 'e04/src/scalar.rs', lines 179:22-179:73 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_add.closure_1.closure) (_ : Unit)
@@ -13573,7 +13677,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 182:22-182:69 -/
+    Source: 'e04/src/scalar.rs', lines 179:22-179:73 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -13584,7 +13688,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 182:22-182:69 -/
+    Source: 'e04/src/scalar.rs', lines 179:22-179:73 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -13597,7 +13701,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 182:22-182:69 -/
+    Source: 'e04/src/scalar.rs', lines 179:22-179:73 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -13610,7 +13714,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_add.closure_1)
@@ -13625,7 +13729,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_add.closure_1)
@@ -13639,7 +13743,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_add.closure_1)
@@ -13652,7 +13756,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -13664,7 +13768,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -13677,7 +13781,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -13690,17 +13794,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 182:71-182:87 -/
+    Source: 'e04/src/scalar.rs', lines 179:75-179:91 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_add.closure_2.closure) (_ : Unit)
   :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 182:71-182:87 -/
+    Source: 'e04/src/scalar.rs', lines 179:75-179:91 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_add.closure_2.closure)
@@ -13713,7 +13817,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 182:71-182:87 -/
+    Source: 'e04/src/scalar.rs', lines 179:75-179:91 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_add.closure_2.closure) (_ : Unit)
@@ -13726,7 +13830,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 182:71-182:87 -/
+    Source: 'e04/src/scalar.rs', lines 179:75-179:91 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -13737,7 +13841,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 182:71-182:87 -/
+    Source: 'e04/src/scalar.rs', lines 179:75-179:91 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -13750,7 +13854,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 182:71-182:87 -/
+    Source: 'e04/src/scalar.rs', lines 179:75-179:91 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -13763,7 +13867,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_add.closure_2)
@@ -13777,7 +13881,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_add.closure_2)
@@ -13791,7 +13895,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_add.closure_2)
@@ -13804,7 +13908,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -13816,7 +13920,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -13829,7 +13933,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_add.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -13842,7 +13946,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure) (_ : Unit) :
@@ -13851,7 +13955,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -13862,7 +13966,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 202:22-202:82 -/
+    Source: 'e04/src/scalar.rs', lines 199:22-199:90 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.closure) (_ : Unit)
@@ -13870,19 +13974,19 @@ def
   Result Bool
   := do
   let (s, s1, s2) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.scalar.value s1
+  let i ← scalar_model.value s
+  let i1 ← scalar_model.value s1
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i i1
-  let i3 ← specs.l
+  let i3 ← constants.l
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
-  let i5 ← specs.scalar.value s2
+  let i5 ← scalar_model.value s2
   let i6 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i5 i3
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i6
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 202:22-202:82 -/
+    Source: 'e04/src/scalar.rs', lines 199:22-199:90 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.closure)
@@ -13895,7 +13999,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 202:22-202:82 -/
+    Source: 'e04/src/scalar.rs', lines 199:22-199:90 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.closure) (_ : Unit)
@@ -13908,7 +14012,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 202:22-202:82 -/
+    Source: 'e04/src/scalar.rs', lines 199:22-199:90 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -13919,7 +14023,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 202:22-202:82 -/
+    Source: 'e04/src/scalar.rs', lines 199:22-199:90 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -13932,7 +14036,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 202:22-202:82 -/
+    Source: 'e04/src/scalar.rs', lines 199:22-199:90 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -13945,7 +14049,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_1)
@@ -13960,7 +14064,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_sub.closure_1)
@@ -13974,7 +14078,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_1)
@@ -13987,7 +14091,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -13999,7 +14103,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -14012,7 +14116,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -14025,19 +14129,19 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 202:84-202:106 -/
+    Source: 'e04/src/scalar.rs', lines 199:92-199:118 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.closure) (_ : Unit)
   :
   Result Bool
   := do
-  let i ← specs.scalar.value c
-  let i1 ← specs.l
+  let i ← scalar_model.value c
+  let i1 ← constants.l
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 202:84-202:106 -/
+    Source: 'e04/src/scalar.rs', lines 199:92-199:118 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.closure)
@@ -14050,7 +14154,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 202:84-202:106 -/
+    Source: 'e04/src/scalar.rs', lines 199:92-199:118 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.closure) (_ : Unit)
@@ -14063,7 +14167,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 202:84-202:106 -/
+    Source: 'e04/src/scalar.rs', lines 199:92-199:118 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -14074,7 +14178,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 202:84-202:106 -/
+    Source: 'e04/src/scalar.rs', lines 199:92-199:118 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -14087,7 +14191,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 202:84-202:106 -/
+    Source: 'e04/src/scalar.rs', lines 199:92-199:118 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -14100,7 +14204,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_2)
@@ -14114,7 +14218,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_sub.closure_2)
@@ -14128,7 +14232,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_2)
@@ -14141,7 +14245,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -14153,7 +14257,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -14166,7 +14270,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -14179,17 +14283,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 202:108-202:124 -/
+    Source: 'e04/src/scalar.rs', lines 199:120-199:136 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.closure) (_ : Unit)
   :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 202:108-202:124 -/
+    Source: 'e04/src/scalar.rs', lines 199:120-199:136 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.closure)
@@ -14202,7 +14306,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 202:108-202:124 -/
+    Source: 'e04/src/scalar.rs', lines 199:120-199:136 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.closure) (_ : Unit)
@@ -14215,7 +14319,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 202:108-202:124 -/
+    Source: 'e04/src/scalar.rs', lines 199:120-199:136 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -14226,7 +14330,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 202:108-202:124 -/
+    Source: 'e04/src/scalar.rs', lines 199:120-199:136 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -14239,7 +14343,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 202:108-202:124 -/
+    Source: 'e04/src/scalar.rs', lines 199:120-199:136 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -14252,7 +14356,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_3)
@@ -14266,7 +14370,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_sub.closure_3)
@@ -14280,7 +14384,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_sub.closure_3)
@@ -14293,7 +14397,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -14305,7 +14409,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -14318,7 +14422,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_sub.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -14331,7 +14435,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<(), u64> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTupleU64.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_conditional_add_l.closure)
@@ -14341,7 +14445,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<(), u64> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTupleU64
@@ -14353,7 +14457,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<(), u64> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_shr1_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_shr1_assign.closure.Insts.CoreOpsFunctionFnOnceTupleU64.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_shr1_assign.closure) (_ : Unit) :
@@ -14362,7 +14466,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<(), u64> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_shr1_assign::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_shr1_assign.closure.Insts.CoreOpsFunctionFnOnceTupleU64
@@ -14373,13 +14477,13 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_bytes]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_requires_from_bytes
   (bytes : Array Std.U8 32#usize) : Result Bool := do
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_from_bytes
   (bytes : Array Std.U8 32#usize) (__anodized_output : scalar.Scalar52) :
   Result Bool
@@ -14399,13 +14503,13 @@ def scalar.Scalar52.__anodized_fn_ensures_from_bytes
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_bytes_wide]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_requires_from_bytes_wide
   (bytes : Array Std.U8 64#usize) : Result Bool := do
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_bytes_wide]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide
   (bytes : Array Std.U8 64#usize) (__anodized_output : scalar.Scalar52) :
   Result Bool
@@ -14425,18 +14529,18 @@ def scalar.Scalar52.__anodized_fn_ensures_from_bytes_wide
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 136:40-136:71 -/
+    Source: 'e04/src/scalar.rs', lines 133:40-133:71 -/
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_to_bytes.closure_1) (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
-  let i1 ← specs.pow2 256#u32
+  let i ← scalar_model.value c
+  let i1 ← model.pow2 256#u32
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 136:40-136:71 -/
+    Source: 'e04/src/scalar.rs', lines 133:40-133:71 -/
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_to_bytes.closure_1)
@@ -14449,7 +14553,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 136:40-136:71 -/
+    Source: 'e04/src/scalar.rs', lines 133:40-133:71 -/
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_to_bytes.closure_1) (_ : Unit) :
@@ -14461,7 +14565,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 136:40-136:71 -/
+    Source: 'e04/src/scalar.rs', lines 133:40-133:71 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -14472,7 +14576,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 136:40-136:71 -/
+    Source: 'e04/src/scalar.rs', lines 133:40-133:71 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -14485,7 +14589,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 136:40-136:71 -/
+    Source: 'e04/src/scalar.rs', lines 133:40-133:71 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -14498,16 +14602,16 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 136:19-136:38 -/
+    Source: 'e04/src/scalar.rs', lines 133:19-133:38 -/
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_to_bytes.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 136:19-136:38 -/
+    Source: 'e04/src/scalar.rs', lines 133:19-133:38 -/
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_to_bytes.closure) (_ : Unit)
@@ -14520,7 +14624,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 136:19-136:38 -/
+    Source: 'e04/src/scalar.rs', lines 133:19-133:38 -/
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_to_bytes.closure) (_ : Unit) :
@@ -14532,7 +14636,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 136:19-136:38 -/
+    Source: 'e04/src/scalar.rs', lines 133:19-133:38 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -14543,7 +14647,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 136:19-136:38 -/
+    Source: 'e04/src/scalar.rs', lines 133:19-133:38 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -14556,7 +14660,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 136:19-136:38 -/
+    Source: 'e04/src/scalar.rs', lines 133:19-133:38 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_to_bytes.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -14569,7 +14673,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_requires_to_bytes
   (self : scalar.Scalar52) : Result Bool := do
   let b ←
@@ -14583,7 +14687,7 @@ def scalar.Scalar52.__anodized_fn_requires_to_bytes
   ok ((true && b) && b1)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_to_bytes]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_to_bytes
   (self : scalar.Scalar52) (__anodized_output : Array Std.U8 32#usize) :
   Result Bool
@@ -14599,18 +14703,18 @@ def scalar.Scalar52.__anodized_fn_ensures_to_bytes
   ok __anodized_post
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 181:76-181:97 -/
+    Source: 'e04/src/scalar.rs', lines 178:80-178:105 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_3.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_add.closure_3) (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
-  let i1 ← specs.l
+  let i ← scalar_model.value c
+  let i1 ← constants.l
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 181:76-181:97 -/
+    Source: 'e04/src/scalar.rs', lines 178:80-178:105 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_3.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_add.closure_3) (_ : Unit) :
@@ -14622,7 +14726,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 181:76-181:97 -/
+    Source: 'e04/src/scalar.rs', lines 178:80-178:105 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_3.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_add.closure_3) (_ : Unit) :
@@ -14634,7 +14738,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:76-181:97 -/
+    Source: 'e04/src/scalar.rs', lines 178:80-178:105 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_3.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -14645,7 +14749,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:76-181:97 -/
+    Source: 'e04/src/scalar.rs', lines 178:80-178:105 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_3.Insts.CoreOpsFunctionFnMutTupleBool
@@ -14658,7 +14762,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:76-181:97 -/
+    Source: 'e04/src/scalar.rs', lines 178:80-178:105 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_3.Insts.CoreOpsFunctionFnTupleBool
@@ -14671,18 +14775,18 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 181:53-181:74 -/
+    Source: 'e04/src/scalar.rs', lines 178:53-178:78 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_2.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_add.closure_2) (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
-  let i1 ← specs.l
+  let i ← scalar_model.value c
+  let i1 ← constants.l
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 181:53-181:74 -/
+    Source: 'e04/src/scalar.rs', lines 178:53-178:78 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_2.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_add.closure_2) (_ : Unit) :
@@ -14694,7 +14798,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 181:53-181:74 -/
+    Source: 'e04/src/scalar.rs', lines 178:53-178:78 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_2.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_add.closure_2) (_ : Unit) :
@@ -14706,7 +14810,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:53-181:74 -/
+    Source: 'e04/src/scalar.rs', lines 178:53-178:78 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_2.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -14717,7 +14821,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:53-181:74 -/
+    Source: 'e04/src/scalar.rs', lines 178:53-178:78 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_2.Insts.CoreOpsFunctionFnMutTupleBool
@@ -14730,7 +14834,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:53-181:74 -/
+    Source: 'e04/src/scalar.rs', lines 178:53-178:78 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_2.Insts.CoreOpsFunctionFnTupleBool
@@ -14743,16 +14847,16 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 181:36-181:51 -/
+    Source: 'e04/src/scalar.rs', lines 178:36-178:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_add.closure_1) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 181:36-181:51 -/
+    Source: 'e04/src/scalar.rs', lines 178:36-178:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_add.closure_1) (_ : Unit) :
@@ -14764,7 +14868,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 181:36-181:51 -/
+    Source: 'e04/src/scalar.rs', lines 178:36-178:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_add.closure_1) (_ : Unit) :
@@ -14776,7 +14880,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:36-181:51 -/
+    Source: 'e04/src/scalar.rs', lines 178:36-178:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -14787,7 +14891,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:36-181:51 -/
+    Source: 'e04/src/scalar.rs', lines 178:36-178:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -14800,7 +14904,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:36-181:51 -/
+    Source: 'e04/src/scalar.rs', lines 178:36-178:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -14813,16 +14917,16 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 181:19-181:34 -/
+    Source: 'e04/src/scalar.rs', lines 178:19-178:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_add.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 181:19-181:34 -/
+    Source: 'e04/src/scalar.rs', lines 178:19-178:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_add.closure) (_ : Unit) :
@@ -14834,7 +14938,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 181:19-181:34 -/
+    Source: 'e04/src/scalar.rs', lines 178:19-178:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_add.closure) (_ : Unit) :
@@ -14846,7 +14950,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:19-181:34 -/
+    Source: 'e04/src/scalar.rs', lines 178:19-178:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -14857,7 +14961,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:19-181:34 -/
+    Source: 'e04/src/scalar.rs', lines 178:19-178:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -14870,7 +14974,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 181:19-181:34 -/
+    Source: 'e04/src/scalar.rs', lines 178:19-178:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_add.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -14883,7 +14987,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_requires_add
   (a : scalar.Scalar52) (b : scalar.Scalar52) : Result Bool := do
   let b1 ←
@@ -14905,7 +15009,7 @@ def scalar.Scalar52.__anodized_fn_requires_add
   ok ((((true && b1) && b2) && b3) && b4)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_add]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_add
   (a : scalar.Scalar52) (b : scalar.Scalar52)
   (__anodized_output : scalar.Scalar52) :
@@ -14926,18 +15030,18 @@ def scalar.Scalar52.__anodized_fn_ensures_add
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 201:87-201:109 -/
+    Source: 'e04/src/scalar.rs', lines 198:91-198:117 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_3.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_sub.closure_3) (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
-  let i1 ← specs.l
+  let i ← scalar_model.value c
+  let i1 ← constants.l
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 201:87-201:109 -/
+    Source: 'e04/src/scalar.rs', lines 198:91-198:117 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_3.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_sub.closure_3) (_ : Unit) :
@@ -14949,7 +15053,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 201:87-201:109 -/
+    Source: 'e04/src/scalar.rs', lines 198:91-198:117 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_3.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_sub.closure_3) (_ : Unit) :
@@ -14961,7 +15065,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 201:87-201:109 -/
+    Source: 'e04/src/scalar.rs', lines 198:91-198:117 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_3.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -14972,7 +15076,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 201:87-201:109 -/
+    Source: 'e04/src/scalar.rs', lines 198:91-198:117 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_3.Insts.CoreOpsFunctionFnMutTupleBool
@@ -14985,7 +15089,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 201:87-201:109 -/
+    Source: 'e04/src/scalar.rs', lines 198:91-198:117 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_3.Insts.CoreOpsFunctionFnTupleBool
@@ -14998,22 +15102,22 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#2}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 201:53-201:85 -/
+    Source: 'e04/src/scalar.rs', lines 198:53-198:89 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_2.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_sub.closure_2) (_ : Unit) :
   Result Bool
   := do
   let (s, s1) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.scalar.value s1
-  let i2 ← specs.l
+  let i ← scalar_model.value s
+  let i1 ← scalar_model.value s1
+  let i2 ← constants.l
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i1 i2
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i3
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#2}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 201:53-201:85 -/
+    Source: 'e04/src/scalar.rs', lines 198:53-198:89 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_2.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_sub.closure_2) (_ : Unit) :
@@ -15025,7 +15129,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#2}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 201:53-201:85 -/
+    Source: 'e04/src/scalar.rs', lines 198:53-198:89 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_2.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_sub.closure_2) (_ : Unit) :
@@ -15037,7 +15141,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 201:53-201:85 -/
+    Source: 'e04/src/scalar.rs', lines 198:53-198:89 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_2.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -15048,7 +15152,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 201:53-201:85 -/
+    Source: 'e04/src/scalar.rs', lines 198:53-198:89 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_2.Insts.CoreOpsFunctionFnMutTupleBool
@@ -15061,7 +15165,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 201:53-201:85 -/
+    Source: 'e04/src/scalar.rs', lines 198:53-198:89 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_2.Insts.CoreOpsFunctionFnTupleBool
@@ -15074,16 +15178,16 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 201:36-201:51 -/
+    Source: 'e04/src/scalar.rs', lines 198:36-198:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_sub.closure_1) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 201:36-201:51 -/
+    Source: 'e04/src/scalar.rs', lines 198:36-198:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_sub.closure_1) (_ : Unit) :
@@ -15095,7 +15199,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 201:36-201:51 -/
+    Source: 'e04/src/scalar.rs', lines 198:36-198:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_sub.closure_1) (_ : Unit) :
@@ -15107,7 +15211,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 201:36-201:51 -/
+    Source: 'e04/src/scalar.rs', lines 198:36-198:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -15118,7 +15222,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 201:36-201:51 -/
+    Source: 'e04/src/scalar.rs', lines 198:36-198:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -15131,7 +15235,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 201:36-201:51 -/
+    Source: 'e04/src/scalar.rs', lines 198:36-198:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -15144,16 +15248,16 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 201:19-201:34 -/
+    Source: 'e04/src/scalar.rs', lines 198:19-198:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_sub.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 201:19-201:34 -/
+    Source: 'e04/src/scalar.rs', lines 198:19-198:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_sub.closure) (_ : Unit) :
@@ -15165,7 +15269,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 201:19-201:34 -/
+    Source: 'e04/src/scalar.rs', lines 198:19-198:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_sub.closure) (_ : Unit) :
@@ -15177,7 +15281,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 201:19-201:34 -/
+    Source: 'e04/src/scalar.rs', lines 198:19-198:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -15188,7 +15292,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 201:19-201:34 -/
+    Source: 'e04/src/scalar.rs', lines 198:19-198:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -15201,7 +15305,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 201:19-201:34 -/
+    Source: 'e04/src/scalar.rs', lines 198:19-198:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_sub.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -15214,7 +15318,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_requires_sub
   (a : scalar.Scalar52) (b : scalar.Scalar52) : Result Bool := do
   let b1 ←
@@ -15236,7 +15340,7 @@ def scalar.Scalar52.__anodized_fn_requires_sub
   ok ((((true && b1) && b2) && b3) && b4)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_sub
   (a : scalar.Scalar52) (b : scalar.Scalar52)
   (__anodized_output : scalar.Scalar52) :
@@ -15261,7 +15365,7 @@ def scalar.Scalar52.__anodized_fn_ensures_sub
   ok __anodized_post2
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_conditional_add_l]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_requires_conditional_add_l
   (self : scalar.Scalar52) (condition : subtle.Choice) :
   Result (Bool × scalar.Scalar52)
@@ -15269,7 +15373,7 @@ def scalar.Scalar52.__anodized_fn_requires_conditional_add_l
   ok (true, self)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_conditional_add_l]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_conditional_add_l
   (self : scalar.Scalar52) (condition : subtle.Choice)
   (__anodized_output : Std.U64) :
@@ -15282,13 +15386,13 @@ def scalar.Scalar52.__anodized_fn_ensures_conditional_add_l
   ok (true, self)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_shr1_assign]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_requires_shr1_assign
   (self : scalar.Scalar52) : Result (Bool × scalar.Scalar52) := do
   ok (true, self)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_shr1_assign]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_shr1_assign
   (self : scalar.Scalar52) (__anodized_output : Std.U64) :
   Result (Bool × scalar.Scalar52)
@@ -15300,38 +15404,38 @@ def scalar.Scalar52.__anodized_fn_ensures_shr1_assign
   ok (true, self)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::from_bytes::{closure}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.from_bytes.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.from_bytes.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes::{impl core::ops::function::Fn<(), ()> for e04::scalar::{e04::scalar::Scalar52}::from_bytes::{closure#1}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.Scalar52.from_bytes.closure_1) (_ : Unit) : Result Unit := do
   ok ()
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::from_bytes::{closure#2}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.from_bytes.closure_2) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes::{impl core::ops::function::Fn<(), ()> for e04::scalar::{e04::scalar::Scalar52}::from_bytes::{closure#3}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.from_bytes.closure_3.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.Scalar52.from_bytes.closure_3) (_ : Unit) : Result Unit := do
   ok ()
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide::{closure}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.from_bytes_wide.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.from_bytes_wide.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide::{impl core::ops::function::Fn<(), ()> for e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide::{closure#1}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.from_bytes_wide.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.Scalar52.from_bytes_wide.closure_1) (_ : Unit) :
@@ -15340,7 +15444,7 @@ def
   ok ()
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide::{closure#2}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.from_bytes_wide.closure_2.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.from_bytes_wide.closure_2) (_ : Unit) :
@@ -15349,7 +15453,7 @@ def
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide::{impl core::ops::function::Fn<(), ()> for e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide::{closure#3}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def
   scalar.Scalar52.from_bytes_wide.closure_3.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.Scalar52.from_bytes_wide.closure_3) (_ : Unit) :
@@ -15358,67 +15462,67 @@ def
   ok ()
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::add::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::add::{closure}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.add.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.add.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::add::{impl core::ops::function::Fn<(), ()> for e04::scalar::{e04::scalar::Scalar52}::add::{closure#1}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.add.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.Scalar52.add.closure_1) (_ : Unit) : Result Unit := do
   ok ()
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::sub::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::sub::{closure}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.sub.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.sub.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::sub::{impl core::ops::function::Fn<(), ()> for e04::scalar::{e04::scalar::Scalar52}::sub::{closure#1}}::call]:
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 def scalar.Scalar52.sub.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.Scalar52.sub.closure_1) (_ : Unit) : Result Unit := do
   ok ()
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_from_bytes]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_from_bytes : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_from_bytes_wide]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_from_bytes_wide : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_to_bytes]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_to_bytes : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_add]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_add : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_sub]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_sub : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_conditional_add_l]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_conditional_add_l : Std.U32 :=
   0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_shr1_assign]
-    Source: 'e04/src/scalar.rs', lines 72:0-72:7 -/
+    Source: 'e04/src/scalar.rs', lines 69:0-69:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_shr1_assign : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes]: loop body 1:
-    Source: 'e04/src/scalar.rs', lines 72:0-85:13
+    Source: 'e04/src/scalar.rs', lines 69:0-82:13
     Visibility: public -/
 @[rust_loop_body]
 def scalar.Scalar52.from_bytes_loop0_loop0.body
@@ -15444,7 +15548,7 @@ def scalar.Scalar52.from_bytes_loop0_loop0.body
     ok (cont (iter1, a))
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes]: loop 1:
-    Source: 'e04/src/scalar.rs', lines 72:0-85:13
+    Source: 'e04/src/scalar.rs', lines 69:0-82:13
     Visibility: public -/
 @[rust_loop]
 def scalar.Scalar52.from_bytes_loop0_loop0
@@ -15458,7 +15562,7 @@ def scalar.Scalar52.from_bytes_loop0_loop0
     (iter, words)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes]: loop body 0:
-    Source: 'e04/src/scalar.rs', lines 72:0-86:9
+    Source: 'e04/src/scalar.rs', lines 69:0-83:9
     Visibility: public -/
 @[rust_loop_body]
 def scalar.Scalar52.from_bytes_loop0.body
@@ -15478,7 +15582,7 @@ def scalar.Scalar52.from_bytes_loop0.body
     ok (cont (iter1, words1))
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes]: loop 0:
-    Source: 'e04/src/scalar.rs', lines 72:0-86:9
+    Source: 'e04/src/scalar.rs', lines 69:0-83:9
     Visibility: public -/
 @[rust_loop]
 def scalar.Scalar52.from_bytes_loop0
@@ -15492,7 +15596,7 @@ def scalar.Scalar52.from_bytes_loop0
     (iter, words)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes]:
-    Source: 'e04/src/scalar.rs', lines 80:4-99:5
+    Source: 'e04/src/scalar.rs', lines 77:4-96:5
     Visibility: public -/
 def scalar.Scalar52.from_bytes
   (bytes : Array Std.U8 32#usize) : Result scalar.Scalar52 := do
@@ -15541,7 +15645,7 @@ def scalar.Scalar52.from_bytes
   ok (index_mut_back4 i20)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 356:8-356:27 -/
+    Source: 'e04/src/scalar.rs', lines 353:8-353:27 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -15553,7 +15657,7 @@ def
   ok (c < i)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 356:8-356:27 -/
+    Source: 'e04/src/scalar.rs', lines 353:8-353:27 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -15568,7 +15672,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 356:8-356:27 -/
+    Source: 'e04/src/scalar.rs', lines 353:8-353:27 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -15582,7 +15686,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 356:8-356:27 -/
+    Source: 'e04/src/scalar.rs', lines 353:8-353:27 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -15594,7 +15698,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 356:8-356:27 -/
+    Source: 'e04/src/scalar.rs', lines 353:8-353:27 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -15608,7 +15712,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 356:8-356:27 -/
+    Source: 'e04/src/scalar.rs', lines 353:8-353:27 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -15622,7 +15726,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::Fn<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.Insts.CoreOpsFunctionFnTuplePairU128U64PairBoolPairU128U64.call
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2)
@@ -15637,7 +15741,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnMut<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU128U64PairBoolPairU128U64.call_mut
   (state :
@@ -15652,7 +15756,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnOnce<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU128U64PairBoolPairU128U64.call_once
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2)
@@ -15665,7 +15769,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnOnce<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU128U64PairBoolPairU128U64
@@ -15677,7 +15781,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnMut<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU128U64PairBoolPairU128U64
@@ -15691,7 +15795,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::Fn<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_2.Insts.CoreOpsFunctionFnTuplePairU128U64PairBoolPairU128U64
@@ -15705,7 +15809,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 355:8-355:78 -/
+    Source: 'e04/src/scalar.rs', lines 352:8-352:78 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -15715,7 +15819,7 @@ def
   := do
   let (i, i1, i2) := c
   let i3 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from i
-  let i4 ← specs.pow2 52#u32
+  let i4 ← model.pow2 52#u32
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i3 i4
   let i6 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from i1
@@ -15725,7 +15829,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i7 i8
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 355:8-355:78 -/
+    Source: 'e04/src/scalar.rs', lines 352:8-352:78 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -15740,7 +15844,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 355:8-355:78 -/
+    Source: 'e04/src/scalar.rs', lines 352:8-352:78 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -15754,7 +15858,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 355:8-355:78 -/
+    Source: 'e04/src/scalar.rs', lines 352:8-352:78 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -15766,7 +15870,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 355:8-355:78 -/
+    Source: 'e04/src/scalar.rs', lines 352:8-352:78 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -15780,7 +15884,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 355:8-355:78 -/
+    Source: 'e04/src/scalar.rs', lines 352:8-352:78 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -15794,7 +15898,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::Fn<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.Insts.CoreOpsFunctionFnTuplePairU128U64PairBoolPairU128U64.call
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1)
@@ -15810,7 +15914,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnMut<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU128U64PairBoolPairU128U64.call_mut
   (state :
@@ -15825,7 +15929,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnOnce<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU128U64PairBoolPairU128U64.call_once
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1)
@@ -15838,7 +15942,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnOnce<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU128U64PairBoolPairU128U64
@@ -15850,7 +15954,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnMut<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU128U64PairBoolPairU128U64
@@ -15864,7 +15968,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::Fn<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure_1.Insts.CoreOpsFunctionFnTuplePairU128U64PairBoolPairU128U64
@@ -15878,7 +15982,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnOnce<(), (u128, u64)> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure.Insts.CoreOpsFunctionFnOnceTuplePairU128U64.call_once
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure)
@@ -15888,7 +15992,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{impl core::ops::function::FnOnce<(), (u128, u64)> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2.closure.Insts.CoreOpsFunctionFnOnceTuplePairU128U64
@@ -15900,7 +16004,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part2]:
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 def scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2
   (sum : Std.U128) (__anodized_output : (Std.U128 × Std.U64)) :
   Result Bool
@@ -15920,13 +16024,13 @@ def scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part2
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part2]:
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 def scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part2
   (sum : Std.U128) : Result Bool := do
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::part2]:
-    Source: 'e04/src/scalar.rs', lines 358:8-361:9 -/
+    Source: 'e04/src/scalar.rs', lines 355:8-358:9 -/
 def scalar.Scalar52.montgomery_reduce.part2
   (sum : Std.U128) : Result (Std.U128 × Std.U64) := do
   let i ← lift (UScalar.cast .U64 sum)
@@ -15937,7 +16041,7 @@ def scalar.Scalar52.montgomery_reduce.part2
   ok (i3, w)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 345:12-345:119 -/
+    Source: 'e04/src/scalar.rs', lines 342:12-342:119 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -15947,7 +16051,7 @@ def
   := do
   let (i, i1, i2) := c
   let i3 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from i
-  let i4 ← specs.pow2 52#u32
+  let i4 ← model.pow2 52#u32
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i3 i4
   let i6 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from i1
@@ -15962,7 +16066,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i5 i11
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 345:12-345:119 -/
+    Source: 'e04/src/scalar.rs', lines 342:12-342:119 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -15977,7 +16081,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 345:12-345:119 -/
+    Source: 'e04/src/scalar.rs', lines 342:12-342:119 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -15991,7 +16095,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 345:12-345:119 -/
+    Source: 'e04/src/scalar.rs', lines 342:12-342:119 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -16003,7 +16107,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 345:12-345:119 -/
+    Source: 'e04/src/scalar.rs', lines 342:12-342:119 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -16017,7 +16121,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 345:12-345:119 -/
+    Source: 'e04/src/scalar.rs', lines 342:12-342:119 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -16031,7 +16135,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::Fn<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.Insts.CoreOpsFunctionFnTuplePairU128U64PairBoolPairU128U64.call
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2)
@@ -16047,7 +16151,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnMut<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU128U64PairBoolPairU128U64.call_mut
   (state :
@@ -16062,7 +16166,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnOnce<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU128U64PairBoolPairU128U64.call_once
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2)
@@ -16075,7 +16179,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnOnce<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU128U64PairBoolPairU128U64
@@ -16087,7 +16191,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnMut<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU128U64PairBoolPairU128U64
@@ -16101,7 +16205,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::Fn<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_2.Insts.CoreOpsFunctionFnTuplePairU128U64PairBoolPairU128U64
@@ -16115,7 +16219,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 344:12-344:101 -/
+    Source: 'e04/src/scalar.rs', lines 341:12-341:101 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -16131,13 +16235,13 @@ def
       constants.LFACTOR
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i3 i4
-  let i6 ← specs.pow2 52#u32
+  let i6 ← model.pow2 52#u32
   let i7 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i5 i6
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i2 i7
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 344:12-344:101 -/
+    Source: 'e04/src/scalar.rs', lines 341:12-341:101 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -16152,7 +16256,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 344:12-344:101 -/
+    Source: 'e04/src/scalar.rs', lines 341:12-341:101 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -16166,7 +16270,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 344:12-344:101 -/
+    Source: 'e04/src/scalar.rs', lines 341:12-341:101 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -16178,7 +16282,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 344:12-344:101 -/
+    Source: 'e04/src/scalar.rs', lines 341:12-341:101 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -16192,7 +16296,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 344:12-344:101 -/
+    Source: 'e04/src/scalar.rs', lines 341:12-341:101 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -16206,7 +16310,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::Fn<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.Insts.CoreOpsFunctionFnTuplePairU128U64PairBoolPairU128U64.call
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1)
@@ -16222,7 +16326,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnMut<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU128U64PairBoolPairU128U64.call_mut
   (state :
@@ -16237,7 +16341,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnOnce<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU128U64PairBoolPairU128U64.call_once
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1)
@@ -16250,7 +16354,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnOnce<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU128U64PairBoolPairU128U64
@@ -16262,7 +16366,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnMut<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU128U64PairBoolPairU128U64
@@ -16276,7 +16380,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::Fn<((u128, u64),), (bool, (u128, u64))> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure_1.Insts.CoreOpsFunctionFnTuplePairU128U64PairBoolPairU128U64
@@ -16290,7 +16394,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnOnce<(), (u128, u64)> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure.Insts.CoreOpsFunctionFnOnceTuplePairU128U64.call_once
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure)
@@ -16300,7 +16404,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{impl core::ops::function::FnOnce<(), (u128, u64)> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1.closure.Insts.CoreOpsFunctionFnOnceTuplePairU128U64
@@ -16312,7 +16416,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_ensures_part1]:
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 def scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1
   (sum : Std.U128) (__anodized_output : (Std.U128 × Std.U64)) :
   Result Bool
@@ -16332,7 +16436,7 @@ def scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 342:22-342:75 -/
+    Source: 'e04/src/scalar.rs', lines 339:22-339:75 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1.closure)
@@ -16340,13 +16444,13 @@ def
   Result Bool
   := do
   let i ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from c
-  let i1 ← specs.pow2 104#u32
+  let i1 ← model.pow2 104#u32
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i i1
-  let i3 ← specs.pow2 128#u32
+  let i3 ← model.pow2 128#u32
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le i2 i3
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 342:22-342:75 -/
+    Source: 'e04/src/scalar.rs', lines 339:22-339:75 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -16361,7 +16465,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 342:22-342:75 -/
+    Source: 'e04/src/scalar.rs', lines 339:22-339:75 -/
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1.closure)
@@ -16374,7 +16478,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 342:22-342:75 -/
+    Source: 'e04/src/scalar.rs', lines 339:22-339:75 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -16386,7 +16490,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 342:22-342:75 -/
+    Source: 'e04/src/scalar.rs', lines 339:22-339:75 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -16400,7 +16504,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 342:22-342:75 -/
+    Source: 'e04/src/scalar.rs', lines 339:22-339:75 -/
 @[reducible]
 def
   scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -16414,7 +16518,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1]:
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 def scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1
   (sum : Std.U128) : Result Bool := do
   let b ←
@@ -16424,7 +16528,7 @@ def scalar.Scalar52.montgomery_reduce.__anodized_fn_requires_part1
   ok (true && b)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::part1]:
-    Source: 'e04/src/scalar.rs', lines 348:8-351:9 -/
+    Source: 'e04/src/scalar.rs', lines 345:8-348:9 -/
 def scalar.Scalar52.montgomery_reduce.part1
   (sum : Std.U128) : Result (Std.U128 × Std.U64) := do
   let i ← lift (UScalar.cast .U64 sum)
@@ -16440,7 +16544,7 @@ def scalar.Scalar52.montgomery_reduce.part1
   ok (i7, p)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 335:122-335:138 -/
+    Source: 'e04/src/scalar.rs', lines 332:134-332:150 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -16448,10 +16552,10 @@ def
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 335:122-335:138 -/
+    Source: 'e04/src/scalar.rs', lines 332:134-332:150 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -16466,7 +16570,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 335:122-335:138 -/
+    Source: 'e04/src/scalar.rs', lines 332:134-332:150 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -16480,7 +16584,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 335:122-335:138 -/
+    Source: 'e04/src/scalar.rs', lines 332:134-332:150 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -16492,7 +16596,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 335:122-335:138 -/
+    Source: 'e04/src/scalar.rs', lines 332:134-332:150 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -16506,7 +16610,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 335:122-335:138 -/
+    Source: 'e04/src/scalar.rs', lines 332:134-332:150 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -16520,7 +16624,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3)
@@ -16534,7 +16638,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3)
@@ -16548,7 +16652,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3)
@@ -16561,7 +16665,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -16573,7 +16677,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -16587,7 +16691,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -16601,7 +16705,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 335:98-335:120 -/
+    Source: 'e04/src/scalar.rs', lines 332:106-332:132 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -16609,12 +16713,12 @@ def
   (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
-  let i1 ← specs.l
+  let i ← scalar_model.value c
+  let i1 ← constants.l
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 335:98-335:120 -/
+    Source: 'e04/src/scalar.rs', lines 332:106-332:132 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -16629,7 +16733,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 335:98-335:120 -/
+    Source: 'e04/src/scalar.rs', lines 332:106-332:132 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -16643,7 +16747,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 335:98-335:120 -/
+    Source: 'e04/src/scalar.rs', lines 332:106-332:132 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -16655,7 +16759,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 335:98-335:120 -/
+    Source: 'e04/src/scalar.rs', lines 332:106-332:132 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -16669,7 +16773,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 335:98-335:120 -/
+    Source: 'e04/src/scalar.rs', lines 332:106-332:132 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -16683,7 +16787,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2)
@@ -16697,7 +16801,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2)
@@ -16711,7 +16815,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2)
@@ -16724,7 +16828,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -16736,7 +16840,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -16750,7 +16854,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -16763,69 +16867,8 @@ def
     scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
 }
 
-/-- [e04::specs::wide]: loop body 0:
-    Source: 'e04/src/specs.rs', lines 55:4-58:5
-    Visibility: public -/
-@[rust_loop_body]
-def specs.wide_loop.body
-  (limbs : Array Std.U128 9#usize) (base : anodized_logic.arithmetic.int)
-  (iter : core.ops.range.Range Std.Usize) (r : anodized_logic.arithmetic.int)
-  (weight : anodized_logic.arithmetic.int) :
-  Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
-    anodized_logic.arithmetic.int × anodized_logic.arithmetic.int)
-    anodized_logic.arithmetic.int)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none => ok (done r)
-  | some i =>
-    let i1 ← anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone weight
-    let i2 ← Array.index_usize limbs i
-    let i3 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from i2
-    let i4 ←
-      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i1 i3
-    let r1 ←
-      anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add r i4
-    let i5 ← anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone base
-    let weight1 ←
-      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul weight i5
-    ok (cont (iter1, r1, weight1))
-
-/-- [e04::specs::wide]: loop 0:
-    Source: 'e04/src/specs.rs', lines 55:4-58:5
-    Visibility: public -/
-@[rust_loop]
-def specs.wide_loop
-  (iter : core.ops.range.Range Std.Usize) (limbs : Array Std.U128 9#usize)
-  (r : anodized_logic.arithmetic.int) (weight : anodized_logic.arithmetic.int)
-  (base : anodized_logic.arithmetic.int) :
-  Result anodized_logic.arithmetic.int
-  := do
-  loop
-    (fun (iter1, r1, weight1) => specs.wide_loop.body limbs base iter1 r1
-      weight1)
-    (iter, r, weight)
-
-/-- [e04::specs::wide]:
-    Source: 'e04/src/specs.rs', lines 51:0-60:1
-    Visibility: public -/
-def specs.wide
-  (limbs : Array Std.U128 9#usize) : Result anodized_logic.arithmetic.int := do
-  let r ← anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 0#i32
-  let weight ←
-    anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from 1#i32
-  let base ← specs.pow2 52#u32
-  specs.wide_loop { start := 0#usize, «end» := 9#usize } limbs r weight base
-
-/-- [e04::specs::radix]:
-    Source: 'e04/src/specs.rs', lines 34:0-36:1
-    Visibility: public -/
-def specs.radix : Result anodized_logic.arithmetic.int := do
-  specs.pow2 260#u32
-
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 335:22-335:96 -/
+    Source: 'e04/src/scalar.rs', lines 332:22-332:104 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -16834,19 +16877,19 @@ def
   Result Bool
   := do
   let (s, a) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.radix
+  let i ← scalar_model.value s
+  let i1 ← model.radix
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i i1
-  let i3 ← specs.l
+  let i3 ← constants.l
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
-  let i5 ← specs.wide a
+  let i5 ← model.wide a
   let i6 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i5 i3
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i6
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 335:22-335:96 -/
+    Source: 'e04/src/scalar.rs', lines 332:22-332:104 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -16861,7 +16904,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 335:22-335:96 -/
+    Source: 'e04/src/scalar.rs', lines 332:22-332:104 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -16875,7 +16918,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 335:22-335:96 -/
+    Source: 'e04/src/scalar.rs', lines 332:22-332:104 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -16887,7 +16930,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 335:22-335:96 -/
+    Source: 'e04/src/scalar.rs', lines 332:22-332:104 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -16901,7 +16944,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 335:22-335:96 -/
+    Source: 'e04/src/scalar.rs', lines 332:22-332:104 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -16915,7 +16958,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1)
@@ -16930,7 +16973,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1)
@@ -16944,7 +16987,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1)
@@ -16957,7 +17000,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -16969,7 +17012,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -16983,7 +17026,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -16997,7 +17040,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure)
@@ -17007,7 +17050,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -17019,7 +17062,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce
   (limbs : Array Std.U128 9#usize) (__anodized_output : scalar.Scalar52) :
   Result Bool
@@ -17043,22 +17086,22 @@ def scalar.Scalar52.__anodized_fn_ensures_montgomery_reduce
   ok __anodized_post2
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 334:52-334:100 -/
+    Source: 'e04/src/scalar.rs', lines 331:52-331:104 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1)
   (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.wide c
-  let i1 ← specs.radix
-  let i2 ← specs.l
+  let i ← model.wide c
+  let i1 ← model.radix
+  let i2 ← constants.l
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i1 i2
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i3
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 334:52-334:100 -/
+    Source: 'e04/src/scalar.rs', lines 331:52-331:104 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1)
@@ -17072,7 +17115,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 334:52-334:100 -/
+    Source: 'e04/src/scalar.rs', lines 331:52-331:104 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1)
@@ -17085,7 +17128,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 334:52-334:100 -/
+    Source: 'e04/src/scalar.rs', lines 331:52-331:104 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -17097,7 +17140,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 334:52-334:100 -/
+    Source: 'e04/src/scalar.rs', lines 331:52-331:104 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -17111,7 +17154,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 334:52-334:100 -/
+    Source: 'e04/src/scalar.rs', lines 331:52-331:104 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -17124,61 +17167,18 @@ def
     scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
 }
 
-/-- [e04::specs::wide_bounded]: loop body 0:
-    Source: 'e04/src/specs.rs', lines 84:4-90:1
-    Visibility: public -/
-@[rust_loop_body]
-def specs.wide_bounded_loop.body
-  (limbs : Array Std.U128 9#usize) (bound : anodized_logic.arithmetic.int)
-  (iter : core.ops.range.Range Std.Usize) :
-  Result (ControlFlow (core.ops.range.Range Std.Usize) Bool)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none => ok (done true)
-  | some i =>
-    let i1 ← Array.index_usize limbs i
-    let i2 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from i1
-    let b ←
-      anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge i2 bound
-    if b
-    then ok (done false)
-    else ok (cont iter1)
-
-/-- [e04::specs::wide_bounded]: loop 0:
-    Source: 'e04/src/specs.rs', lines 84:4-90:1
-    Visibility: public -/
-@[rust_loop]
-def specs.wide_bounded_loop
-  (iter : core.ops.range.Range Std.Usize) (limbs : Array Std.U128 9#usize)
-  (bound : anodized_logic.arithmetic.int) :
-  Result Bool
-  := do
-  loop
-    (fun iter1 => specs.wide_bounded_loop.body limbs bound iter1)
-    iter
-
-/-- [e04::specs::wide_bounded]:
-    Source: 'e04/src/specs.rs', lines 82:0-90:1
-    Visibility: public -/
-def specs.wide_bounded
-  (limbs : Array Std.U128 9#usize) (bits : Std.U32) : Result Bool := do
-  let bound ← specs.pow2 bits
-  specs.wide_bounded_loop { start := 0#usize, «end» := 9#usize } limbs bound
-
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 334:19-334:50 -/
+    Source: 'e04/src/scalar.rs', lines 331:19-331:50 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.wide_bounded c 127#u32
+  model.wide_bounded c 127#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 334:19-334:50 -/
+    Source: 'e04/src/scalar.rs', lines 331:19-331:50 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure)
@@ -17192,7 +17192,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 334:19-334:50 -/
+    Source: 'e04/src/scalar.rs', lines 331:19-331:50 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure)
@@ -17205,7 +17205,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 334:19-334:50 -/
+    Source: 'e04/src/scalar.rs', lines 331:19-331:50 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -17217,7 +17217,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 334:19-334:50 -/
+    Source: 'e04/src/scalar.rs', lines 331:19-331:50 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -17231,7 +17231,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 334:19-334:50 -/
+    Source: 'e04/src/scalar.rs', lines 331:19-331:50 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -17245,7 +17245,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_requires_montgomery_reduce
   (limbs : Array Std.U128 9#usize) : Result Bool := do
   let b ←
@@ -17259,17 +17259,17 @@ def scalar.Scalar52.__anodized_fn_requires_montgomery_reduce
   ok ((true && b) && b1)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 241:8-241:24 -/
+    Source: 'e04/src/scalar.rs', lines 238:8-238:24 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 241:8-241:24 -/
+    Source: 'e04/src/scalar.rs', lines 238:8-238:24 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure)
@@ -17283,7 +17283,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 241:8-241:24 -/
+    Source: 'e04/src/scalar.rs', lines 238:8-238:24 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure)
@@ -17296,7 +17296,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 241:8-241:24 -/
+    Source: 'e04/src/scalar.rs', lines 238:8-238:24 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -17308,7 +17308,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 241:8-241:24 -/
+    Source: 'e04/src/scalar.rs', lines 238:8-238:24 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -17322,7 +17322,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 241:8-241:24 -/
+    Source: 'e04/src/scalar.rs', lines 238:8-238:24 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -17336,7 +17336,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_2)
@@ -17351,7 +17351,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
   (state : scalar.__anodized_fn_ensures_conditional_add_l.closure_2)
@@ -17365,7 +17365,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_2)
@@ -17378,7 +17378,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -17390,7 +17390,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -17404,7 +17404,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -17418,7 +17418,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 239:8-240:57 -/
+    Source: 'e04/src/scalar.rs', lines 236:8-237:68 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure)
@@ -17429,22 +17429,22 @@ def
   let i ← subtle.Choice.unwrap_u8 c1
   if i = 0#u8
   then
-    let i1 ← specs.scalar.value s
-    let i2 ← specs.scalar.value s1
+    let i1 ← scalar_model.value s
+    let i2 ← scalar_model.value s1
     anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i1 i2
   else
-    let i1 ← specs.scalar.value s
-    let i2 ← specs.scalar.value s1
-    let i3 ← specs.l
+    let i1 ← scalar_model.value s
+    let i2 ← scalar_model.value s1
+    let i3 ← constants.l
     let i4 ←
       anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i2 i3
-    let i5 ← specs.radix
+    let i5 ← model.radix
     let i6 ←
       anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i4 i5
     anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i1 i6
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 239:8-240:57 -/
+    Source: 'e04/src/scalar.rs', lines 236:8-237:68 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure)
@@ -17458,7 +17458,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 239:8-240:57 -/
+    Source: 'e04/src/scalar.rs', lines 236:8-237:68 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure)
@@ -17471,7 +17471,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 239:8-240:57 -/
+    Source: 'e04/src/scalar.rs', lines 236:8-237:68 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -17483,7 +17483,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 239:8-240:57 -/
+    Source: 'e04/src/scalar.rs', lines 236:8-237:68 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -17497,7 +17497,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 239:8-240:57 -/
+    Source: 'e04/src/scalar.rs', lines 236:8-237:68 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -17511,7 +17511,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_1)
@@ -17527,7 +17527,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
   (state : scalar.__anodized_fn_ensures_conditional_add_l.closure_1)
@@ -17541,7 +17541,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_1)
@@ -17554,7 +17554,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -17566,7 +17566,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -17580,7 +17580,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -17594,7 +17594,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<(), (u64, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52.call_once
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure) (_ : Unit) :
@@ -17603,7 +17603,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<(), (u64, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52
@@ -17615,7 +17615,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def scalar.__anodized_fn_ensures_conditional_add_l
   (a : scalar.Scalar52) (condition : subtle.Choice)
   (__anodized_output : (Std.U64 × scalar.Scalar52)) :
@@ -17636,7 +17636,7 @@ def scalar.__anodized_fn_ensures_conditional_add_l
   ok __anodized_post1
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 237:33-237:59 -/
+    Source: 'e04/src/scalar.rs', lines 234:33-234:59 -/
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_requires_conditional_add_l.closure_1) (_ : Unit) :
@@ -17646,7 +17646,7 @@ def
   ok (i <= 1#u8)
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 237:33-237:59 -/
+    Source: 'e04/src/scalar.rs', lines 234:33-234:59 -/
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_requires_conditional_add_l.closure_1)
@@ -17659,7 +17659,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 237:33-237:59 -/
+    Source: 'e04/src/scalar.rs', lines 234:33-234:59 -/
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_requires_conditional_add_l.closure_1) (_ : Unit) :
@@ -17671,7 +17671,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 237:33-237:59 -/
+    Source: 'e04/src/scalar.rs', lines 234:33-234:59 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -17682,7 +17682,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 237:33-237:59 -/
+    Source: 'e04/src/scalar.rs', lines 234:33-234:59 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -17695,7 +17695,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 237:33-237:59 -/
+    Source: 'e04/src/scalar.rs', lines 234:33-234:59 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -17708,16 +17708,16 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 237:15-237:31 -/
+    Source: 'e04/src/scalar.rs', lines 234:15-234:31 -/
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_requires_conditional_add_l.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 237:15-237:31 -/
+    Source: 'e04/src/scalar.rs', lines 234:15-234:31 -/
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_requires_conditional_add_l.closure) (_ : Unit)
@@ -17730,7 +17730,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 237:15-237:31 -/
+    Source: 'e04/src/scalar.rs', lines 234:15-234:31 -/
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_requires_conditional_add_l.closure) (_ : Unit) :
@@ -17742,7 +17742,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 237:15-237:31 -/
+    Source: 'e04/src/scalar.rs', lines 234:15-234:31 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -17753,7 +17753,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 237:15-237:31 -/
+    Source: 'e04/src/scalar.rs', lines 234:15-234:31 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -17766,7 +17766,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 237:15-237:31 -/
+    Source: 'e04/src/scalar.rs', lines 234:15-234:31 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -17779,7 +17779,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def scalar.__anodized_fn_requires_conditional_add_l
   (a : scalar.Scalar52) (condition : subtle.Choice) : Result Bool := do
   let b ←
@@ -17793,7 +17793,7 @@ def scalar.__anodized_fn_requires_conditional_add_l
   ok ((true && b) && b1)
 
 /-- [e04::scalar::conditional_add_l]: loop body 0:
-    Source: 'e04/src/scalar.rs', lines 236:0-253:5
+    Source: 'e04/src/scalar.rs', lines 233:0-250:5
     Visibility: public -/
 @[rust_loop_body]
 def scalar.conditional_add_l_loop.body
@@ -17824,7 +17824,7 @@ def scalar.conditional_add_l_loop.body
     ok (cont (iter1, r1, carry1))
 
 /-- [e04::scalar::conditional_add_l]: loop 0:
-    Source: 'e04/src/scalar.rs', lines 236:0-253:5
+    Source: 'e04/src/scalar.rs', lines 233:0-250:5
     Visibility: public -/
 @[rust_loop]
 def scalar.conditional_add_l_loop
@@ -17838,7 +17838,7 @@ def scalar.conditional_add_l_loop
     (iter, r, carry)
 
 /-- [e04::scalar::conditional_add_l]:
-    Source: 'e04/src/scalar.rs', lines 244:0-256:1
+    Source: 'e04/src/scalar.rs', lines 241:0-253:1
     Visibility: public -/
 def scalar.conditional_add_l
   (a : scalar.Scalar52) (condition : subtle.Choice) :
@@ -17850,7 +17850,7 @@ def scalar.conditional_add_l
     condition a 0#u64 mask
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::conditional_add_l]:
-    Source: 'e04/src/scalar.rs', lines 220:4-224:5 -/
+    Source: 'e04/src/scalar.rs', lines 217:4-221:5 -/
 def scalar.Scalar52.conditional_add_l
   (self : scalar.Scalar52) (condition : subtle.Choice) :
   Result (Std.U64 × scalar.Scalar52)
@@ -17858,7 +17858,7 @@ def scalar.Scalar52.conditional_add_l
   scalar.conditional_add_l self condition
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::sub]: loop body 0:
-    Source: 'e04/src/scalar.rs', lines 72:0-213:9
+    Source: 'e04/src/scalar.rs', lines 69:0-210:9
     Visibility: public -/
 @[rust_loop_body]
 def scalar.Scalar52.sub_loop.body
@@ -17885,7 +17885,7 @@ def scalar.Scalar52.sub_loop.body
     ok (cont (iter1, difference1, borrow1))
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::sub]: loop 0:
-    Source: 'e04/src/scalar.rs', lines 72:0-213:9
+    Source: 'e04/src/scalar.rs', lines 69:0-210:9
     Visibility: public -/
 @[rust_loop]
 def scalar.Scalar52.sub_loop
@@ -17900,7 +17900,7 @@ def scalar.Scalar52.sub_loop
     (iter, difference, borrow)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::sub]:
-    Source: 'e04/src/scalar.rs', lines 204:4-218:5
+    Source: 'e04/src/scalar.rs', lines 201:4-215:5
     Visibility: public -/
 def scalar.Scalar52.sub
   (a : scalar.Scalar52) (b : scalar.Scalar52) : Result scalar.Scalar52 := do
@@ -17916,7 +17916,7 @@ def scalar.Scalar52.sub
   ok difference1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce]:
-    Source: 'e04/src/scalar.rs', lines 338:4-382:5 -/
+    Source: 'e04/src/scalar.rs', lines 335:4-379:5 -/
 def scalar.Scalar52.montgomery_reduce
   (limbs : Array Std.U128 9#usize) : Result scalar.Scalar52 := do
   let i ← Array.index_usize limbs 0#usize
@@ -17985,17 +17985,17 @@ def scalar.Scalar52.montgomery_reduce
   scalar.Scalar52.sub (Array.make 5#usize [ r0, r1, r2, r3, r4 ]) constants.L
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 284:62-284:90 -/
+    Source: 'e04/src/scalar.rs', lines 281:62-281:90 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.wide_bounded c 107#u32
+  model.wide_bounded c 107#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 284:62-284:90 -/
+    Source: 'e04/src/scalar.rs', lines 281:62-281:90 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -18010,7 +18010,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 284:62-284:90 -/
+    Source: 'e04/src/scalar.rs', lines 281:62-281:90 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.closure)
@@ -18023,7 +18023,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 284:62-284:90 -/
+    Source: 'e04/src/scalar.rs', lines 281:62-281:90 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -18035,7 +18035,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 284:62-284:90 -/
+    Source: 'e04/src/scalar.rs', lines 281:62-281:90 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -18049,7 +18049,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 284:62-284:90 -/
+    Source: 'e04/src/scalar.rs', lines 281:62-281:90 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -18063,7 +18063,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::Fn<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.Insts.CoreOpsFunctionFnTupleArrayU1289PairBoolArrayU1289.call
   (c : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2)
@@ -18077,7 +18077,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnMut<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.Insts.CoreOpsFunctionFnMutTupleArrayU1289PairBoolArrayU1289.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2)
@@ -18091,7 +18091,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnOnce<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.Insts.CoreOpsFunctionFnOnceTupleArrayU1289PairBoolArrayU1289.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2)
@@ -18104,7 +18104,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnOnce<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.Insts.CoreOpsFunctionFnOnceTupleArrayU1289PairBoolArrayU1289
@@ -18116,7 +18116,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnMut<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.Insts.CoreOpsFunctionFnMutTupleArrayU1289PairBoolArrayU1289
@@ -18130,7 +18130,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::Fn<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_2.Insts.CoreOpsFunctionFnTupleArrayU1289PairBoolArrayU1289
@@ -18144,7 +18144,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 284:22-284:60 -/
+    Source: 'e04/src/scalar.rs', lines 281:22-281:60 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.closure)
@@ -18152,15 +18152,15 @@ def
   Result Bool
   := do
   let (a, s, s1) := c
-  let i ← specs.wide a
-  let i1 ← specs.scalar.value s
-  let i2 ← specs.scalar.value s1
+  let i ← model.wide a
+  let i1 ← scalar_model.value s
+  let i2 ← scalar_model.value s1
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i1 i2
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i3
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 284:22-284:60 -/
+    Source: 'e04/src/scalar.rs', lines 281:22-281:60 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -18175,7 +18175,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 284:22-284:60 -/
+    Source: 'e04/src/scalar.rs', lines 281:22-281:60 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.closure)
@@ -18188,7 +18188,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 284:22-284:60 -/
+    Source: 'e04/src/scalar.rs', lines 281:22-281:60 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -18200,7 +18200,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 284:22-284:60 -/
+    Source: 'e04/src/scalar.rs', lines 281:22-281:60 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -18214,7 +18214,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 284:22-284:60 -/
+    Source: 'e04/src/scalar.rs', lines 281:22-281:60 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -18228,7 +18228,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::Fn<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.Insts.CoreOpsFunctionFnTupleArrayU1289PairBoolArrayU1289.call
   (c : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1)
@@ -18243,7 +18243,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnMut<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.Insts.CoreOpsFunctionFnMutTupleArrayU1289PairBoolArrayU1289.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1)
@@ -18257,7 +18257,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnOnce<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU1289PairBoolArrayU1289.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1)
@@ -18270,7 +18270,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnOnce<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU1289PairBoolArrayU1289
@@ -18282,7 +18282,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnMut<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.Insts.CoreOpsFunctionFnMutTupleArrayU1289PairBoolArrayU1289
@@ -18296,7 +18296,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::Fn<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure_1.Insts.CoreOpsFunctionFnTupleArrayU1289PairBoolArrayU1289
@@ -18310,7 +18310,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnOnce<(), [u128; 9usize]> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU1289.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure) (_ : Unit) :
@@ -18319,7 +18319,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{impl core::ops::function::FnOnce<(), [u128; 9usize]> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul_internal.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU1289
@@ -18331,7 +18331,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul_internal]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_mul_internal
   (a : scalar.Scalar52) (b : scalar.Scalar52)
   (__anodized_output : Array Std.U128 9#usize) :
@@ -18352,17 +18352,17 @@ def scalar.Scalar52.__anodized_fn_ensures_mul_internal
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 283:36-283:51 -/
+    Source: 'e04/src/scalar.rs', lines 280:36-280:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_mul_internal.closure_1)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 283:36-283:51 -/
+    Source: 'e04/src/scalar.rs', lines 280:36-280:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_mul_internal.closure_1)
@@ -18376,7 +18376,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 283:36-283:51 -/
+    Source: 'e04/src/scalar.rs', lines 280:36-280:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_mul_internal.closure_1)
@@ -18389,7 +18389,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 283:36-283:51 -/
+    Source: 'e04/src/scalar.rs', lines 280:36-280:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -18400,7 +18400,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 283:36-283:51 -/
+    Source: 'e04/src/scalar.rs', lines 280:36-280:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -18413,7 +18413,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 283:36-283:51 -/
+    Source: 'e04/src/scalar.rs', lines 280:36-280:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -18426,17 +18426,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 283:19-283:34 -/
+    Source: 'e04/src/scalar.rs', lines 280:19-280:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_mul_internal.closure) (_ : Unit)
   :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 283:19-283:34 -/
+    Source: 'e04/src/scalar.rs', lines 280:19-280:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_mul_internal.closure)
@@ -18449,7 +18449,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 283:19-283:34 -/
+    Source: 'e04/src/scalar.rs', lines 280:19-280:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_mul_internal.closure) (_ : Unit)
@@ -18462,7 +18462,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 283:19-283:34 -/
+    Source: 'e04/src/scalar.rs', lines 280:19-280:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -18473,7 +18473,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 283:19-283:34 -/
+    Source: 'e04/src/scalar.rs', lines 280:19-280:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -18486,7 +18486,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 283:19-283:34 -/
+    Source: 'e04/src/scalar.rs', lines 280:19-280:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul_internal.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -18499,7 +18499,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul_internal]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_requires_mul_internal
   (a : scalar.Scalar52) (b : scalar.Scalar52) : Result Bool := do
   let b1 ←
@@ -18513,7 +18513,7 @@ def scalar.Scalar52.__anodized_fn_requires_mul_internal
   ok ((true && b1) && b2)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::mul_internal]:
-    Source: 'e04/src/scalar.rs', lines 287:4-301:5 -/
+    Source: 'e04/src/scalar.rs', lines 284:4-298:5 -/
 def scalar.Scalar52.mul_internal
   (a : scalar.Scalar52) (b : scalar.Scalar52) :
   Result (Array Std.U128 9#usize)
@@ -18581,17 +18581,17 @@ def scalar.Scalar52.mul_internal
   Array.update z8 8#usize i50
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 411:123-411:139 -/
+    Source: 'e04/src/scalar.rs', lines 408:135-408:151 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 411:123-411:139 -/
+    Source: 'e04/src/scalar.rs', lines 408:135-408:151 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -18606,7 +18606,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 411:123-411:139 -/
+    Source: 'e04/src/scalar.rs', lines 408:135-408:151 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.closure)
@@ -18619,7 +18619,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 411:123-411:139 -/
+    Source: 'e04/src/scalar.rs', lines 408:135-408:151 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -18631,7 +18631,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 411:123-411:139 -/
+    Source: 'e04/src/scalar.rs', lines 408:135-408:151 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -18645,7 +18645,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 411:123-411:139 -/
+    Source: 'e04/src/scalar.rs', lines 408:135-408:151 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -18659,7 +18659,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3)
@@ -18673,7 +18673,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3)
@@ -18687,7 +18687,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3)
@@ -18700,7 +18700,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -18712,7 +18712,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -18726,7 +18726,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -18740,19 +18740,19 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 411:99-411:121 -/
+    Source: 'e04/src/scalar.rs', lines 408:107-408:133 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
-  let i1 ← specs.l
+  let i ← scalar_model.value c
+  let i1 ← constants.l
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 411:99-411:121 -/
+    Source: 'e04/src/scalar.rs', lines 408:107-408:133 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -18767,7 +18767,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 411:99-411:121 -/
+    Source: 'e04/src/scalar.rs', lines 408:107-408:133 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.closure)
@@ -18780,7 +18780,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 411:99-411:121 -/
+    Source: 'e04/src/scalar.rs', lines 408:107-408:133 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -18792,7 +18792,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 411:99-411:121 -/
+    Source: 'e04/src/scalar.rs', lines 408:107-408:133 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -18806,7 +18806,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 411:99-411:121 -/
+    Source: 'e04/src/scalar.rs', lines 408:107-408:133 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -18820,7 +18820,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2)
@@ -18834,7 +18834,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2)
@@ -18848,7 +18848,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2)
@@ -18861,7 +18861,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -18873,7 +18873,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -18887,7 +18887,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -18901,7 +18901,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 411:22-411:97 -/
+    Source: 'e04/src/scalar.rs', lines 408:22-408:105 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.closure)
@@ -18909,14 +18909,14 @@ def
   Result Bool
   := do
   let (s, s1, s2) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.radix
+  let i ← scalar_model.value s
+  let i1 ← model.radix
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i i1
-  let i3 ← specs.l
+  let i3 ← constants.l
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
-  let i5 ← specs.scalar.value s1
-  let i6 ← specs.scalar.value s2
+  let i5 ← scalar_model.value s1
+  let i6 ← scalar_model.value s2
   let i7 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i5 i6
   let i8 ←
@@ -18924,7 +18924,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i8
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 411:22-411:97 -/
+    Source: 'e04/src/scalar.rs', lines 408:22-408:105 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -18939,7 +18939,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 411:22-411:97 -/
+    Source: 'e04/src/scalar.rs', lines 408:22-408:105 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.closure)
@@ -18952,7 +18952,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 411:22-411:97 -/
+    Source: 'e04/src/scalar.rs', lines 408:22-408:105 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -18964,7 +18964,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 411:22-411:97 -/
+    Source: 'e04/src/scalar.rs', lines 408:22-408:105 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -18978,7 +18978,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 411:22-411:97 -/
+    Source: 'e04/src/scalar.rs', lines 408:22-408:105 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -18992,7 +18992,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1)
@@ -19007,7 +19007,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1)
@@ -19021,7 +19021,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1)
@@ -19034,7 +19034,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -19046,7 +19046,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -19060,7 +19060,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -19074,7 +19074,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure) 
@@ -19084,7 +19084,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -19096,7 +19096,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_montgomery_mul
   (a : scalar.Scalar52) (b : scalar.Scalar52)
   (__anodized_output : scalar.Scalar52) :
@@ -19121,7 +19121,7 @@ def scalar.Scalar52.__anodized_fn_ensures_montgomery_mul
   ok __anodized_post2
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#2}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 410:53-410:102 -/
+    Source: 'e04/src/scalar.rs', lines 407:53-407:106 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2)
@@ -19129,17 +19129,17 @@ def
   Result Bool
   := do
   let (s, s1) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.scalar.value s1
+  let i ← scalar_model.value s
+  let i1 ← scalar_model.value s1
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i i1
-  let i3 ← specs.radix
-  let i4 ← specs.l
+  let i3 ← model.radix
+  let i4 ← constants.l
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i3 i4
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i2 i5
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#2}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 410:53-410:102 -/
+    Source: 'e04/src/scalar.rs', lines 407:53-407:106 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2)
@@ -19153,7 +19153,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#2}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 410:53-410:102 -/
+    Source: 'e04/src/scalar.rs', lines 407:53-407:106 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2)
@@ -19166,7 +19166,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 410:53-410:102 -/
+    Source: 'e04/src/scalar.rs', lines 407:53-407:106 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -19178,7 +19178,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 410:53-410:102 -/
+    Source: 'e04/src/scalar.rs', lines 407:53-407:106 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleBool
@@ -19192,7 +19192,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 410:53-410:102 -/
+    Source: 'e04/src/scalar.rs', lines 407:53-407:106 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2.Insts.CoreOpsFunctionFnTupleBool
@@ -19206,17 +19206,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 410:36-410:51 -/
+    Source: 'e04/src/scalar.rs', lines 407:36-407:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 410:36-410:51 -/
+    Source: 'e04/src/scalar.rs', lines 407:36-407:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1)
@@ -19230,7 +19230,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 410:36-410:51 -/
+    Source: 'e04/src/scalar.rs', lines 407:36-407:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1)
@@ -19243,7 +19243,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 410:36-410:51 -/
+    Source: 'e04/src/scalar.rs', lines 407:36-407:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -19255,7 +19255,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 410:36-410:51 -/
+    Source: 'e04/src/scalar.rs', lines 407:36-407:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -19269,7 +19269,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 410:36-410:51 -/
+    Source: 'e04/src/scalar.rs', lines 407:36-407:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -19283,17 +19283,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 410:19-410:34 -/
+    Source: 'e04/src/scalar.rs', lines 407:19-407:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 410:19-410:34 -/
+    Source: 'e04/src/scalar.rs', lines 407:19-407:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure)
@@ -19307,7 +19307,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 410:19-410:34 -/
+    Source: 'e04/src/scalar.rs', lines 407:19-407:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure)
@@ -19320,7 +19320,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 410:19-410:34 -/
+    Source: 'e04/src/scalar.rs', lines 407:19-407:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -19331,7 +19331,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 410:19-410:34 -/
+    Source: 'e04/src/scalar.rs', lines 407:19-407:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -19344,7 +19344,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 410:19-410:34 -/
+    Source: 'e04/src/scalar.rs', lines 407:19-407:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -19357,7 +19357,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_requires_montgomery_mul
   (a : scalar.Scalar52) (b : scalar.Scalar52) : Result Bool := do
   let b1 ←
@@ -19375,7 +19375,7 @@ def scalar.Scalar52.__anodized_fn_requires_montgomery_mul
   ok (((true && b1) && b2) && b3)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_mul]:
-    Source: 'e04/src/scalar.rs', lines 413:4-415:5
+    Source: 'e04/src/scalar.rs', lines 410:4-412:5
     Visibility: public -/
 def scalar.Scalar52.montgomery_mul
   (a : scalar.Scalar52) (b : scalar.Scalar52) : Result scalar.Scalar52 := do
@@ -19383,7 +19383,7 @@ def scalar.Scalar52.montgomery_mul
   scalar.Scalar52.montgomery_reduce a1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::add]: loop body 0:
-    Source: 'e04/src/scalar.rs', lines 72:0-193:9
+    Source: 'e04/src/scalar.rs', lines 69:0-190:9
     Visibility: public -/
 @[rust_loop_body]
 def scalar.Scalar52.add_loop.body
@@ -19410,7 +19410,7 @@ def scalar.Scalar52.add_loop.body
     ok (cont (iter1, sum1, carry1))
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::add]: loop 0:
-    Source: 'e04/src/scalar.rs', lines 72:0-193:9
+    Source: 'e04/src/scalar.rs', lines 69:0-190:9
     Visibility: public -/
 @[rust_loop]
 def scalar.Scalar52.add_loop
@@ -19425,7 +19425,7 @@ def scalar.Scalar52.add_loop
     (iter, sum, carry)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::add]:
-    Source: 'e04/src/scalar.rs', lines 184:4-197:5
+    Source: 'e04/src/scalar.rs', lines 181:4-194:5
     Visibility: public -/
 def scalar.Scalar52.add
   (a : scalar.Scalar52) (b : scalar.Scalar52) : Result scalar.Scalar52 := do
@@ -19437,7 +19437,7 @@ def scalar.Scalar52.add
   scalar.Scalar52.sub sum constants.L
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide]: loop body 1:
-    Source: 'e04/src/scalar.rs', lines 72:0-109:13
+    Source: 'e04/src/scalar.rs', lines 69:0-106:13
     Visibility: public -/
 @[rust_loop_body]
 def scalar.Scalar52.from_bytes_wide_loop0_loop0.body
@@ -19463,7 +19463,7 @@ def scalar.Scalar52.from_bytes_wide_loop0_loop0.body
     ok (cont (iter1, a))
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide]: loop 1:
-    Source: 'e04/src/scalar.rs', lines 72:0-109:13
+    Source: 'e04/src/scalar.rs', lines 69:0-106:13
     Visibility: public -/
 @[rust_loop]
 def scalar.Scalar52.from_bytes_wide_loop0_loop0
@@ -19477,7 +19477,7 @@ def scalar.Scalar52.from_bytes_wide_loop0_loop0
     (iter, words)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide]: loop body 0:
-    Source: 'e04/src/scalar.rs', lines 72:0-110:9
+    Source: 'e04/src/scalar.rs', lines 69:0-107:9
     Visibility: public -/
 @[rust_loop_body]
 def scalar.Scalar52.from_bytes_wide_loop0.body
@@ -19497,7 +19497,7 @@ def scalar.Scalar52.from_bytes_wide_loop0.body
     ok (cont (iter1, words1))
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide]: loop 0:
-    Source: 'e04/src/scalar.rs', lines 72:0-110:9
+    Source: 'e04/src/scalar.rs', lines 69:0-107:9
     Visibility: public -/
 @[rust_loop]
 def scalar.Scalar52.from_bytes_wide_loop0
@@ -19511,7 +19511,7 @@ def scalar.Scalar52.from_bytes_wide_loop0
     (iter, words)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_bytes_wide]:
-    Source: 'e04/src/scalar.rs', lines 104:4-131:5
+    Source: 'e04/src/scalar.rs', lines 101:4-128:5
     Visibility: public -/
 def scalar.Scalar52.from_bytes_wide
   (bytes : Array Std.U8 64#usize) : Result scalar.Scalar52 := do
@@ -19595,7 +19595,7 @@ def scalar.Scalar52.from_bytes_wide
   scalar.Scalar52.add hi5 lo5
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::to_bytes]:
-    Source: 'e04/src/scalar.rs', lines 140:4-177:5
+    Source: 'e04/src/scalar.rs', lines 137:4-174:5
     Visibility: public -/
 def scalar.Scalar52.to_bytes
   (self : scalar.Scalar52) : Result (Array Std.U8 32#usize) := do
@@ -19707,16 +19707,16 @@ def scalar.Scalar52.to_bytes
   Array.update s31 31#usize i72
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 263:8-263:24 -/
+    Source: 'e04/src/scalar.rs', lines 260:8-260:24 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_3.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 263:8-263:24 -/
+    Source: 'e04/src/scalar.rs', lines 260:8-260:24 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_shr1_assign.closure_3.closure)
@@ -19729,7 +19729,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 263:8-263:24 -/
+    Source: 'e04/src/scalar.rs', lines 260:8-260:24 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_3.closure) (_ : Unit) :
@@ -19741,7 +19741,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 263:8-263:24 -/
+    Source: 'e04/src/scalar.rs', lines 260:8-260:24 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -19752,7 +19752,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 263:8-263:24 -/
+    Source: 'e04/src/scalar.rs', lines 260:8-260:24 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -19765,7 +19765,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 263:8-263:24 -/
+    Source: 'e04/src/scalar.rs', lines 260:8-260:24 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -19778,7 +19778,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_3)
@@ -19793,7 +19793,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
   (state : scalar.__anodized_fn_ensures_shr1_assign.closure_3)
@@ -19807,7 +19807,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_3)
@@ -19820,7 +19820,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -19831,7 +19831,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -19844,7 +19844,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_3.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -19857,7 +19857,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 262:8-262:17 -/
+    Source: 'e04/src/scalar.rs', lines 259:8-259:17 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_2.closure) (_ : Unit) :
@@ -19866,7 +19866,7 @@ def
   ok (c < 2#u64)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 262:8-262:17 -/
+    Source: 'e04/src/scalar.rs', lines 259:8-259:17 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_shr1_assign.closure_2.closure)
@@ -19879,7 +19879,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 262:8-262:17 -/
+    Source: 'e04/src/scalar.rs', lines 259:8-259:17 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_2.closure) (_ : Unit) :
@@ -19891,7 +19891,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 262:8-262:17 -/
+    Source: 'e04/src/scalar.rs', lines 259:8-259:17 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -19902,7 +19902,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 262:8-262:17 -/
+    Source: 'e04/src/scalar.rs', lines 259:8-259:17 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -19915,7 +19915,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 262:8-262:17 -/
+    Source: 'e04/src/scalar.rs', lines 259:8-259:17 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -19928,7 +19928,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_2)
@@ -19943,7 +19943,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
   (state : scalar.__anodized_fn_ensures_shr1_assign.closure_2)
@@ -19957,7 +19957,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_2)
@@ -19970,7 +19970,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -19981,7 +19981,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -19994,7 +19994,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_2.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -20007,23 +20007,23 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 261:8-261:53 -/
+    Source: 'e04/src/scalar.rs', lines 258:8-258:53 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (s, i, s1) := c
-  let i1 ← specs.scalar.value s
+  let i1 ← scalar_model.value s
   let i2 ← I32.Insts.CoreOpsArithMulintint.mul 2#i32 i1
   let i3 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from i
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i2 i3
-  let i5 ← specs.scalar.value s1
+  let i5 ← scalar_model.value s1
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i5
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 261:8-261:53 -/
+    Source: 'e04/src/scalar.rs', lines 258:8-258:53 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_shr1_assign.closure_1.closure)
@@ -20036,7 +20036,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 261:8-261:53 -/
+    Source: 'e04/src/scalar.rs', lines 258:8-258:53 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_1.closure) (_ : Unit) :
@@ -20048,7 +20048,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 261:8-261:53 -/
+    Source: 'e04/src/scalar.rs', lines 258:8-258:53 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -20059,7 +20059,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 261:8-261:53 -/
+    Source: 'e04/src/scalar.rs', lines 258:8-258:53 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -20072,7 +20072,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 261:8-261:53 -/
+    Source: 'e04/src/scalar.rs', lines 258:8-258:53 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -20085,7 +20085,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_1)
@@ -20101,7 +20101,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
   (state : scalar.__anodized_fn_ensures_shr1_assign.closure_1)
@@ -20115,7 +20115,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure_1)
@@ -20128,7 +20128,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -20139,7 +20139,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -20152,7 +20152,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure_1.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -20165,7 +20165,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<(), (u64, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52.call_once
   (c : scalar.__anodized_fn_ensures_shr1_assign.closure) (_ : Unit) :
@@ -20174,7 +20174,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_shr1_assign::{impl core::ops::function::FnOnce<(), (u64, e04::scalar::Scalar52)> for e04::scalar::__anodized_fn_ensures_shr1_assign::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_shr1_assign.closure.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52
@@ -20185,7 +20185,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_shr1_assign]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def scalar.__anodized_fn_ensures_shr1_assign
   (a : scalar.Scalar52) (__anodized_output : (Std.U64 × scalar.Scalar52)) :
   Result Bool
@@ -20209,16 +20209,16 @@ def scalar.__anodized_fn_ensures_shr1_assign
   ok __anodized_post2
 
 /-- [e04::scalar::__anodized_fn_requires_shr1_assign::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_shr1_assign::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 259:14-259:30 -/
+    Source: 'e04/src/scalar.rs', lines 256:14-256:30 -/
 def
   scalar.__anodized_fn_requires_shr1_assign.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_requires_shr1_assign.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::__anodized_fn_requires_shr1_assign::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_shr1_assign::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 259:14-259:30 -/
+    Source: 'e04/src/scalar.rs', lines 256:14-256:30 -/
 def
   scalar.__anodized_fn_requires_shr1_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_requires_shr1_assign.closure) (_ : Unit) :
@@ -20230,7 +20230,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_requires_shr1_assign::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_shr1_assign::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 259:14-259:30 -/
+    Source: 'e04/src/scalar.rs', lines 256:14-256:30 -/
 def
   scalar.__anodized_fn_requires_shr1_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_requires_shr1_assign.closure) (_ : Unit) :
@@ -20242,7 +20242,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_shr1_assign::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_shr1_assign::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 259:14-259:30 -/
+    Source: 'e04/src/scalar.rs', lines 256:14-256:30 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_shr1_assign.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -20253,7 +20253,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_shr1_assign::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_shr1_assign::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 259:14-259:30 -/
+    Source: 'e04/src/scalar.rs', lines 256:14-256:30 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_shr1_assign.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -20266,7 +20266,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_shr1_assign::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_shr1_assign::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 259:14-259:30 -/
+    Source: 'e04/src/scalar.rs', lines 256:14-256:30 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_shr1_assign.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -20279,7 +20279,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_shr1_assign]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def scalar.__anodized_fn_requires_shr1_assign
   (a : scalar.Scalar52) : Result Bool := do
   let b ←
@@ -20289,7 +20289,7 @@ def scalar.__anodized_fn_requires_shr1_assign
   ok (true && b)
 
 /-- [e04::scalar::shr1_assign]: loop body 0:
-    Source: 'e04/src/scalar.rs', lines 258:0-274:5
+    Source: 'e04/src/scalar.rs', lines 255:0-271:5
     Visibility: public -/
 @[rust_loop_body]
 def scalar.shr1_assign_loop.body
@@ -20316,7 +20316,7 @@ def scalar.shr1_assign_loop.body
     ok (cont (iter1, r1, next_carry))
 
 /-- [e04::scalar::shr1_assign]: loop 0:
-    Source: 'e04/src/scalar.rs', lines 258:0-274:5
+    Source: 'e04/src/scalar.rs', lines 255:0-271:5
     Visibility: public -/
 @[rust_loop]
 def scalar.shr1_assign_loop
@@ -20329,7 +20329,7 @@ def scalar.shr1_assign_loop
     (iter, r, carry)
 
 /-- [e04::scalar::shr1_assign]:
-    Source: 'e04/src/scalar.rs', lines 266:0-276:1
+    Source: 'e04/src/scalar.rs', lines 263:0-273:1
     Visibility: public -/
 def scalar.shr1_assign
   (a : scalar.Scalar52) : Result (Std.U64 × scalar.Scalar52) := do
@@ -20340,48 +20340,48 @@ def scalar.shr1_assign
   scalar.shr1_assign_loop iter a 0#u64
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::shr1_assign]:
-    Source: 'e04/src/scalar.rs', lines 229:4-233:5
+    Source: 'e04/src/scalar.rs', lines 226:4-230:5
     Visibility: public -/
 def scalar.Scalar52.shr1_assign
   (self : scalar.Scalar52) : Result (Std.U64 × scalar.Scalar52) := do
   scalar.shr1_assign self
 
 /-- [e04::scalar::conditional_add_l::{impl core::ops::function::Fn<(), bool> for e04::scalar::conditional_add_l::{closure}}::call]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def scalar.conditional_add_l.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.conditional_add_l.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::scalar::conditional_add_l::{impl core::ops::function::Fn<(), ()> for e04::scalar::conditional_add_l::{closure#1}}::call]:
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 def scalar.conditional_add_l.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.conditional_add_l.closure_1) (_ : Unit) : Result Unit := do
   ok ()
 
 /-- [e04::scalar::__anodized_fn_qualifiers_conditional_add_l]
-    Source: 'e04/src/scalar.rs', lines 236:0-243:2 -/
+    Source: 'e04/src/scalar.rs', lines 233:0-240:2 -/
 @[global_simps, irreducible]
 def scalar.__anodized_fn_qualifiers_conditional_add_l : Std.U32 := 0#u32
 
 /-- [e04::scalar::shr1_assign::{impl core::ops::function::Fn<(), bool> for e04::scalar::shr1_assign::{closure}}::call]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def scalar.shr1_assign.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.shr1_assign.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::scalar::shr1_assign::{impl core::ops::function::Fn<(), ()> for e04::scalar::shr1_assign::{closure#1}}::call]:
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 def scalar.shr1_assign.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.shr1_assign.closure_1) (_ : Unit) : Result Unit := do
   ok ()
 
 /-- [e04::scalar::__anodized_fn_qualifiers_shr1_assign]
-    Source: 'e04/src/scalar.rs', lines 258:0-265:2 -/
+    Source: 'e04/src/scalar.rs', lines 255:0-262:2 -/
 @[global_simps, irreducible]
 def scalar.__anodized_fn_qualifiers_shr1_assign : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnOnce<(), [u128; 9usize]> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU1289.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure)
@@ -20391,7 +20391,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnOnce<(), [u128; 9usize]> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU1289
@@ -20403,7 +20403,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 307:22-307:60 -/
+    Source: 'e04/src/scalar.rs', lines 304:22-304:60 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.closure)
@@ -20411,14 +20411,14 @@ def
   Result Bool
   := do
   let (a, s) := c
-  let i ← specs.wide a
-  let i1 ← specs.scalar.value s
+  let i ← model.wide a
+  let i1 ← scalar_model.value s
   let i2 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i1 i1
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i2
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 307:22-307:60 -/
+    Source: 'e04/src/scalar.rs', lines 304:22-304:60 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -20433,7 +20433,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 307:22-307:60 -/
+    Source: 'e04/src/scalar.rs', lines 304:22-304:60 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.closure)
@@ -20446,7 +20446,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 307:22-307:60 -/
+    Source: 'e04/src/scalar.rs', lines 304:22-304:60 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -20458,7 +20458,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 307:22-307:60 -/
+    Source: 'e04/src/scalar.rs', lines 304:22-304:60 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -20472,7 +20472,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 307:22-307:60 -/
+    Source: 'e04/src/scalar.rs', lines 304:22-304:60 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -20486,7 +20486,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::Fn<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.Insts.CoreOpsFunctionFnTupleArrayU1289PairBoolArrayU1289.call
   (c : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1)
@@ -20501,7 +20501,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnMut<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.Insts.CoreOpsFunctionFnMutTupleArrayU1289PairBoolArrayU1289.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1)
@@ -20515,7 +20515,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnOnce<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU1289PairBoolArrayU1289.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1)
@@ -20528,7 +20528,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnOnce<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.Insts.CoreOpsFunctionFnOnceTupleArrayU1289PairBoolArrayU1289
@@ -20540,7 +20540,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnMut<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.Insts.CoreOpsFunctionFnMutTupleArrayU1289PairBoolArrayU1289
@@ -20554,7 +20554,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::Fn<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_1.Insts.CoreOpsFunctionFnTupleArrayU1289PairBoolArrayU1289
@@ -20568,17 +20568,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 307:62-307:90 -/
+    Source: 'e04/src/scalar.rs', lines 304:62-304:90 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.wide_bounded c 107#u32
+  model.wide_bounded c 107#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 307:62-307:90 -/
+    Source: 'e04/src/scalar.rs', lines 304:62-304:90 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -20593,7 +20593,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 307:62-307:90 -/
+    Source: 'e04/src/scalar.rs', lines 304:62-304:90 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.closure)
@@ -20606,7 +20606,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 307:62-307:90 -/
+    Source: 'e04/src/scalar.rs', lines 304:62-304:90 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -20618,7 +20618,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 307:62-307:90 -/
+    Source: 'e04/src/scalar.rs', lines 304:62-304:90 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -20632,7 +20632,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 307:62-307:90 -/
+    Source: 'e04/src/scalar.rs', lines 304:62-304:90 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -20646,7 +20646,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::Fn<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.Insts.CoreOpsFunctionFnTupleArrayU1289PairBoolArrayU1289.call
   (c : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2)
@@ -20660,7 +20660,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnMut<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.Insts.CoreOpsFunctionFnMutTupleArrayU1289PairBoolArrayU1289.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2)
@@ -20674,7 +20674,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnOnce<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.Insts.CoreOpsFunctionFnOnceTupleArrayU1289PairBoolArrayU1289.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2)
@@ -20687,7 +20687,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnOnce<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.Insts.CoreOpsFunctionFnOnceTupleArrayU1289PairBoolArrayU1289
@@ -20699,7 +20699,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::FnMut<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.Insts.CoreOpsFunctionFnMutTupleArrayU1289PairBoolArrayU1289
@@ -20713,7 +20713,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{impl core::ops::function::Fn<([u128; 9usize],), (bool, [u128; 9usize])> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square_internal.closure_2.Insts.CoreOpsFunctionFnTupleArrayU1289PairBoolArrayU1289
@@ -20727,7 +20727,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul.closure) (_ : Unit) :
@@ -20736,7 +20736,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -20747,7 +20747,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 388:22-388:67 -/
+    Source: 'e04/src/scalar.rs', lines 385:22-385:71 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure) (_ : Unit)
@@ -20755,18 +20755,18 @@ def
   Result Bool
   := do
   let (s, s1, s2) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.scalar.value s1
-  let i2 ← specs.scalar.value s2
+  let i ← scalar_model.value s
+  let i1 ← scalar_model.value s1
+  let i2 ← scalar_model.value s2
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i1 i2
-  let i4 ← specs.l
+  let i4 ← constants.l
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i3 i4
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i5
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 388:22-388:67 -/
+    Source: 'e04/src/scalar.rs', lines 385:22-385:71 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure)
@@ -20779,7 +20779,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 388:22-388:67 -/
+    Source: 'e04/src/scalar.rs', lines 385:22-385:71 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure) (_ : Unit)
@@ -20792,7 +20792,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 388:22-388:67 -/
+    Source: 'e04/src/scalar.rs', lines 385:22-385:71 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -20803,7 +20803,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 388:22-388:67 -/
+    Source: 'e04/src/scalar.rs', lines 385:22-385:71 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -20816,7 +20816,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 388:22-388:67 -/
+    Source: 'e04/src/scalar.rs', lines 385:22-385:71 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -20829,7 +20829,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_mul.closure_1)
@@ -20844,7 +20844,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_mul.closure_1)
@@ -20858,7 +20858,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul.closure_1)
@@ -20871,7 +20871,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -20883,7 +20883,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -20896,7 +20896,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -20909,17 +20909,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 388:69-388:85 -/
+    Source: 'e04/src/scalar.rs', lines 385:73-385:89 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.closure) (_ : Unit)
   :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 388:69-388:85 -/
+    Source: 'e04/src/scalar.rs', lines 385:73-385:89 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.closure)
@@ -20932,7 +20932,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 388:69-388:85 -/
+    Source: 'e04/src/scalar.rs', lines 385:73-385:89 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.closure) (_ : Unit)
@@ -20945,7 +20945,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 388:69-388:85 -/
+    Source: 'e04/src/scalar.rs', lines 385:73-385:89 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -20956,7 +20956,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 388:69-388:85 -/
+    Source: 'e04/src/scalar.rs', lines 385:73-385:89 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -20969,7 +20969,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 388:69-388:85 -/
+    Source: 'e04/src/scalar.rs', lines 385:73-385:89 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -20982,7 +20982,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_mul.closure_2)
@@ -20996,7 +20996,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_mul.closure_2)
@@ -21010,7 +21010,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_mul.closure_2)
@@ -21023,7 +21023,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -21035,7 +21035,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -21048,7 +21048,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_mul.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -21061,7 +21061,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square.closure) (_ : Unit) :
@@ -21070,7 +21070,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -21082,7 +21082,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 400:22-400:73 -/
+    Source: 'e04/src/scalar.rs', lines 397:22-397:77 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure)
@@ -21090,17 +21090,17 @@ def
   Result Bool
   := do
   let (s, s1) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.scalar.value s1
+  let i ← scalar_model.value s
+  let i1 ← scalar_model.value s1
   let i2 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i1 i1
-  let i3 ← specs.l
+  let i3 ← constants.l
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i4
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 400:22-400:73 -/
+    Source: 'e04/src/scalar.rs', lines 397:22-397:77 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure)
@@ -21114,7 +21114,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 400:22-400:73 -/
+    Source: 'e04/src/scalar.rs', lines 397:22-397:77 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure)
@@ -21127,7 +21127,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 400:22-400:73 -/
+    Source: 'e04/src/scalar.rs', lines 397:22-397:77 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -21138,7 +21138,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 400:22-400:73 -/
+    Source: 'e04/src/scalar.rs', lines 397:22-397:77 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -21151,7 +21151,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 400:22-400:73 -/
+    Source: 'e04/src/scalar.rs', lines 397:22-397:77 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -21164,7 +21164,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_square.closure_1)
@@ -21179,7 +21179,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_square.closure_1)
@@ -21193,7 +21193,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square.closure_1)
@@ -21206,7 +21206,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -21218,7 +21218,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -21232,7 +21232,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -21245,17 +21245,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 400:75-400:91 -/
+    Source: 'e04/src/scalar.rs', lines 397:79-397:95 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_square.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 400:75-400:91 -/
+    Source: 'e04/src/scalar.rs', lines 397:79-397:95 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_square.closure_2.closure)
@@ -21269,7 +21269,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 400:75-400:91 -/
+    Source: 'e04/src/scalar.rs', lines 397:79-397:95 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square.closure_2.closure)
@@ -21282,7 +21282,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 400:75-400:91 -/
+    Source: 'e04/src/scalar.rs', lines 397:79-397:95 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -21293,7 +21293,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 400:75-400:91 -/
+    Source: 'e04/src/scalar.rs', lines 397:79-397:95 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -21306,7 +21306,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 400:75-400:91 -/
+    Source: 'e04/src/scalar.rs', lines 397:79-397:95 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -21319,7 +21319,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_square.closure_2)
@@ -21333,7 +21333,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_square.closure_2)
@@ -21347,7 +21347,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_square.closure_2)
@@ -21360,7 +21360,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -21372,7 +21372,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -21386,7 +21386,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_square.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -21399,7 +21399,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure)
@@ -21409,7 +21409,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -21421,7 +21421,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 421:22-421:103 -/
+    Source: 'e04/src/scalar.rs', lines 418:22-418:111 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -21430,13 +21430,13 @@ def
   Result Bool
   := do
   let (s, s1) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.radix
+  let i ← scalar_model.value s
+  let i1 ← model.radix
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i i1
-  let i3 ← specs.l
+  let i3 ← constants.l
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
-  let i5 ← specs.scalar.value s1
+  let i5 ← scalar_model.value s1
   let i6 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i5 i5
   let i7 ←
@@ -21444,7 +21444,7 @@ def
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i7
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 421:22-421:103 -/
+    Source: 'e04/src/scalar.rs', lines 418:22-418:111 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -21459,7 +21459,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 421:22-421:103 -/
+    Source: 'e04/src/scalar.rs', lines 418:22-418:111 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -21473,7 +21473,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 421:22-421:103 -/
+    Source: 'e04/src/scalar.rs', lines 418:22-418:111 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -21485,7 +21485,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 421:22-421:103 -/
+    Source: 'e04/src/scalar.rs', lines 418:22-418:111 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -21499,7 +21499,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 421:22-421:103 -/
+    Source: 'e04/src/scalar.rs', lines 418:22-418:111 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -21513,7 +21513,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1)
@@ -21528,7 +21528,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1)
@@ -21542,7 +21542,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1)
@@ -21555,7 +21555,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -21567,7 +21567,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -21581,7 +21581,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -21595,7 +21595,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 421:105-421:127 -/
+    Source: 'e04/src/scalar.rs', lines 418:113-418:139 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -21603,12 +21603,12 @@ def
   (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
-  let i1 ← specs.l
+  let i ← scalar_model.value c
+  let i1 ← constants.l
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 421:105-421:127 -/
+    Source: 'e04/src/scalar.rs', lines 418:113-418:139 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -21623,7 +21623,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 421:105-421:127 -/
+    Source: 'e04/src/scalar.rs', lines 418:113-418:139 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -21637,7 +21637,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 421:105-421:127 -/
+    Source: 'e04/src/scalar.rs', lines 418:113-418:139 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -21649,7 +21649,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 421:105-421:127 -/
+    Source: 'e04/src/scalar.rs', lines 418:113-418:139 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -21663,7 +21663,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 421:105-421:127 -/
+    Source: 'e04/src/scalar.rs', lines 418:113-418:139 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -21677,7 +21677,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2)
@@ -21691,7 +21691,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2)
@@ -21705,7 +21705,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2)
@@ -21718,7 +21718,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -21730,7 +21730,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -21744,7 +21744,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -21758,7 +21758,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 421:129-421:145 -/
+    Source: 'e04/src/scalar.rs', lines 418:141-418:157 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c :
@@ -21766,10 +21766,10 @@ def
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 421:129-421:145 -/
+    Source: 'e04/src/scalar.rs', lines 418:141-418:157 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -21784,7 +21784,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 421:129-421:145 -/
+    Source: 'e04/src/scalar.rs', lines 418:141-418:157 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c :
@@ -21798,7 +21798,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 421:129-421:145 -/
+    Source: 'e04/src/scalar.rs', lines 418:141-418:157 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -21810,7 +21810,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 421:129-421:145 -/
+    Source: 'e04/src/scalar.rs', lines 418:141-418:157 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -21824,7 +21824,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 421:129-421:145 -/
+    Source: 'e04/src/scalar.rs', lines 418:141-418:157 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -21838,7 +21838,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3)
@@ -21852,7 +21852,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3)
@@ -21866,7 +21866,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3)
@@ -21879,7 +21879,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -21891,7 +21891,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -21905,7 +21905,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -21919,7 +21919,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure) (_ : Unit)
@@ -21929,7 +21929,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -21941,7 +21941,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 431:22-431:76 -/
+    Source: 'e04/src/scalar.rs', lines 428:22-428:80 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.closure)
@@ -21949,18 +21949,18 @@ def
   Result Bool
   := do
   let (s, s1) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.scalar.value s1
-  let i2 ← specs.radix
+  let i ← scalar_model.value s
+  let i1 ← scalar_model.value s1
+  let i2 ← model.radix
   let i3 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i1 i2
-  let i4 ← specs.l
+  let i4 ← constants.l
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i3 i4
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i5
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 431:22-431:76 -/
+    Source: 'e04/src/scalar.rs', lines 428:22-428:80 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -21975,7 +21975,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 431:22-431:76 -/
+    Source: 'e04/src/scalar.rs', lines 428:22-428:80 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.closure)
@@ -21988,7 +21988,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 431:22-431:76 -/
+    Source: 'e04/src/scalar.rs', lines 428:22-428:80 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -22000,7 +22000,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 431:22-431:76 -/
+    Source: 'e04/src/scalar.rs', lines 428:22-428:80 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -22014,7 +22014,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 431:22-431:76 -/
+    Source: 'e04/src/scalar.rs', lines 428:22-428:80 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -22028,7 +22028,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1)
@@ -22043,7 +22043,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1)
@@ -22057,7 +22057,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1)
@@ -22070,7 +22070,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -22082,7 +22082,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -22096,7 +22096,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -22110,17 +22110,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 431:78-431:94 -/
+    Source: 'e04/src/scalar.rs', lines 428:82-428:98 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 431:78-431:94 -/
+    Source: 'e04/src/scalar.rs', lines 428:82-428:98 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -22135,7 +22135,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 431:78-431:94 -/
+    Source: 'e04/src/scalar.rs', lines 428:82-428:98 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.closure)
@@ -22148,7 +22148,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 431:78-431:94 -/
+    Source: 'e04/src/scalar.rs', lines 428:82-428:98 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -22160,7 +22160,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 431:78-431:94 -/
+    Source: 'e04/src/scalar.rs', lines 428:82-428:98 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -22174,7 +22174,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 431:78-431:94 -/
+    Source: 'e04/src/scalar.rs', lines 428:82-428:98 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -22188,7 +22188,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2)
@@ -22202,7 +22202,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2)
@@ -22216,7 +22216,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2)
@@ -22229,7 +22229,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -22241,7 +22241,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -22255,7 +22255,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -22269,7 +22269,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure)
@@ -22279,7 +22279,7 @@ def
   ok c
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnOnce<(), e04::scalar::Scalar52> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure.Insts.CoreOpsFunctionFnOnceTupleScalar52
@@ -22291,7 +22291,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{closure}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 442:22-442:89 -/
+    Source: 'e04/src/scalar.rs', lines 439:22-439:97 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.closure)
@@ -22299,19 +22299,19 @@ def
   Result Bool
   := do
   let (s, s1) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.radix
+  let i ← scalar_model.value s
+  let i1 ← model.radix
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i i1
-  let i3 ← specs.l
+  let i3 ← constants.l
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i2 i3
-  let i5 ← specs.scalar.value s1
+  let i5 ← scalar_model.value s1
   let i6 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i5 i3
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i4 i6
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 442:22-442:89 -/
+    Source: 'e04/src/scalar.rs', lines 439:22-439:97 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -22326,7 +22326,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 442:22-442:89 -/
+    Source: 'e04/src/scalar.rs', lines 439:22-439:97 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.closure)
@@ -22339,7 +22339,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 442:22-442:89 -/
+    Source: 'e04/src/scalar.rs', lines 439:22-439:97 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -22351,7 +22351,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 442:22-442:89 -/
+    Source: 'e04/src/scalar.rs', lines 439:22-439:97 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -22365,7 +22365,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{closure}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 442:22-442:89 -/
+    Source: 'e04/src/scalar.rs', lines 439:22-439:97 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -22379,7 +22379,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1)
@@ -22394,7 +22394,7 @@ def
   ok (b && b1, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1)
@@ -22408,7 +22408,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1)
@@ -22421,7 +22421,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -22433,7 +22433,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -22447,7 +22447,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -22461,19 +22461,19 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 442:91-442:113 -/
+    Source: 'e04/src/scalar.rs', lines 439:99-439:125 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.closure)
   (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
-  let i1 ← specs.l
+  let i ← scalar_model.value c
+  let i1 ← constants.l
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 442:91-442:113 -/
+    Source: 'e04/src/scalar.rs', lines 439:99-439:125 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -22488,7 +22488,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 442:91-442:113 -/
+    Source: 'e04/src/scalar.rs', lines 439:99-439:125 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.closure)
@@ -22501,7 +22501,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 442:91-442:113 -/
+    Source: 'e04/src/scalar.rs', lines 439:99-439:125 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -22513,7 +22513,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 442:91-442:113 -/
+    Source: 'e04/src/scalar.rs', lines 439:99-439:125 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -22527,7 +22527,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 442:91-442:113 -/
+    Source: 'e04/src/scalar.rs', lines 439:99-439:125 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -22541,7 +22541,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2)
@@ -22555,7 +22555,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2)
@@ -22569,7 +22569,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2)
@@ -22582,7 +22582,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -22594,7 +22594,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -22608,7 +22608,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -22622,17 +22622,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 442:115-442:131 -/
+    Source: 'e04/src/scalar.rs', lines 439:127-439:143 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 442:115-442:131 -/
+    Source: 'e04/src/scalar.rs', lines 439:127-439:143 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -22647,7 +22647,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 442:115-442:131 -/
+    Source: 'e04/src/scalar.rs', lines 439:127-439:143 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.closure)
@@ -22660,7 +22660,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 442:115-442:131 -/
+    Source: 'e04/src/scalar.rs', lines 439:127-439:143 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -22672,7 +22672,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 442:115-442:131 -/
+    Source: 'e04/src/scalar.rs', lines 439:127-439:143 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -22686,7 +22686,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 442:115-442:131 -/
+    Source: 'e04/src/scalar.rs', lines 439:127-439:143 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -22700,7 +22700,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52.call
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3)
@@ -22714,7 +22714,7 @@ def
   ok (c && b, tupled_args)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52.call_mut
   (state : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3)
@@ -22728,7 +22728,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52.call_once
   (c : scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3)
@@ -22741,7 +22741,7 @@ def
   ok p
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnOnce<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.Insts.CoreOpsFunctionFnOnceTupleScalar52PairBoolScalar52
@@ -22753,7 +22753,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::FnMut<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.Insts.CoreOpsFunctionFnMutTupleScalar52PairBoolScalar52
@@ -22767,7 +22767,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{impl core::ops::function::Fn<(e04::scalar::Scalar52,), (bool, e04::scalar::Scalar52)> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#3}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_3.Insts.CoreOpsFunctionFnTupleScalar52PairBoolScalar52
@@ -22781,17 +22781,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 306:18-306:33 -/
+    Source: 'e04/src/scalar.rs', lines 303:18-303:33 -/
 def
   scalar.Scalar52.__anodized_fn_requires_square_internal.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_square_internal.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 306:18-306:33 -/
+    Source: 'e04/src/scalar.rs', lines 303:18-303:33 -/
 def
   scalar.Scalar52.__anodized_fn_requires_square_internal.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_square_internal.closure)
@@ -22805,7 +22805,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 306:18-306:33 -/
+    Source: 'e04/src/scalar.rs', lines 303:18-303:33 -/
 def
   scalar.Scalar52.__anodized_fn_requires_square_internal.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_square_internal.closure)
@@ -22818,7 +22818,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 306:18-306:33 -/
+    Source: 'e04/src/scalar.rs', lines 303:18-303:33 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_square_internal.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -22829,7 +22829,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 306:18-306:33 -/
+    Source: 'e04/src/scalar.rs', lines 303:18-303:33 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_square_internal.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -22842,7 +22842,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 306:18-306:33 -/
+    Source: 'e04/src/scalar.rs', lines 303:18-303:33 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_square_internal.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -22855,7 +22855,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square_internal]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_requires_square_internal
   (a : scalar.Scalar52) : Result Bool := do
   let b ←
@@ -22865,7 +22865,7 @@ def scalar.Scalar52.__anodized_fn_requires_square_internal
   ok (true && b)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square_internal]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_square_internal
   (a : scalar.Scalar52) (__anodized_output : Array Std.U128 9#usize) :
   Result Bool
@@ -22885,24 +22885,24 @@ def scalar.Scalar52.__anodized_fn_ensures_square_internal
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#2}<'_0, '_1>}::call]:
-    Source: 'e04/src/scalar.rs', lines 387:53-387:102 -/
+    Source: 'e04/src/scalar.rs', lines 384:53-384:106 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_2.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_mul.closure_2) (_ : Unit) :
   Result Bool
   := do
   let (s, s1) := c
-  let i ← specs.scalar.value s
-  let i1 ← specs.scalar.value s1
+  let i ← scalar_model.value s
+  let i1 ← scalar_model.value s1
   let i2 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i i1
-  let i3 ← specs.radix
-  let i4 ← specs.l
+  let i3 ← model.radix
+  let i4 ← constants.l
   let i5 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i3 i4
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i2 i5
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#2}<'_0, '_1>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 387:53-387:102 -/
+    Source: 'e04/src/scalar.rs', lines 384:53-384:106 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_mul.closure_2) (_ : Unit) :
@@ -22914,7 +22914,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#2}<'_0, '_1>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 387:53-387:102 -/
+    Source: 'e04/src/scalar.rs', lines 384:53-384:106 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_mul.closure_2) (_ : Unit) :
@@ -22926,7 +22926,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 387:53-387:102 -/
+    Source: 'e04/src/scalar.rs', lines 384:53-384:106 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_2.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -22937,7 +22937,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 387:53-387:102 -/
+    Source: 'e04/src/scalar.rs', lines 384:53-384:106 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_2.Insts.CoreOpsFunctionFnMutTupleBool
@@ -22950,7 +22950,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#2}<'_0, '_1>}]
-    Source: 'e04/src/scalar.rs', lines 387:53-387:102 -/
+    Source: 'e04/src/scalar.rs', lines 384:53-384:106 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_2.Insts.CoreOpsFunctionFnTupleBool
@@ -22963,16 +22963,16 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 387:36-387:51 -/
+    Source: 'e04/src/scalar.rs', lines 384:36-384:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_mul.closure_1) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 387:36-387:51 -/
+    Source: 'e04/src/scalar.rs', lines 384:36-384:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_mul.closure_1) (_ : Unit) :
@@ -22984,7 +22984,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 387:36-387:51 -/
+    Source: 'e04/src/scalar.rs', lines 384:36-384:51 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_mul.closure_1) (_ : Unit) :
@@ -22996,7 +22996,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 387:36-387:51 -/
+    Source: 'e04/src/scalar.rs', lines 384:36-384:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -23007,7 +23007,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 387:36-387:51 -/
+    Source: 'e04/src/scalar.rs', lines 384:36-384:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -23020,7 +23020,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 387:36-387:51 -/
+    Source: 'e04/src/scalar.rs', lines 384:36-384:51 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -23033,16 +23033,16 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 387:19-387:34 -/
+    Source: 'e04/src/scalar.rs', lines 384:19-384:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_mul.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 387:19-387:34 -/
+    Source: 'e04/src/scalar.rs', lines 384:19-384:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_mul.closure) (_ : Unit) :
@@ -23054,7 +23054,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 387:19-387:34 -/
+    Source: 'e04/src/scalar.rs', lines 384:19-384:34 -/
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_mul.closure) (_ : Unit) :
@@ -23066,7 +23066,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 387:19-387:34 -/
+    Source: 'e04/src/scalar.rs', lines 384:19-384:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -23077,7 +23077,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 387:19-387:34 -/
+    Source: 'e04/src/scalar.rs', lines 384:19-384:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -23090,7 +23090,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 387:19-387:34 -/
+    Source: 'e04/src/scalar.rs', lines 384:19-384:34 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_mul.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -23103,7 +23103,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_requires_mul
   (a : scalar.Scalar52) (b : scalar.Scalar52) : Result Bool := do
   let b1 ←
@@ -23121,7 +23121,7 @@ def scalar.Scalar52.__anodized_fn_requires_mul
   ok (((true && b1) && b2) && b3)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_mul]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_mul
   (a : scalar.Scalar52) (b : scalar.Scalar52)
   (__anodized_output : scalar.Scalar52) :
@@ -23142,22 +23142,22 @@ def scalar.Scalar52.__anodized_fn_ensures_mul
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 399:39-399:94 -/
+    Source: 'e04/src/scalar.rs', lines 396:39-396:98 -/
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_square.closure_1) (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
+  let i ← scalar_model.value c
   let i1 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i i
-  let i2 ← specs.radix
-  let i3 ← specs.l
+  let i2 ← model.radix
+  let i3 ← constants.l
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i2 i3
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i1 i4
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 399:39-399:94 -/
+    Source: 'e04/src/scalar.rs', lines 396:39-396:98 -/
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_square.closure_1) (_ : Unit)
@@ -23170,7 +23170,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 399:39-399:94 -/
+    Source: 'e04/src/scalar.rs', lines 396:39-396:98 -/
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_square.closure_1) (_ : Unit) :
@@ -23182,7 +23182,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 399:39-399:94 -/
+    Source: 'e04/src/scalar.rs', lines 396:39-396:98 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -23193,7 +23193,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 399:39-399:94 -/
+    Source: 'e04/src/scalar.rs', lines 396:39-396:98 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -23206,7 +23206,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 399:39-399:94 -/
+    Source: 'e04/src/scalar.rs', lines 396:39-396:98 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -23219,16 +23219,16 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 399:19-399:37 -/
+    Source: 'e04/src/scalar.rs', lines 396:19-396:37 -/
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_square.closure) (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 399:19-399:37 -/
+    Source: 'e04/src/scalar.rs', lines 396:19-396:37 -/
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_square.closure) (_ : Unit) :
@@ -23240,7 +23240,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 399:19-399:37 -/
+    Source: 'e04/src/scalar.rs', lines 396:19-396:37 -/
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_square.closure) (_ : Unit) :
@@ -23252,7 +23252,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 399:19-399:37 -/
+    Source: 'e04/src/scalar.rs', lines 396:19-396:37 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -23263,7 +23263,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 399:19-399:37 -/
+    Source: 'e04/src/scalar.rs', lines 396:19-396:37 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -23276,7 +23276,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 399:19-399:37 -/
+    Source: 'e04/src/scalar.rs', lines 396:19-396:37 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_square.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -23289,7 +23289,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_requires_square
   (self : scalar.Scalar52) : Result Bool := do
   let b ←
@@ -23303,7 +23303,7 @@ def scalar.Scalar52.__anodized_fn_requires_square
   ok ((true && b) && b1)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_square
   (self : scalar.Scalar52) (__anodized_output : scalar.Scalar52) :
   Result Bool
@@ -23323,23 +23323,23 @@ def scalar.Scalar52.__anodized_fn_ensures_square
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure#1}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 420:39-420:94 -/
+    Source: 'e04/src/scalar.rs', lines 417:39-417:98 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1)
   (_ : Unit) :
   Result Bool
   := do
-  let i ← specs.scalar.value c
+  let i ← scalar_model.value c
   let i1 ← anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i i
-  let i2 ← specs.radix
-  let i3 ← specs.l
+  let i2 ← model.radix
+  let i3 ← constants.l
   let i4 ←
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i2 i3
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i1 i4
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure#1}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 420:39-420:94 -/
+    Source: 'e04/src/scalar.rs', lines 417:39-417:98 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1)
@@ -23353,7 +23353,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure#1}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 420:39-420:94 -/
+    Source: 'e04/src/scalar.rs', lines 417:39-417:98 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1)
@@ -23366,7 +23366,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 420:39-420:94 -/
+    Source: 'e04/src/scalar.rs', lines 417:39-417:98 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -23378,7 +23378,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 420:39-420:94 -/
+    Source: 'e04/src/scalar.rs', lines 417:39-417:98 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1.Insts.CoreOpsFunctionFnMutTupleBool
@@ -23392,7 +23392,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure#1}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 420:39-420:94 -/
+    Source: 'e04/src/scalar.rs', lines 417:39-417:98 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1.Insts.CoreOpsFunctionFnTupleBool
@@ -23406,17 +23406,17 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 420:19-420:37 -/
+    Source: 'e04/src/scalar.rs', lines 417:19-417:37 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 420:19-420:37 -/
+    Source: 'e04/src/scalar.rs', lines 417:19-417:37 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure)
@@ -23430,7 +23430,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 420:19-420:37 -/
+    Source: 'e04/src/scalar.rs', lines 417:19-417:37 -/
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure)
@@ -23443,7 +23443,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 420:19-420:37 -/
+    Source: 'e04/src/scalar.rs', lines 417:19-417:37 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -23455,7 +23455,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 420:19-420:37 -/
+    Source: 'e04/src/scalar.rs', lines 417:19-417:37 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -23469,7 +23469,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 420:19-420:37 -/
+    Source: 'e04/src/scalar.rs', lines 417:19-417:37 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -23483,7 +23483,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_requires_montgomery_square
   (self : scalar.Scalar52) : Result Bool := do
   let b ←
@@ -23497,7 +23497,7 @@ def scalar.Scalar52.__anodized_fn_requires_montgomery_square
   ok ((true && b) && b1)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_montgomery_square
   (self : scalar.Scalar52) (__anodized_output : scalar.Scalar52) :
   Result Bool
@@ -23521,17 +23521,17 @@ def scalar.Scalar52.__anodized_fn_ensures_montgomery_square
   ok __anodized_post2
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 430:18-430:36 -/
+    Source: 'e04/src/scalar.rs', lines 427:18-427:36 -/
 def
   scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure) 
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 430:18-430:36 -/
+    Source: 'e04/src/scalar.rs', lines 427:18-427:36 -/
 def
   scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure)
@@ -23544,7 +23544,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 430:18-430:36 -/
+    Source: 'e04/src/scalar.rs', lines 427:18-427:36 -/
 def
   scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure) 
@@ -23557,7 +23557,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 430:18-430:36 -/
+    Source: 'e04/src/scalar.rs', lines 427:18-427:36 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -23568,7 +23568,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 430:18-430:36 -/
+    Source: 'e04/src/scalar.rs', lines 427:18-427:36 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -23581,7 +23581,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 430:18-430:36 -/
+    Source: 'e04/src/scalar.rs', lines 427:18-427:36 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -23594,7 +23594,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_requires_as_montgomery
   (self : scalar.Scalar52) : Result Bool := do
   let b ←
@@ -23604,7 +23604,7 @@ def scalar.Scalar52.__anodized_fn_requires_as_montgomery
   ok (true && b)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_as_montgomery
   (self : scalar.Scalar52) (__anodized_output : scalar.Scalar52) :
   Result Bool
@@ -23624,17 +23624,17 @@ def scalar.Scalar52.__anodized_fn_ensures_as_montgomery
   ok __anodized_post1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 441:18-441:36 -/
+    Source: 'e04/src/scalar.rs', lines 438:18-438:36 -/
 def
   scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure)
   (_ : Unit) :
   Result Bool
   := do
-  specs.scalar.limbs_lt c 52#u32
+  scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 441:18-441:36 -/
+    Source: 'e04/src/scalar.rs', lines 438:18-438:36 -/
 def
   scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure)
@@ -23648,7 +23648,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 441:18-441:36 -/
+    Source: 'e04/src/scalar.rs', lines 438:18-438:36 -/
 def
   scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure)
@@ -23661,7 +23661,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 441:18-441:36 -/
+    Source: 'e04/src/scalar.rs', lines 438:18-438:36 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -23672,7 +23672,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 441:18-441:36 -/
+    Source: 'e04/src/scalar.rs', lines 438:18-438:36 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -23685,7 +23685,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 441:18-441:36 -/
+    Source: 'e04/src/scalar.rs', lines 438:18-438:36 -/
 @[reducible]
 def
   scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -23698,7 +23698,7 @@ def
 }
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_requires_from_montgomery
   (self : scalar.Scalar52) : Result Bool := do
   let b ←
@@ -23708,7 +23708,7 @@ def scalar.Scalar52.__anodized_fn_requires_from_montgomery
   ok (true && b)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def scalar.Scalar52.__anodized_fn_ensures_from_montgomery
   (self : scalar.Scalar52) (__anodized_output : scalar.Scalar52) :
   Result Bool
@@ -23732,14 +23732,14 @@ def scalar.Scalar52.__anodized_fn_ensures_from_montgomery
   ok __anodized_post2
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_montgomery::{impl core::ops::function::Fn<(), bool> for e04::scalar::{e04::scalar::Scalar52}::from_montgomery::{closure}}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.from_montgomery.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.Scalar52.from_montgomery.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_montgomery::{impl core::ops::function::Fn<(), ()> for e04::scalar::{e04::scalar::Scalar52}::from_montgomery::{closure#1}}::call]:
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 def
   scalar.Scalar52.from_montgomery.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.Scalar52.from_montgomery.closure_1) (_ : Unit) :
@@ -23748,54 +23748,54 @@ def
   ok ()
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_mul_internal]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_mul_internal : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_square_internal]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_square_internal : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_montgomery_reduce]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_montgomery_reduce : Std.U32 :=
   0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_mul]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_mul : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_square]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_square : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_montgomery_mul]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_montgomery_mul : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_montgomery_square]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_montgomery_square : Std.U32 :=
   0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_as_montgomery]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_as_montgomery : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_qualifiers_from_montgomery]
-    Source: 'e04/src/scalar.rs', lines 278:0-278:7 -/
+    Source: 'e04/src/scalar.rs', lines 275:0-275:7 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.__anodized_fn_qualifiers_from_montgomery : Std.U32 := 0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::square_internal]:
-    Source: 'e04/src/scalar.rs', lines 310:4-329:5 -/
+    Source: 'e04/src/scalar.rs', lines 307:4-326:5 -/
 def scalar.Scalar52.square_internal
   (a : scalar.Scalar52) : Result (Array Std.U128 9#usize) := do
   let i ← scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index a 0#usize
@@ -23835,21 +23835,21 @@ def scalar.Scalar52.square_internal
   ok (Array.make 9#usize [ i8, i10, i13, i17, i23, i27, i30, i32, i33 ])
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_qualifiers_part1]
-    Source: 'e04/src/scalar.rs', lines 341:8-347:10 -/
+    Source: 'e04/src/scalar.rs', lines 338:8-344:10 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.montgomery_reduce.__anodized_fn_qualifiers_part1
   : Std.U32 :=
   0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_qualifiers_part2]
-    Source: 'e04/src/scalar.rs', lines 354:8-357:11 -/
+    Source: 'e04/src/scalar.rs', lines 351:8-354:11 -/
 @[global_simps, irreducible]
 def scalar.Scalar52.montgomery_reduce.__anodized_fn_qualifiers_part2
   : Std.U32 :=
   0#u32
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::mul]:
-    Source: 'e04/src/scalar.rs', lines 390:4-393:5
+    Source: 'e04/src/scalar.rs', lines 387:4-390:5
     Visibility: public -/
 def scalar.Scalar52.mul
   (a : scalar.Scalar52) (b : scalar.Scalar52) : Result scalar.Scalar52 := do
@@ -23859,7 +23859,7 @@ def scalar.Scalar52.mul
   scalar.Scalar52.montgomery_reduce a2
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::square]:
-    Source: 'e04/src/scalar.rs', lines 402:4-405:5
+    Source: 'e04/src/scalar.rs', lines 399:4-402:5
     Visibility: public -/
 def scalar.Scalar52.square
   (self : scalar.Scalar52) : Result scalar.Scalar52 := do
@@ -23869,7 +23869,7 @@ def scalar.Scalar52.square
   scalar.Scalar52.montgomery_reduce a1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_square]:
-    Source: 'e04/src/scalar.rs', lines 423:4-425:5
+    Source: 'e04/src/scalar.rs', lines 420:4-422:5
     Visibility: public -/
 def scalar.Scalar52.montgomery_square
   (self : scalar.Scalar52) : Result scalar.Scalar52 := do
@@ -23877,14 +23877,14 @@ def scalar.Scalar52.montgomery_square
   scalar.Scalar52.montgomery_reduce a
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::as_montgomery]:
-    Source: 'e04/src/scalar.rs', lines 433:4-435:5
+    Source: 'e04/src/scalar.rs', lines 430:4-432:5
     Visibility: public -/
 def scalar.Scalar52.as_montgomery
   (self : scalar.Scalar52) : Result scalar.Scalar52 := do
   scalar.Scalar52.montgomery_mul self constants.RR
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_montgomery]: loop body 0:
-    Source: 'e04/src/scalar.rs', lines 278:0-448:9
+    Source: 'e04/src/scalar.rs', lines 275:0-445:9
     Visibility: public -/
 @[rust_loop_body]
 def scalar.Scalar52.from_montgomery_loop.body
@@ -23904,7 +23904,7 @@ def scalar.Scalar52.from_montgomery_loop.body
     ok (cont (iter1, a))
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_montgomery]: loop 0:
-    Source: 'e04/src/scalar.rs', lines 278:0-448:9
+    Source: 'e04/src/scalar.rs', lines 275:0-445:9
     Visibility: public -/
 @[rust_loop]
 def scalar.Scalar52.from_montgomery_loop
@@ -23918,7 +23918,7 @@ def scalar.Scalar52.from_montgomery_loop
     (iter, limbs)
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::from_montgomery]:
-    Source: 'e04/src/scalar.rs', lines 444:4-450:5
+    Source: 'e04/src/scalar.rs', lines 441:4-447:5
     Visibility: public -/
 def scalar.Scalar52.from_montgomery
   (self : scalar.Scalar52) : Result scalar.Scalar52 := do

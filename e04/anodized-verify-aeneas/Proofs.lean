@@ -47,7 +47,7 @@ run_cmd
   elabCommand (← `(attribute [local step_simps] $ids:ident*))
 
 attribute [local step_simps] e04.anodized.__.eval e04.anodized.__.eval_once e04.anodized.__.apply_keep
-  specs.field.value specs.scalar.value specs.field.limbs_lt specs.scalar.limbs_lt
+  field_model.value scalar_model.value field_model.limbs_lt scalar_model.limbs_lt
 
 -- The complete, independently stated types are checked in Obligations.lean.
 open Lean in
@@ -288,7 +288,7 @@ theorem fn_pre_implies_post_scalar_zero : contract scalar.zero := by
   simp only [Std.WP.spec_ok]
   check_contract
 
-attribute [local step_simps] specs.field.same
+attribute [local step_simps] field_model.same
 
 local macro "check_choice" : tactic => `(tactic|(
   rw [eq_ok_iff]

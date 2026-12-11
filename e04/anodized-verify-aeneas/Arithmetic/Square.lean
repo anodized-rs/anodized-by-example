@@ -10,7 +10,7 @@ namespace e04.field.FieldElement51
 @[step]
 theorem square_spec (self : FieldElement51) (hself : self.LimbsLt 54) :
     square self ⦃ (r : FieldElement51) =>
-      r.asNat % p = self.asNat ^ 2 % p ∧ r.LimbsLt 52 ⦄ := by
+      r.asNat % curve25519.p = self.asNat ^ 2 % curve25519.p ∧ r.LimbsLt 52 ⦄ := by
   unfold square
   step*
 end e04.field.FieldElement51

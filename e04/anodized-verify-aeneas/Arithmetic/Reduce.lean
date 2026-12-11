@@ -28,7 +28,7 @@ multiplied by `19 = 2^255 - p`, so `p` is subtracted `a₄ / 2^51` times. -/
 private theorem reduce_asNat_add (a₀ a₁ a₂ a₃ a₄ : ℕ) :
     (a₀ % 2 ^ 51 + 19 * (a₄ / 2 ^ 51) + 2 ^ 51 * (a₁ % 2 ^ 51 + a₀ / 2 ^ 51)
       + 2 ^ 102 * (a₂ % 2 ^ 51 + a₁ / 2 ^ 51) + 2 ^ 153 * (a₃ % 2 ^ 51 + a₂ / 2 ^ 51)
-      + 2 ^ 204 * (a₄ % 2 ^ 51 + a₃ / 2 ^ 51)) + p * (a₄ / 2 ^ 51)
+      + 2 ^ 204 * (a₄ % 2 ^ 51 + a₃ / 2 ^ 51)) + curve25519.p * (a₄ / 2 ^ 51)
       = a₀ + 2 ^ 51 * a₁ + 2 ^ 102 * a₂ + 2 ^ 153 * a₃ + 2 ^ 204 * a₄ := by
   have h₀ := Nat.div_add_mod a₀ (2 ^ 51)
   have h₁ := Nat.div_add_mod a₁ (2 ^ 51)
@@ -44,7 +44,7 @@ private theorem reduce_asNat_add (a₀ a₁ a₂ a₃ a₄ : ℕ) :
 private theorem asNat_lt_two_mul_p {r₀ r₁ r₂ r₃ r₄ : ℕ} (h₀ : r₀ < 2 ^ 51 + 2 ^ 18)
     (h₁ : r₁ < 2 ^ 51 + 2 ^ 18) (h₂ : r₂ < 2 ^ 51 + 2 ^ 18) (h₃ : r₃ < 2 ^ 51 + 2 ^ 18)
     (h₄ : r₄ < 2 ^ 51 + 2 ^ 18) :
-    r₀ + 2 ^ 51 * r₁ + 2 ^ 102 * r₂ + 2 ^ 153 * r₃ + 2 ^ 204 * r₄ < 2 * p := by
+    r₀ + 2 ^ 51 * r₁ + 2 ^ 102 * r₂ + 2 ^ 153 * r₃ + 2 ^ 204 * r₄ < 2 * curve25519.p := by
   have hp := p_add_nineteen
   omega
 
@@ -85,7 +85,7 @@ private theorem reduce.carry_spec (c0 c1 c2 c3 c4 : U64) (limbs5 : Array U64 5#u
 `2^51 + 2^18`. `reduce_spec` follows from this. -/
 private theorem reduce_exact_spec (limbs : Array U64 5#usize) :
     reduce limbs ⦃ (r : FieldElement51) =>
-      r.asNat + p * (limbs[4]!.val / 2 ^ 51) = FieldElement51.asNat limbs ∧
+      r.asNat + curve25519.p * (limbs[4]!.val / 2 ^ 51) = FieldElement51.asNat limbs ∧
       ∀ i : ℕ, i < 5 → r[i]!.val < 2 ^ 51 + 2 ^ 18 ⦄ := by
   rw [reduce_eq]
   step*
@@ -96,8 +96,8 @@ private theorem reduce_exact_spec (limbs : Array U64 5#usize) :
 @[step]
 theorem reduce_spec (limbs : Array U64 5#usize) :
     reduce limbs ⦃ (r : FieldElement51) =>
-      r.asNat % p = FieldElement51.asNat limbs % p ∧ r.LimbsLt 52 ∧
-      r.asNat < 2 * p ⦄ := by
+      r.asNat % curve25519.p = FieldElement51.asNat limbs % curve25519.p ∧ r.LimbsLt 52 ∧
+      r.asNat < 2 * curve25519.p ⦄ := by
   step with reduce_exact_spec
   refine ⟨by grind [Nat.add_mul_mod_self_left], by grind, ?_⟩
   rw [asNat_eq]

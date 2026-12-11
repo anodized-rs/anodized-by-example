@@ -11,7 +11,7 @@ namespace e04.field
 theorem mul_assign_spec (self rhs : FieldElement51)
     (hself : self.LimbsLt 54) (hrhs : rhs.LimbsLt 54) :
     mul_assign self rhs ⦃ (r : FieldElement51) =>
-      r.asNat % p = self.asNat * rhs.asNat % p ∧ r.LimbsLt 52 ⦄ := by
+      r.asNat % curve25519.p = self.asNat * rhs.asNat % curve25519.p ∧ r.LimbsLt 52 ⦄ := by
   unfold mul_assign
   step*
 end e04.field

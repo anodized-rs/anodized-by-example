@@ -29,7 +29,7 @@ private theorem sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut_spe
 theorem sub_spec (self rhs : FieldElement51)
     (hself : self.LimbsLt 54) (hrhs : rhs.LimbsLt 54) :
     sub self rhs ⦃ (r : FieldElement51) =>
-      (r.asNat + rhs.asNat) % p = self.asNat % p ∧ r.LimbsLt 52 ⦄ := by
+      (r.asNat + rhs.asNat) % curve25519.p = self.asNat % curve25519.p ∧ r.LimbsLt 52 ⦄ := by
   unfold sub
   apply spec_bind (core.array.from_fn.spec 5#usize _ (self, rhs) (fun _ c => c = (self, rhs))
     (fun i x => x.val + rhs[i]!.val = self[i]!.val + SIXTEEN_P[i]!.val) rfl

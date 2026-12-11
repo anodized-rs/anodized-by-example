@@ -42,13 +42,13 @@ theorem mul_coeffs_mod_p {a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 c0 c1 c2 c3 c4 : ℕ}
     (hc2 : c2 = a2 * b0 + a1 * b1 + a0 * b2 + 19 * (a4 * b3 + a3 * b4))
     (hc3 : c3 = a3 * b0 + a2 * b1 + a1 * b2 + a0 * b3 + 19 * (a4 * b4))
     (hc4 : c4 = a4 * b0 + a3 * b1 + a2 * b2 + a1 * b3 + a0 * b4) :
-    (c0 + 2 ^ 51 * c1 + 2 ^ 102 * c2 + 2 ^ 153 * c3 + 2 ^ 204 * c4) % p =
+    (c0 + 2 ^ 51 * c1 + 2 ^ 102 * c2 + 2 ^ 153 * c3 + 2 ^ 204 * c4) % curve25519.p =
       (a0 + 2 ^ 51 * a1 + 2 ^ 102 * a2 + 2 ^ 153 * a3 + 2 ^ 204 * a4) *
-        (b0 + 2 ^ 51 * b1 + 2 ^ 102 * b2 + 2 ^ 153 * b3 + 2 ^ 204 * b4) % p := by
+        (b0 + 2 ^ 51 * b1 + 2 ^ 102 * b2 + 2 ^ 153 * b3 + 2 ^ 204 * b4) % curve25519.p := by
   subst hc0 hc1 hc2 hc3 hc4
   rw [← ZMod.natCast_eq_natCast_iff']
   push_cast
-  linear_combination (-(a4 * b1 + a3 * b2 + a2 * b3 + a1 * b4 : ZMod p)
+  linear_combination (-(a4 * b1 + a3 * b2 + a2 * b3 + a1 * b4 : ZMod curve25519.p)
     - 2 ^ 51 * (a4 * b2 + a3 * b3 + a2 * b4) - 2 ^ 102 * (a4 * b3 + a3 * b4)
     - 2 ^ 153 * (a4 * b4)) * two_pow_255_eq_nineteen
 
@@ -59,15 +59,15 @@ private theorem carry_mod_p {c0 c1 c2 c3 c4 l0 l1 l2 l3 l4 q0 q1 q2 q3 q4 r0 r1 
     (h0 : c0 = l0 + 2 ^ 51 * q0) (h1 : c1 + q0 = l1 + 2 ^ 51 * q1)
     (h2 : c2 + q1 = l2 + 2 ^ 51 * q2) (h3 : c3 + q2 = l3 + 2 ^ 51 * q3)
     (h4 : c4 + q3 = l4 + 2 ^ 51 * q4) (hr : r0 + 2 ^ 51 * r1 = l0 + 19 * q4 + 2 ^ 51 * l1) :
-    (r0 + 2 ^ 51 * r1 + 2 ^ 102 * l2 + 2 ^ 153 * l3 + 2 ^ 204 * l4) % p =
-      (c0 + 2 ^ 51 * c1 + 2 ^ 102 * c2 + 2 ^ 153 * c3 + 2 ^ 204 * c4) % p := by
+    (r0 + 2 ^ 51 * r1 + 2 ^ 102 * l2 + 2 ^ 153 * l3 + 2 ^ 204 * l4) % curve25519.p =
+      (c0 + 2 ^ 51 * c1 + 2 ^ 102 * c2 + 2 ^ 153 * c3 + 2 ^ 204 * c4) % curve25519.p := by
   rw [← ZMod.natCast_eq_natCast_iff']
   have h255 := two_pow_255_eq_nineteen
   push_cast
-  apply_fun ((↑) : ℕ → ZMod p) at h0 h1 h2 h3 h4 hr
+  apply_fun ((↑) : ℕ → ZMod curve25519.p) at h0 h1 h2 h3 h4 hr
   push_cast at h0 h1 h2 h3 h4 hr
   linear_combination hr - h0 - 2 ^ 51 * h1 - 2 ^ 102 * h2 - 2 ^ 153 * h3 - 2 ^ 204 * h4
-    - (q4 : ZMod p) * h255
+    - (q4 : ZMod curve25519.p) * h255
 
 /-- The carry chain of `mul` and `square_limbs` in closed form: the coefficients `c_i` are carried
 into 51-bit limbs `r_2, r_3, r_4`, and the final carry is folded back with weight `19` into
@@ -78,8 +78,8 @@ private theorem carryChain_mod_p (c0 c1 c2 c3 c4 : ℕ) {r0 r1 r2 r3 r4 : ℕ}
     (hr4 : r4 = (c4 + (c3 + (c2 + (c1 + c0 / 2 ^ 51) / 2 ^ 51) / 2 ^ 51) / 2 ^ 51) % 2 ^ 51)
     (hr : r0 + 2 ^ 51 * r1 = c0 % 2 ^ 51 + 2 ^ 51 * ((c1 + c0 / 2 ^ 51) % 2 ^ 51) +
       19 * ((c4 + (c3 + (c2 + (c1 + c0 / 2 ^ 51) / 2 ^ 51) / 2 ^ 51) / 2 ^ 51) / 2 ^ 51)) :
-    (r0 + 2 ^ 51 * r1 + 2 ^ 102 * r2 + 2 ^ 153 * r3 + 2 ^ 204 * r4) % p =
-      (c0 + 2 ^ 51 * c1 + 2 ^ 102 * c2 + 2 ^ 153 * c3 + 2 ^ 204 * c4) % p := by
+    (r0 + 2 ^ 51 * r1 + 2 ^ 102 * r2 + 2 ^ 153 * r3 + 2 ^ 204 * r4) % curve25519.p =
+      (c0 + 2 ^ 51 * c1 + 2 ^ 102 * c2 + 2 ^ 153 * c3 + 2 ^ 204 * c4) % curve25519.p := by
   subst hr2 hr3 hr4
   set t1 := c1 + c0 / 2 ^ 51
   set t2 := c2 + t1 / 2 ^ 51
@@ -213,8 +213,8 @@ theorem carryChain_spec (low_51_bit_mask : Result U64) (a : Array U64 5#usize)
     (hc0 : c0.val < 77 * 2 ^ 108) (hc1 : c1.val < 77 * 2 ^ 108) (hc2 : c2.val < 77 * 2 ^ 108)
     (hc3 : c3.val < 77 * 2 ^ 108) (hc4 : c4.val < 5 * 2 ^ 108) :
     carryChain low_51_bit_mask a c0 c1 c2 c3 c4 ⦃ (r : Array U64 5#usize) =>
-      Array.asNat 51 r % p =
-        (c0.val + 2 ^ 51 * c1.val + 2 ^ 102 * c2.val + 2 ^ 153 * c3.val + 2 ^ 204 * c4.val) % p ∧
+      Array.asNat 51 r % curve25519.p =
+        (c0.val + 2 ^ 51 * c1.val + 2 ^ 102 * c2.val + 2 ^ 153 * c3.val + 2 ^ 204 * c4.val) % curve25519.p ∧
       FieldElement51.LimbsLt 52 r ⦄ := by
   unfold carryChain
   step

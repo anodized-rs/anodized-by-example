@@ -64,7 +64,7 @@ private theorem square2_loop_spec (iter : core.slice.iter.IterMut U64)
 @[step]
 theorem square2_spec (self : FieldElement51) (hself : self.LimbsLt 54) :
     square2 self ⦃ (r : FieldElement51) =>
-      r.asNat % p = 2 * self.asNat ^ 2 % p ∧ r.LimbsLt 53 ⦄ := by
+      r.asNat % curve25519.p = 2 * self.asNat ^ 2 % curve25519.p ∧ r.LimbsLt 53 ⦄ := by
   unfold square2
   step as ⟨sq, hsq, hsq_lt⟩
   step as ⟨it, back, hit, hi0, hback⟩

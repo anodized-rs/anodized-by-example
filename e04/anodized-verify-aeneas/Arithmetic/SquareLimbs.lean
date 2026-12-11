@@ -34,8 +34,8 @@ private theorem square_limbs.carry_spec (a : Array U64 5#usize) (c0 c1 c2 c3 c4 
     (hc0 : c0.val < 77 * 2 ^ 108) (hc1 : c1.val < 77 * 2 ^ 108) (hc2 : c2.val < 77 * 2 ^ 108)
     (hc3 : c3.val < 77 * 2 ^ 108) (hc4 : c4.val < 5 * 2 ^ 108) :
     square_limbs.carry a c0 c1 c2 c3 c4 ⦃ (r : Array U64 5#usize) =>
-      FieldElement51.asNat r % p =
-        (c0.val + 2 ^ 51 * c1.val + 2 ^ 102 * c2.val + 2 ^ 153 * c3.val + 2 ^ 204 * c4.val) % p ∧
+      FieldElement51.asNat r % curve25519.p =
+        (c0.val + 2 ^ 51 * c1.val + 2 ^ 102 * c2.val + 2 ^ 153 * c3.val + 2 ^ 204 * c4.val) % curve25519.p ∧
       FieldElement51.LimbsLt 52 r ⦄ := by
   have h : square_limbs.carry a c0 c1 c2 c3 c4 =
       carryChain square_limbs.LOW_51_BIT_MASK a c0 c1 c2 c3 c4 := by
@@ -68,8 +68,8 @@ private theorem square_coeffs_mod_p {a0 a1 a2 a3 a4 c0 c1 c2 c3 c4 : ℕ}
     (hc2 : c2 = a1 * a1 + 2 * (a0 * a2 + a4 * (19 * a3)))
     (hc3 : c3 = a4 * (19 * a4) + 2 * (a0 * a3 + a1 * a2))
     (hc4 : c4 = a2 * a2 + 2 * (a0 * a4 + a1 * a3)) :
-    (c0 + 2 ^ 51 * c1 + 2 ^ 102 * c2 + 2 ^ 153 * c3 + 2 ^ 204 * c4) % p =
-      (a0 + 2 ^ 51 * a1 + 2 ^ 102 * a2 + 2 ^ 153 * a3 + 2 ^ 204 * a4) ^ 2 % p := by
+    (c0 + 2 ^ 51 * c1 + 2 ^ 102 * c2 + 2 ^ 153 * c3 + 2 ^ 204 * c4) % curve25519.p =
+      (a0 + 2 ^ 51 * a1 + 2 ^ 102 * a2 + 2 ^ 153 * a3 + 2 ^ 204 * a4) ^ 2 % curve25519.p := by
   rw [sq]
   exact mul_coeffs_mod_p (by rw [hc0]; ring) (by rw [hc1]; ring) (by rw [hc2]; ring)
     (by rw [hc3]; ring) (by rw [hc4]; ring)
@@ -100,7 +100,7 @@ private theorem square_limbs.prod_spec (a : Array U64 5#usize)
 @[step]
 theorem square_limbs_spec (a : Array U64 5#usize) (ha : FieldElement51.LimbsLt 54 a) :
     square_limbs a ⦃ (r : Array U64 5#usize) =>
-      FieldElement51.asNat r % p = FieldElement51.asNat a ^ 2 % p ∧
+      FieldElement51.asNat r % curve25519.p = FieldElement51.asNat a ^ 2 % curve25519.p ∧
       FieldElement51.LimbsLt 52 r ⦄ := by
   rw [square_limbs_eq]
   step*

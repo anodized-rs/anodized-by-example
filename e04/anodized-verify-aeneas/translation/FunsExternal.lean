@@ -99,6 +99,17 @@ axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
     Bool
 
+/-- [anodized_logic::arithmetic::{impl core::ops::arith::Sub<i32, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::sub]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 84:12-84:60; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 15:0-15:28
+    Name pattern: [anodized_logic::arithmetic::{core::ops::arith::Sub<anodized_logic::arithmetic::int, i32, anodized_logic::arithmetic::int>}::sub]
+    Visibility: public -/
+@[rust_fun
+  "anodized_logic::arithmetic::{core::ops::arith::Sub<anodized_logic::arithmetic::int, i32, anodized_logic::arithmetic::int>}::sub"]
+axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithSubI32int.sub
+  :
+  anodized_logic.arithmetic.int → Std.I32 → Result
+    anodized_logic.arithmetic.int
+
 /-- [anodized_logic::arithmetic::{impl core::convert::From<i32> for anodized_logic::arithmetic::int}::from]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 11:12-11:36; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 15:0-15:28
     Name pattern: [anodized_logic::arithmetic::{core::convert::From<anodized_logic::arithmetic::int, i32>}::from]
@@ -115,17 +126,6 @@ axiom anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from
 @[rust_fun
   "anodized_logic::arithmetic::{core::ops::arith::MulAssign<anodized_logic::arithmetic::int, i32>}::mul_assign"]
 axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssignI32.mul_assign
-  :
-  anodized_logic.arithmetic.int → Std.I32 → Result
-    anodized_logic.arithmetic.int
-
-/-- [anodized_logic::arithmetic::{impl core::ops::arith::Sub<i32, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::sub]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic/interop.rs', lines 84:12-84:60; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 15:0-15:28
-    Name pattern: [anodized_logic::arithmetic::{core::ops::arith::Sub<anodized_logic::arithmetic::int, i32, anodized_logic::arithmetic::int>}::sub]
-    Visibility: public -/
-@[rust_fun
-  "anodized_logic::arithmetic::{core::ops::arith::Sub<anodized_logic::arithmetic::int, i32, anodized_logic::arithmetic::int>}::sub"]
-axiom anodized_logic.arithmetic.int.Insts.CoreOpsArithSubI32int.sub
   :
   anodized_logic.arithmetic.int → Std.I32 → Result
     anodized_logic.arithmetic.int

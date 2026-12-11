@@ -238,17 +238,17 @@ private theorem to_bytes.carry_spec (fe : FieldElement51) (i q : U64) (hi : i.va
 
 /-- Adding `19 q` with `q = ⌊(x + 19) / 2^255⌋` and reducing modulo `2^255` reduces `x < 2 p`
 modulo `p`. -/
-private theorem canonical_mod (x : ℕ) (hx : x < 2 * p) :
-    (x + 19 * ((x + 19) / 2 ^ 255)) % 2 ^ 255 = x % p := by
+private theorem canonical_mod (x : ℕ) (hx : x < 2 * curve25519.p) :
+    (x + 19 * ((x + 19) / 2 ^ 255)) % 2 ^ 255 = x % curve25519.p := by
   have hp := p_add_nineteen
   by_cases h : x + 19 < 2 ^ 255
-  · have hxp : x < p := by scalar_tac
+  · have hxp : x < curve25519.p := by scalar_tac
     rw [Nat.div_eq_of_lt h, Nat.mul_zero, Nat.add_zero, Nat.mod_eq_of_lt (by scalar_tac),
       Nat.mod_eq_of_lt hxp]
-  · obtain ⟨y, rfl⟩ := Nat.exists_eq_add_of_le (show p ≤ x by scalar_tac)
-    have hy : y < p := by scalar_tac
+  · obtain ⟨y, rfl⟩ := Nat.exists_eq_add_of_le (show curve25519.p ≤ x by scalar_tac)
+    have hy : y < curve25519.p := by scalar_tac
     rw [Nat.div_eq_of_lt_le (k := 1) (by scalar_tac) (by scalar_tac), Nat.mul_one,
-      show p + y + 19 = y + 2 ^ 255 by scalar_tac, Nat.add_mod_right,
+      show curve25519.p + y + 19 = y + 2 ^ 255 by scalar_tac, Nat.add_mod_right,
       Nat.mod_eq_of_lt (by scalar_tac),
       Nat.add_mod_left, Nat.mod_eq_of_lt hy]
 
@@ -256,7 +256,7 @@ open scoped Helpers.IndexStep Helpers.UpdateStep in
 @[step]
 theorem to_bytes_spec (self : FieldElement51) :
     to_bytes self ⦃ (r : Array U8 32#usize) =>
-      r.asNat 8 = self.asNat % p ⦄ := by
+      r.asNat 8 = self.asNat % curve25519.p ⦄ := by
   rw [to_bytes_eq]
   step as ⟨fe, hfe_mod, hfe, hfe_lt⟩
   step as ⟨i, hi⟩

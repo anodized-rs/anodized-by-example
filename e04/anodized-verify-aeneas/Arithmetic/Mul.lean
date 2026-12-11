@@ -32,8 +32,8 @@ private theorem mul.carry_spec (c0 c1 c2 c3 c4 : U128) (out : Array U64 5#usize)
     (hc0 : c0.val < 77 * 2 ^ 108) (hc1 : c1.val < 77 * 2 ^ 108) (hc2 : c2.val < 77 * 2 ^ 108)
     (hc3 : c3.val < 77 * 2 ^ 108) (hc4 : c4.val < 5 * 2 ^ 108) :
     mul.carry c0 c1 c2 c3 c4 out ⦃ (r : FieldElement51) =>
-      r.asNat % p =
-        (c0.val + 2 ^ 51 * c1.val + 2 ^ 102 * c2.val + 2 ^ 153 * c3.val + 2 ^ 204 * c4.val) % p ∧
+      r.asNat % curve25519.p =
+        (c0.val + 2 ^ 51 * c1.val + 2 ^ 102 * c2.val + 2 ^ 153 * c3.val + 2 ^ 204 * c4.val) % curve25519.p ∧
       r.LimbsLt 52 ⦄ := by
   have h : mul.carry c0 c1 c2 c3 c4 out = carryChain mul.LOW_51_BIT_MASK out c0 c1 c2 c3 c4 := by
     simp only [mul.carry, carryChain, carryAdd, lowLimb, carryOut, carryFold, Std.bind_assoc,
@@ -93,7 +93,7 @@ private theorem mul.prod_spec (self rhs : FieldElement51)
 theorem mul_spec (self rhs : FieldElement51)
     (hself : self.LimbsLt 54) (hrhs : rhs.LimbsLt 54) :
     mul self rhs ⦃ (r : FieldElement51) =>
-      r.asNat % p = self.asNat * rhs.asNat % p ∧ r.LimbsLt 52 ⦄ := by
+      r.asNat % curve25519.p = self.asNat * rhs.asNat % curve25519.p ∧ r.LimbsLt 52 ⦄ := by
   rw [mul_eq]
   step*
   refine ⟨?_, by assumption⟩

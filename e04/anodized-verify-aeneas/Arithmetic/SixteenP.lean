@@ -7,7 +7,7 @@ open e04.field (FieldElement51)
 
 namespace e04.field
 theorem SIXTEEN_P_spec :
-    FieldElement51.asNat SIXTEEN_P = 16 * p ∧
+    FieldElement51.asNat SIXTEEN_P = 16 * curve25519.p ∧
       (∀ i : ℕ, i < 5 → 2 ^ 55 ≤ SIXTEEN_P[i]!.val + 304) ∧
         FieldElement51.LimbsLt 55 SIXTEEN_P := by
   unfold SIXTEEN_P

@@ -11,18 +11,18 @@ namespace e04.field.FieldElement51
 private theorem pow2k_loop_spec (k : U32) (a : Array U64 5#usize) (hk : 0 < k.val)
     (ha : FieldElement51.LimbsLt 54 a) :
     pow2k_loop k a ⦃ (r : Array U64 5#usize) =>
-      FieldElement51.asNat r % p = FieldElement51.asNat a ^ 2 ^ k.val % p ∧
+      FieldElement51.asNat r % curve25519.p = FieldElement51.asNat a ^ 2 ^ k.val % curve25519.p ∧
       FieldElement51.LimbsLt 52 r ⦄ := by
   unfold pow2k_loop
   apply loop.spec_decr_nat (measure := fun s => s.1.val)
     (inv := fun s => 0 < s.1.val ∧ s.1.val ≤ k.val ∧ FieldElement51.LimbsLt 54 s.2 ∧
-      FieldElement51.asNat s.2 % p = FieldElement51.asNat a ^ 2 ^ (k.val - s.1.val) % p)
+      FieldElement51.asNat s.2 % curve25519.p = FieldElement51.asNat a ^ 2 ^ (k.val - s.1.val) % curve25519.p)
   · rintro ⟨k', a'⟩ ⟨hk0, hkk, ha', hmod⟩
     unfold pow2k_loop.body
     step as ⟨a1, hsq, ha1⟩
     step as ⟨k1, hk1⟩
-    have hpow : FieldElement51.asNat a1 % p =
-        FieldElement51.asNat a ^ 2 ^ (k.val - k1.val) % p := by
+    have hpow : FieldElement51.asNat a1 % curve25519.p =
+        FieldElement51.asNat a ^ 2 ^ (k.val - k1.val) % curve25519.p := by
       have he : k.val - k1.val = k.val - k'.val + 1 := by scalar_tac
       rw [hsq, Nat.pow_mod, hmod, ← Nat.pow_mod, ← pow_mul, ← pow_succ, he]
     by_cases hz : k1 = 0#u32
@@ -39,7 +39,7 @@ private theorem pow2k_loop_spec (k : U32) (a : Array U64 5#usize) (hk : 0 < k.va
 theorem pow2k_spec (self : FieldElement51) (k : U32) (hk : 0 < k.val)
     (hself : self.LimbsLt 54) :
     pow2k self k ⦃ (r : FieldElement51) =>
-      r.asNat % p = self.asNat ^ 2 ^ k.val % p ∧ r.LimbsLt 52 ⦄ := by
+      r.asNat % curve25519.p = self.asNat ^ 2 ^ k.val % curve25519.p ∧ r.LimbsLt 52 ⦄ := by
   unfold pow2k
   step*
 end e04.field.FieldElement51

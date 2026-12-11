@@ -10,16 +10,16 @@ separately by the proofs adapted from the reference fork.
 -/
 
 @[step] theorem pow2_spec (k : Std.U32) :
-    specs.pow2 k ⦃ z => z.toInt = (2 : Int) ^ k.val ⦄ := by
-  unfold specs.pow2
+    model.pow2 k ⦃ z => z.toInt = (2 : Int) ^ k.val ⦄ := by
+  unfold model.pow2
   step
-  unfold specs.pow2_loop
+  unfold model.pow2_loop
   apply Std.loop.spec_decr_nat
     (measure := fun p => p.1.«end».val - p.1.start.val)
     (inv := fun p => p.1.start.val ≤ k.val ∧ p.1.«end» = k ∧
       p.2.toInt = (2 : Int) ^ p.1.start.val)
   · rintro ⟨it, p⟩ ⟨hle, hend, hp⟩
-    unfold specs.pow2_loop.body
+    unfold model.pow2_loop.body
     by_cases hlt : it.start.val < it.«end».val
     · step with (Std.core.iter.range.IteratorRange.next_U32_some_spec it hlt)
       step*
@@ -28,8 +28,8 @@ separately by the proofs adapted from the reference fork.
   · simp_all
 
 @[step] theorem p_spec :
-    specs.p ⦃ z => z.toInt = (curve25519.p : Int) ∧ z.toInt ≠ 0 ⦄ := by
-  unfold specs.p
+    field.p ⦃ z => z.toInt = (curve25519.p : Int) ∧ z.toInt ≠ 0 ⦄ := by
+  unfold field.p
   step*
   norm_num [curve25519.p_eq_numeral, *]
 
@@ -66,25 +66,25 @@ local macro "sum_digits " xs:term:max " width " bits:term:max " using " body:ide
     · simp_all [limbValue]))
 
 @[step] theorem limbs_spec (xs : Aeneas.Std.Slice Std.U64) (bits : Std.U32) :
-    specs.limbs xs bits ⦃ z => z.toInt = limbValue xs.val bits.val xs.val.length ⦄ := by
-  unfold specs.limbs
+    model.limbs xs bits ⦃ z => z.toInt = limbValue xs.val bits.val xs.val.length ⦄ := by
+  unfold model.limbs
   step*
-  unfold specs.limbs_loop
-  sum_digits xs.val width bits.val using specs.limbs_loop.body
+  unfold model.limbs_loop
+  sum_digits xs.val width bits.val using model.limbs_loop.body
 
 @[step] theorem bytes_spec (xs : Aeneas.Std.Slice Std.U8) :
-    specs.bytes xs ⦃ z => z.toInt = limbValue xs.val 8 xs.val.length ⦄ := by
-  unfold specs.bytes
+    model.bytes xs ⦃ z => z.toInt = limbValue xs.val 8 xs.val.length ⦄ := by
+  unfold model.bytes
   step*
-  unfold specs.bytes_loop
-  sum_digits xs.val width 8 using specs.bytes_loop.body
+  unfold model.bytes_loop
+  sum_digits xs.val width 8 using model.bytes_loop.body
 
 @[step] theorem wide_spec (xs : Std.Array Std.U128 9#usize) :
-    specs.wide xs ⦃ z => z.toInt = limbValue xs.val 52 9 ⦄ := by
-  unfold specs.wide
+    model.wide xs ⦃ z => z.toInt = limbValue xs.val 52 9 ⦄ := by
+  unfold model.wide
   step*
-  unfold specs.wide_loop
-  sum_digits xs.val width 52 using specs.wide_loop.body
+  unfold model.wide_loop
+  sum_digits xs.val width 52 using model.wide_loop.body
 
 -- At each iteration the bound has been checked for every earlier limb.
 local macro "check_bounds " xs:term:max " width " bits:term:max " using " body:ident : tactic =>
@@ -109,28 +109,28 @@ local macro "check_bounds " xs:term:max " width " bits:term:max " using " body:i
     · simp))
 
 @[step] theorem bounded_spec (a : Std.Array Std.U64 5#usize) (bits : Std.U32) :
-    specs.bounded a bits ⦃ b => b = decide (∀ i < 5, a.val[i]!.val < 2 ^ bits.val) ⦄ := by
-  unfold specs.bounded
+    model.bounded a bits ⦃ b => b = decide (∀ i < 5, a.val[i]!.val < 2 ^ bits.val) ⦄ := by
+  unfold model.bounded
   step
-  unfold specs.bounded_loop
-  check_bounds a.val width bits.val using specs.bounded_loop.body
+  unfold model.bounded_loop
+  check_bounds a.val width bits.val using model.bounded_loop.body
 
 @[step] theorem wide_bounded_spec (a : Std.Array Std.U128 9#usize) (bits : Std.U32) :
-    specs.wide_bounded a bits ⦃ b => b = decide (∀ i < 9, a.val[i]!.val < 2 ^ bits.val) ⦄ := by
-  unfold specs.wide_bounded
+    model.wide_bounded a bits ⦃ b => b = decide (∀ i < 9, a.val[i]!.val < 2 ^ bits.val) ⦄ := by
+  unfold model.wide_bounded
   step
-  unfold specs.wide_bounded_loop
-  check_bounds a.val width bits.val using specs.wide_bounded_loop.body
+  unfold model.wide_bounded_loop
+  check_bounds a.val width bits.val using model.wide_bounded_loop.body
 
-@[step] theorem l_spec : specs.l ⦃ z => z.toInt = (curve25519.L : Int) ⦄ := by
-  unfold specs.l
+@[step] theorem l_spec : constants.l ⦃ z => z.toInt = (curve25519.L : Int) ⦄ := by
+  unfold constants.l
   step*
   norm_num [curve25519.L_eq_numeral, *]
 
 set_option exponentiation.threshold 260 in
 @[step] theorem radix_spec :
-    specs.radix ⦃ z => z.toInt = (scalar.montgomeryRadix : Int) ∧ z.toInt ≠ 0 ⦄ := by
-  unfold specs.radix
+    model.radix ⦃ z => z.toInt = (scalar.montgomeryRadix : Int) ∧ z.toInt ≠ 0 ⦄ := by
+  unfold model.radix
   step*
   simp [scalar.montgomeryRadix_def, *]
 
@@ -147,14 +147,14 @@ set_option exponentiation.threshold 260 in
 
 @[step] theorem limb_sum_spec (r a b : field.FieldElement51)
     (h : ∀ i < 5, r[i]!.val = a[i]!.val + b[i]!.val) :
-    specs.field.limb_sum r a b ⦃ result => result = true ⦄ := by
-  unfold specs.field.limb_sum specs.field.limb_sum_loop
+    field_model.limb_sum r a b ⦃ result => result = true ⦄ := by
+  unfold field_model.limb_sum field_model.limb_sum_loop
   apply Std.loop.spec_decr_nat (measure := fun s => 5 - s.1.start.val)
     (inv := fun s => s.1.start.val ≤ 5 ∧ s.1.«end».val = 5 ∧
       s.2.1 = r ∧ s.2.2.1 = a ∧ s.2.2.2 = b)
   · rintro ⟨it, _, _, _⟩ ⟨hle, hend, rfl, rfl, rfl⟩
     dsimp only at hle hend
-    unfold specs.field.limb_sum_loop.body
+    unfold field_model.limb_sum_loop.body
     by_cases hlt : it.start.val < it.«end».val
     · step with (Std.core.iter.range.IteratorRange.next_Usize_some_spec it hlt)
       have hs := h it.start.val (by omega)
@@ -165,15 +165,15 @@ set_option exponentiation.threshold 260 in
   · simp
 
 @[step] theorem updated_limb_spec (a : scalar.Scalar52) (index : Usize) (new : U64) :
-    specs.scalar.updated_limb (a.set index new) a index new ⦃ b => b = true ⦄ := by
-  unfold specs.scalar.updated_limb specs.scalar.updated_limb_loop
+    scalar_model.updated_limb (a.set index new) a index new ⦃ b => b = true ⦄ := by
+  unfold scalar_model.updated_limb scalar_model.updated_limb_loop
   apply Std.loop.spec_decr_nat (measure := fun s => 5 - s.1.start.val)
     (inv := fun s => s.1.start.val ≤ 5 ∧ s.1.«end».val = 5 ∧
       s.2.1 = a.set index new ∧ s.2.2 = a)
   · rintro ⟨it, r, a1⟩ ⟨hle, hend, hr, ha⟩
     dsimp only at hle hend hr ha
     subst r a1
-    unfold specs.scalar.updated_limb_loop.body
+    unfold scalar_model.updated_limb_loop.body
     by_cases hlt : it.start.val < it.«end».val
     · step with (Std.core.iter.range.IteratorRange.next_Usize_some_spec it hlt)
       step*
@@ -188,17 +188,17 @@ set_option exponentiation.threshold 260 in
 /-- The Rust model maintains the residue after each squaring. -/
 @[step] theorem repeated_square_spec (x : anodized_logic.arithmetic.int) (k : U32)
     (hx : 0 ≤ x.toInt) :
-    specs.repeated_square x k ⦃ z => z.toInt = x.toInt ^ 2 ^ k.val % (curve25519.p : Int) ⦄ := by
-  unfold specs.repeated_square
+    model.repeated_square x k ⦃ z => z.toInt = x.toInt ^ 2 ^ k.val % (curve25519.p : Int) ⦄ := by
+  unfold model.repeated_square
   step as ⟨m, hm, _⟩
   step as ⟨r, hr⟩
-  unfold specs.repeated_square_loop
+  unfold model.repeated_square_loop
   apply Std.loop.spec_decr_nat (measure := fun s => k.val - s.1.start.val)
     (inv := fun s => s.1.start.val ≤ k.val ∧ s.1.«end» = k ∧
       s.2.toInt = x.toInt ^ 2 ^ s.1.start.val % (curve25519.p : Int))
   · rintro ⟨it, acc⟩ ⟨hle, hend, hacc⟩
     dsimp only at hle hend hacc
-    unfold specs.repeated_square_loop.body
+    unfold model.repeated_square_loop.body
     by_cases hlt : it.start.val < it.«end».val
     · step with (Std.core.iter.range.IteratorRange.next_U32_some_spec it hlt)
       step*

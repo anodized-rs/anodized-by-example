@@ -21,7 +21,7 @@ theorem conditional_negate_spec (x : FieldElement51) (c : subtle.Choice)
       e04.field.FieldElement51.Insts.SubtleConditionallySelectable
       Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51 x c ⦃ (r : FieldElement51) =>
       (c.byte = 0#u8 → r = x) ∧
-      (c.byte = 1#u8 → (r.asNat + x.asNat) % p = 0 ∧ r.LimbsLt 52) ⦄ := by
+      (c.byte = 1#u8 → (r.asNat + x.asNat) % curve25519.p = 0 ∧ r.LimbsLt 52) ⦄ := by
   rw [subtle.conditional_negate_eq]
   simp only [Shared0FieldElement51.Insts.CoreOpsArithNegFieldElement51.neg,
     field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_assign]
