@@ -1,0 +1,348 @@
+import Lean
+import SpecModels
+import Arithmetic
+import Arithmetic.Add
+import Arithmetic.ConditionalAssign
+import Arithmetic.ConditionalNegate
+import Arithmetic.ConditionalSelect
+import Arithmetic.ConditionalSwap
+import Arithmetic.FromBytes
+import Arithmetic.MinusOne
+import Arithmetic.MulAssign
+import Arithmetic.Neg
+import Arithmetic.One
+import Arithmetic.Pow2k
+import Arithmetic.Square
+import Arithmetic.Square2
+import Arithmetic.SubAssign
+import Arithmetic.Zero
+import Arithmetic.Scalar.AsMontgomery
+import Arithmetic.Scalar.ConditionalAddL
+import Arithmetic.Scalar.FromBytes
+import Arithmetic.Scalar.FromBytesWide
+import Arithmetic.Scalar.FromMontgomery
+import Arithmetic.Scalar.MontgomerySquare
+import Arithmetic.Scalar.Mul
+import Arithmetic.Scalar.Shr1Assign
+import Arithmetic.Scalar.Square
+import Arithmetic.Scalar.ToBytes
+import Arithmetic.Scalar.Zero
+
+open Aeneas Std Result e04
+
+set_option maxHeartbeats 2000000
+set_option maxRecDepth 4096
+set_option exponentiation.threshold 520
+
+-- Unfold the generated requires/ensures predicates and their closure calls.
+open Lean Elab Command in
+run_cmd
+  let env ← getEnv
+  let some idx := env.getModuleIdx? `translation.Funs | throwError "expected translation.Funs"
+  let names := env.header.moduleData[idx.toNat]!.constNames.filter fun
+    | n@(.str _ last) => last.startsWith "__anodized_fn_" ||
+        ((last == "call" || last == "call_once") && n.toString.contains ".__anodized_fn_")
+    | _ => false
+  let ids := names.map mkIdent
+  elabCommand (← `(attribute [local step_simps] $ids:ident*))
+
+attribute [local step_simps] e04.anodized.__.eval e04.anodized.__.eval_once e04.anodized.__.apply_keep
+  field_model.value scalar_model.value field_model.limbs_lt scalar_model.limbs_lt
+
+-- Anodized 0.9 short-circuits successive checks. Expose each branch to `step`.
+private theorem bind_if_result {α β : Type} (c : Prop) [Decidable c]
+    (x y : Result α) (k : α → Result β) :
+    Std.bind (if c then x else y) k = (if c then Std.bind x k else Std.bind y k) := by
+  split <;> rfl
+
+attribute [local step_simps] ite_true ite_false bind_if_result
+
+-- The complete, independently stated types are checked in Obligations.lean.
+open Lean in
+local macro "contract " f:ident args:term:max* : term => do
+  let .str ns fn := f.getId | Macro.throwError "expected a function name"
+  let pre := mkIdent (ns.str ("__anodized_fn_requires_" ++ fn))
+  let post := mkIdent (ns.str ("__anodized_fn_ensures_" ++ fn))
+  `($pre $args* = ok true → $f $args* ⦃ result => $post $args* result = ok true ⦄)
+
+private theorem of_requires_true {m : Result Bool} {P : Prop} (h : m = ok true)
+    (hs : m ⦃ b => b = true → P ⦄) : P := by
+  simp only [h, Std.WP.spec_ok] at hs
+  exact hs trivial
+
+private theorem eq_ok_iff {α} {m : Result α} {v : α} :
+    m = ok v ↔ Std.WP.spec m (fun x => x = v) := by
+  cases m <;> simp
+
+private theorem asNat_eq_limbValue {ty : UScalarTy} {n : Usize} (a : Std.Array (UScalar ty) n) (bits : Nat) :
+    a.asNat bits = limbValue a.val bits n.val := by
+  simp [limbValue, Array.asNat_eq_sum, Array.getElem!_Nat_eq]
+
+-- Keep digit sums symbolic while matching the backend arithmetic.
+attribute [local irreducible] limbValue
+
+/-- Convert values in executable predicates to the natural-number representations used by
+the arithmetic theorems. Rust's signed remainder agrees with modulo on these operands. -/
+local macro "contract_arith" : tactic => `(tactic|(
+  simp_all +contextual [asNat_eq_limbValue,
+    field.FieldElement51.asNat_def, scalar.Scalar52.asNat_def, field.FieldElement51.LimbsLt,
+    scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq, getElem!_pos, curve25519.p_eq_numeral,
+    curve25519.L_eq_numeral, scalar.montgomeryRadix_def, pow_two, Nat.mul_assoc]
+  all_goals try simp (disch := positivity) only [Int.tmod_eq_emod_of_nonneg] at *
+  all_goals try norm_cast at *
+  all_goals first | assumption | (repeat' constructor) <;> assumption | omega | grind))
+
+local macro "read_contract" h:term : tactic => `(tactic|(
+  apply of_requires_true $h
+  step* <;> contract_arith))
+
+local macro "check_contract" : tactic => `(tactic|(
+  rw [eq_ok_iff]
+  step* <;> contract_arith))
+
+-- The backend theorem supplies the implementation result. The Rust precondition
+-- discharges its hypotheses, and the result discharges the Rust postcondition.
+local macro "use_backend " spec:term : tactic => `(tactic|(
+  intro h
+  step with $spec <;> first | check_contract | read_contract h))
+
+/-! ### Field operations -/
+
+theorem fn_pre_implies_post_field_FieldElement51_reduce (limbs) :
+    contract field.FieldElement51.reduce limbs := by
+  use_backend field.FieldElement51.reduce_spec
+
+theorem fn_pre_implies_post_field_mul_m (x y) :
+    contract field.mul.m x y := by
+  use_backend field.mul.m_spec
+
+theorem fn_pre_implies_post_field_FieldElement51_to_bytes (self) :
+    contract field.FieldElement51.to_bytes self := by
+  use_backend field.FieldElement51.to_bytes_spec
+
+theorem fn_pre_implies_post_field_square_limbs_m (x y) : contract field.square_limbs.m x y :=
+  fn_pre_implies_post_field_mul_m x y
+
+theorem fn_pre_implies_post_field_FieldElement51_pow2k (self k) :
+    contract field.FieldElement51.pow2k self k := by
+  use_backend field.FieldElement51.pow2k_spec
+
+theorem fn_pre_implies_post_field_FieldElement51_square (self) :
+    contract field.FieldElement51.square self := by
+  use_backend field.FieldElement51.square_spec
+
+theorem fn_pre_implies_post_field_FieldElement51_square2 (self) :
+    contract field.FieldElement51.square2 self := by
+  use_backend field.FieldElement51.square2_spec
+
+theorem fn_pre_implies_post_field_square_limbs (a) : contract field.square_limbs a := by
+  use_backend field.square_limbs_spec
+
+theorem fn_pre_implies_post_field_from_limbs (input) : contract field.from_limbs input := by
+  unfold field.from_limbs
+  intro _
+  step with field.FieldElement51.from_limbs_spec as ⟨r, hr⟩
+  subst r
+  check_contract
+
+theorem fn_pre_implies_post_field_from_bytes (input) : contract field.from_bytes input := by
+  unfold field.from_bytes
+  use_backend field.FieldElement51.from_bytes_spec
+
+theorem fn_pre_implies_post_field_add (a b) : contract field.add a b := by
+  use_backend field.add_spec
+
+theorem fn_pre_implies_post_field_sub (a b) : contract field.sub a b := by
+  use_backend field.sub_spec
+
+theorem fn_pre_implies_post_field_mul (a b) : contract field.mul a b := by
+  use_backend field.mul_spec
+
+theorem fn_pre_implies_post_field_add_assign (a b) : contract field.add_assign a b := by
+  use_backend field.add_assign_spec
+
+theorem fn_pre_implies_post_field_sub_assign (a b) : contract field.sub_assign a b := by
+  use_backend field.sub_assign_spec
+
+theorem fn_pre_implies_post_field_mul_assign (a b) : contract field.mul_assign a b := by
+  use_backend field.mul_assign_spec
+
+theorem fn_pre_implies_post_field_neg (a) : contract field.neg a := by
+  use_backend field.neg_spec
+
+theorem fn_pre_implies_post_field_negate (a) : contract field.negate a := by
+  use_backend field.negate_spec
+
+theorem fn_pre_implies_post_field_zero : contract field.zero := by
+  unfold field.zero
+  use_backend field.FieldElement51.ZERO_spec
+
+theorem fn_pre_implies_post_field_one : contract field.one := by
+  unfold field.one
+  use_backend field.FieldElement51.ONE_spec
+
+theorem fn_pre_implies_post_field_minus_one : contract field.minus_one := by
+  unfold field.minus_one
+  use_backend field.FieldElement51.MINUS_ONE_spec
+
+/-! ### Scalar operations -/
+
+theorem fn_pre_implies_post_scalar_m (x y) : contract scalar.m x y :=
+  fn_pre_implies_post_field_mul_m x y
+
+theorem fn_pre_implies_post_scalar_Scalar52_from_bytes (bytes) :
+    contract scalar.Scalar52.from_bytes bytes := by
+  use_backend scalar.Scalar52.from_bytes_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_from_bytes_wide (bytes) :
+    contract scalar.Scalar52.from_bytes_wide bytes := by
+  use_backend scalar.Scalar52.from_bytes_wide_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_to_bytes (self) : contract scalar.Scalar52.to_bytes self := by
+  use_backend scalar.Scalar52.to_bytes_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_add (a b) : contract scalar.Scalar52.add a b := by
+  use_backend scalar.Scalar52.add_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_sub (a b) : contract scalar.Scalar52.sub a b := by
+  use_backend scalar.Scalar52.sub_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_mul_internal (a b) :
+    contract scalar.Scalar52.mul_internal a b := by
+  use_backend scalar.Scalar52.mul_internal_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_square_internal (a) :
+    contract scalar.Scalar52.square_internal a := by
+  use_backend scalar.Scalar52.square_internal_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_montgomery_reduce (limbs) :
+    contract scalar.Scalar52.montgomery_reduce limbs := by
+  use_backend scalar.Scalar52.montgomery_reduce_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_mul (a b) : contract scalar.Scalar52.mul a b := by
+  use_backend scalar.Scalar52.mul_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_montgomery_mul (a b) :
+    contract scalar.Scalar52.montgomery_mul a b := by
+  use_backend scalar.Scalar52.montgomery_mul_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_square (self) : contract scalar.Scalar52.square self := by
+  use_backend scalar.Scalar52.square_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_montgomery_square (self) :
+    contract scalar.Scalar52.montgomery_square self := by
+  use_backend scalar.Scalar52.montgomery_square_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_as_montgomery (self) :
+    contract scalar.Scalar52.as_montgomery self := by
+  use_backend scalar.Scalar52.as_montgomery_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_from_montgomery (self) :
+    contract scalar.Scalar52.from_montgomery self := by
+  use_backend scalar.Scalar52.from_montgomery_spec
+
+theorem fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part1 (sum) :
+    contract scalar.Scalar52.montgomery_reduce.part1 sum := by
+  intro h
+  have hsum : sum.val + 2 ^ 104 ≤ 2 ^ 128 := by read_contract h
+  step with scalar.Scalar52.montgomery_reduce.part1_spec as ⟨result, hcarry, hword⟩
+  obtain ⟨carry, word⟩ := result
+  check_contract
+
+theorem fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part2 (sum) :
+    contract scalar.Scalar52.montgomery_reduce.part2 sum := by
+  intro _
+  step with scalar.Scalar52.montgomery_reduce.part2_spec as ⟨result, hcarry, hword⟩
+  obtain ⟨carry, word⟩ := result
+  check_contract
+
+/-! ### Adapters -/
+
+theorem fn_pre_implies_post_scalar_shr1_assign (a) : contract scalar.shr1_assign a := by
+  intro h
+  have ha_limbs : a.LimbsLt 52 := by read_contract h
+  step with scalar.shr1_assign_spec as ⟨result, hvalue, hcarry, hbound⟩
+  obtain ⟨carry, r⟩ := result
+  check_contract
+
+theorem fn_pre_implies_post_scalar_index (a index) : contract scalar.index a index := by
+  unfold scalar.index
+  intro h
+  have hi : index.val < 5 := by read_contract h
+  step with scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index_spec
+  check_contract
+
+theorem fn_pre_implies_post_scalar_index_mut (a index new) :
+    contract scalar.index_mut a index new := by
+  intro h
+  have hindex : index.val < 5 := by read_contract h
+  unfold scalar.index_mut
+  step with scalar.Scalar52.Insts.CoreOpsIndexIndexMutUsizeU64.index_mut_spec
+  simp only [*]
+  check_contract
+
+theorem fn_pre_implies_post_scalar_zero : contract scalar.zero := by
+  intro _
+  unfold scalar.zero
+  obtain ⟨hv, hb⟩ := scalar.Scalar52.ZERO_spec
+  simp only [Std.WP.spec_ok]
+  check_contract
+
+attribute [local step_simps] field_model.same
+
+local macro "check_choice" : tactic => `(tactic|(
+  rw [eq_ok_iff]
+  step*
+  all_goals try simp_all
+  all_goals step* <;> contract_arith))
+
+theorem fn_pre_implies_post_field_conditional_select (a b choice) :
+    contract field.conditional_select a b choice := by
+  intro _
+  step with field.conditional_select_spec as ⟨r, hzero, hone⟩
+  cases hc : choice.flag <;> check_choice
+
+theorem fn_pre_implies_post_field_conditional_assign (a b choice) :
+    contract field.conditional_assign a b choice := by
+  intro _
+  step with field.conditional_assign_spec as ⟨r, hzero, hone⟩
+  cases hc : choice.flag <;> check_choice
+
+theorem fn_pre_implies_post_field_conditional_swap (a b choice) :
+    contract field.conditional_swap a b choice := by
+  intro _
+  step with field.conditional_swap_spec as ⟨result, hzero, hone⟩
+  obtain ⟨r, s⟩ := result
+  cases hc : choice.flag <;> check_choice
+
+theorem fn_pre_implies_post_field_conditional_negate (a choice) :
+    contract field.conditional_negate a choice := by
+  intro h
+  have ha_limbs : field.FieldElement51.LimbsLt 54 a := by read_contract h
+  unfold field.conditional_negate
+  step with field.FieldElement51.conditional_negate_spec as ⟨r, hzero, hone⟩
+  cases hc : choice.flag <;> check_choice
+
+theorem fn_pre_implies_post_scalar_conditional_add_l (a condition) :
+    contract scalar.conditional_add_l a condition := by
+  intro h
+  have ha_limbs : a.LimbsLt 52 := by read_contract h
+  step with scalar.conditional_add_l_spec as ⟨result, hzero, hone, hbound⟩
+  obtain ⟨carry, r⟩ := result
+  cases hc : condition.flag
+  · specialize hzero hc
+    check_choice
+  · specialize hone hc
+    rw [eq_ok_iff]
+    step as ⟨bound, hb⟩
+    have hvalid : bound = true := by
+      simpa only [hb, decide_eq_true_eq, scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq] using hbound
+    rw [ite_eq_left hvalid]
+    step as ⟨byte, hbyte⟩
+    simp [hbyte, hc]
+    step*
+    dsimp only at hone
+    simp only [scalar.Scalar52.asNat_def, asNat_eq_limbValue] at hone
+    simp only [*, decide_eq_true_eq]
+    rw [← Int.natCast_add, ← Int.ofNat_tmod]
+    simpa only [Array.val_to_slice, Array.length_eq, Int.natCast_inj] using hone
