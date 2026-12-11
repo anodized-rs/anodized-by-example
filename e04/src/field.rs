@@ -173,25 +173,58 @@ impl ConditionallySelectable for FieldElement51 {
     }
 }
 
+pub(crate) mod constant_specs {
+    use super::FieldElement51;
+    use crate::specs::field::{limbs_lt, value};
+    use crate::specs::p;
+    use anodized::{arithmetic::int, spec};
+
+    impl FieldElement51 {
+        /// The field element \\( 0 \\).
+        pub const ZERO: FieldElement51 = FieldElement51::from_limbs([0, 0, 0, 0, 0]);
+    }
+
+    /// Returns [`FieldElement51::ZERO`] with its arithmetic contract.
+    #[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 51)])]
+    pub fn zero() -> FieldElement51 {
+        FieldElement51::ZERO
+    }
+
+    impl FieldElement51 {
+        /// The field element \\( 1 \\).
+        pub const ONE: FieldElement51 = FieldElement51::from_limbs([1, 0, 0, 0, 0]);
+    }
+
+    /// Returns [`FieldElement51::ONE`] with its arithmetic contract.
+    #[spec(ensures: |r| [value(&r) == int::from(1), limbs_lt(&r, 51)])]
+    pub fn one() -> FieldElement51 {
+        FieldElement51::ONE
+    }
+
+    impl FieldElement51 {
+        /// The field element \\( -1 \\).
+        pub const MINUS_ONE: FieldElement51 = FieldElement51::from_limbs([
+            2251799813685228,
+            2251799813685247,
+            2251799813685247,
+            2251799813685247,
+            2251799813685247,
+        ]);
+    }
+
+    /// Returns [`FieldElement51::MINUS_ONE`] with its arithmetic contract.
+    #[spec(ensures: |r| [value(&r) + 1 == p(), limbs_lt(&r, 51)])]
+    pub fn minus_one() -> FieldElement51 {
+        FieldElement51::MINUS_ONE
+    }
+}
+
 // Keep const operations outside the impl instrumented by Anodized 0.8:
 // its generated contract closures cannot be evaluated in const functions.
 impl FieldElement51 {
     pub(crate) const fn from_limbs(limbs: [u64; 5]) -> FieldElement51 {
         FieldElement51(limbs)
     }
-
-    /// The scalar \\( 0 \\).
-    pub const ZERO: FieldElement51 = FieldElement51::from_limbs([0, 0, 0, 0, 0]);
-    /// The scalar \\( 1 \\).
-    pub const ONE: FieldElement51 = FieldElement51::from_limbs([1, 0, 0, 0, 0]);
-    /// The scalar \\( -1 \\).
-    pub const MINUS_ONE: FieldElement51 = FieldElement51::from_limbs([
-        2251799813685228,
-        2251799813685247,
-        2251799813685247,
-        2251799813685247,
-        2251799813685247,
-    ]);
 
     /// Load a `FieldElement51` from the low 255 bits of a 256-bit
     /// input.

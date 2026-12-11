@@ -48,11 +48,25 @@ fn m(x: u64, y: u64) -> u128 {
     (x as u128) * (y as u128)
 }
 
+pub(crate) mod constant_specs {
+    use super::Scalar52;
+    use crate::specs::scalar::{limbs_lt, value};
+    use anodized::{arithmetic::int, spec};
+
+    impl Scalar52 {
+        /// The scalar \\( 0 \\).
+        pub const ZERO: Scalar52 = Scalar52([0, 0, 0, 0, 0]);
+    }
+
+    /// Returns [`Scalar52::ZERO`] with its arithmetic contract.
+    #[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 52)])]
+    pub fn zero() -> Scalar52 {
+        Scalar52::ZERO
+    }
+}
+
 #[spec]
 impl Scalar52 {
-    /// The scalar \\( 0 \\).
-    pub const ZERO: Scalar52 = Scalar52([0, 0, 0, 0, 0]);
-
     /// Unpack a 32 byte / 256 bit scalar into 5 52-bit limbs.
     #[spec(ensures: |r| [value(&r) == specs::bytes(bytes), limbs_lt(&r, 52)])]
     #[rustfmt::skip] // keep alignment of s[*] calculations

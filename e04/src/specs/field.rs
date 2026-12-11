@@ -1,4 +1,4 @@
-//! Field models and specifications for constants and external operations.
+//! Field models and specifications for external operations.
 //! Contract sources: `Proofs/Backend/Serial/U64/Field/{name}.lean`.
 
 use anodized::{arithmetic::int, spec};
@@ -7,6 +7,7 @@ use subtle::{Choice, ConditionallyNegatable};
 use super::{bounded, bytes, limbs, p, pow2};
 use crate::field::FieldElement51;
 
+pub use crate::field::constant_specs::*;
 pub use crate::field::ops::{
     add, add_assign, conditional_assign, conditional_select, conditional_swap, mul, mul_assign, neg,
     negate, sub, sub_assign,
@@ -54,19 +55,4 @@ pub fn conditional_negate(a: FieldElement51, choice: Choice) -> FieldElement51 {
     let mut r = a;
     r.conditional_negate(choice);
     r
-}
-
-#[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 51)])]
-pub fn zero() -> FieldElement51 {
-    FieldElement51::ZERO
-}
-
-#[spec(ensures: |r| [value(&r) == int::from(1), limbs_lt(&r, 51)])]
-pub fn one() -> FieldElement51 {
-    FieldElement51::ONE
-}
-
-#[spec(ensures: |r| [value(&r) + 1 == p(), limbs_lt(&r, 51)])]
-pub fn minus_one() -> FieldElement51 {
-    FieldElement51::MINUS_ONE
 }

@@ -7,6 +7,7 @@ use anodized::{arithmetic::int, spec};
 use super::{bounded, limbs};
 use crate::scalar::Scalar52;
 
+pub use crate::scalar::constant_specs::*;
 pub use crate::scalar::ops::{conditional_add_l, shr1_assign};
 
 pub fn value(x: &Scalar52) -> int {
@@ -15,11 +16,6 @@ pub fn value(x: &Scalar52) -> int {
 
 pub fn limbs_lt(x: &Scalar52, bits: u32) -> bool {
     bounded(&x.0, bits)
-}
-
-#[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 52)])]
-pub fn zero() -> Scalar52 {
-    Scalar52::ZERO
 }
 
 #[spec(requires: index < 5, ensures: |r| r == a.0[index])]
