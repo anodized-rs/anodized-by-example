@@ -31,8 +31,9 @@ impl Index<usize> for Scalar52 {
     }
 }
 
+#[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
 #[spec(requires: index < 5, ensures: |r| r == a.0[index])]
-pub fn index(a: &Scalar52, index: usize) -> u64 {
+pub(crate) fn index(a: &Scalar52, index: usize) -> u64 {
     a[index]
 }
 
@@ -43,11 +44,12 @@ impl IndexMut<usize> for Scalar52 {
 }
 
 /// Concrete write through `IndexMut`; the returned state describes its lens.
+#[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
 #[spec(
     requires: index < 5,
     ensures: |r| updated_limb(&r, &a, index, new),
 )]
-pub fn index_mut(a: Scalar52, index: usize, new: u64) -> Scalar52 {
+pub(crate) fn index_mut(a: Scalar52, index: usize, new: u64) -> Scalar52 {
     let mut r = a;
     r[index] = new;
     r
@@ -61,8 +63,9 @@ fn m(x: u64, y: u64) -> u128 {
 }
 
 /// Returns [`Scalar52::ZERO`] with its arithmetic spec.
+#[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
 #[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 52)])]
-pub fn zero() -> Scalar52 {
+pub(crate) fn zero() -> Scalar52 {
     Scalar52::ZERO
 }
 
@@ -221,7 +224,7 @@ impl Scalar52 {
     }
 
     /// Compute a raw in-place carrying right shift over the limbs.
-    /// The old/new-state spec is on [`crate::scalar::shr1_assign`].
+    /// The old/new-state spec is on `crate::scalar::shr1_assign`.
     #[inline(always)]
     pub fn shr1_assign(&mut self) -> u64 {
         let (carry, result) = shr1_assign(*self);
@@ -238,7 +241,7 @@ impl Scalar52 {
         limbs_lt(&r, 52),
     ],
 )]
-pub fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
+fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
     let mut r = a;
     let mut carry: u64 = 0;
     let mask = (1u64 << 52) - 1;
@@ -260,7 +263,7 @@ pub fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
         limbs_lt(&r, 52),
     ],
 )]
-pub fn shr1_assign(a: Scalar52) -> (u64, Scalar52) {
+fn shr1_assign(a: Scalar52) -> (u64, Scalar52) {
     let mut r = a;
     let mut carry: u64 = 0;
     for i in (0..5).rev() {
