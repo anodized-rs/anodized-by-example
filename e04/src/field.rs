@@ -67,7 +67,10 @@ impl<'a> AddAssign<&'a FieldElement51> for FieldElement51 {
 /// # Postcondition
 /// `out.0[i] == self.0[i] + rhs.0[i]` for all `i`
 #[spec(
-    requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
+    requires: [
+        limbs_lt(&a, 54),
+        limbs_lt(b, 54),
+    ],
     ensures: |r| limb_sum(&r, &a, b),
 )]
 fn add_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
@@ -94,7 +97,10 @@ impl<'a> Add<&'a FieldElement51> for &FieldElement51 {
 /// The verified domain requires every input limb to be below `2^54`.
 /// Each limb sum then fits in a `u64`.
 #[spec(
-    requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
+    requires: [
+        limbs_lt(a, 54),
+        limbs_lt(b, 54),
+    ],
     ensures: |r| limb_sum(&r, a, b),
 )]
 fn add(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
@@ -117,8 +123,14 @@ impl<'a> SubAssign<&'a FieldElement51> for FieldElement51 {
 /// # Postcondition
 /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
 #[spec(
-    requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
-    ensures: |r| [(value(&r) + value(b)) % p() == value(&a) % p(), limbs_lt(&r, 52)],
+    requires: [
+        limbs_lt(&a, 54),
+        limbs_lt(b, 54),
+    ],
+    ensures: |r| [
+        (value(&r) + value(b)) % p() == value(&a) % p(),
+        limbs_lt(&r, 52),
+    ],
 )]
 fn sub_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
     sub(&a, b)
@@ -142,8 +154,14 @@ impl<'a> Sub<&'a FieldElement51> for &FieldElement51 {
 /// # Postcondition
 /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
 #[spec(
-    requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
-    ensures: |r| [(value(&r) + value(b)) % p() == value(a) % p(), limbs_lt(&r, 52)],
+    requires: [
+        limbs_lt(a, 54),
+        limbs_lt(b, 54),
+    ],
+    ensures: |r| [
+        (value(&r) + value(b)) % p() == value(a) % p(),
+        limbs_lt(&r, 52),
+    ],
 )]
 fn sub(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
     // To avoid underflow, first add a multiple of p.
@@ -177,8 +195,14 @@ impl<'a> MulAssign<&'a FieldElement51> for FieldElement51 {
 /// # Postcondition
 /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
 #[spec(
-    requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
-    ensures: |r| [value(&r) % p() == value(&a) * value(b) % p(), limbs_lt(&r, 52)],
+    requires: [
+        limbs_lt(&a, 54),
+        limbs_lt(b, 54),
+    ],
+    ensures: |r| [
+        value(&r) % p() == value(&a) * value(b) % p(),
+        limbs_lt(&r, 52),
+    ],
 )]
 fn mul_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
     mul(&a, b)
@@ -202,8 +226,14 @@ impl<'a> Mul<&'a FieldElement51> for &FieldElement51 {
 /// # Postcondition
 /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
 #[spec(
-    requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
-    ensures: |r| [value(&r) % p() == value(a) * value(b) % p(), limbs_lt(&r, 52)],
+    requires: [
+        limbs_lt(a, 54),
+        limbs_lt(b, 54),
+    ],
+    ensures: |r| [
+        value(&r) % p() == value(a) * value(b) % p(),
+        limbs_lt(&r, 52),
+    ],
 )]
 #[rustfmt::skip] // keep alignment of limb products
 fn mul(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
@@ -326,7 +356,10 @@ impl Neg for &FieldElement51 {
 /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
 #[spec(
     requires: limbs_lt(a, 54),
-    ensures: |r| [(value(&r) + value(a)) % p() == int::from(0), limbs_lt(&r, 52)],
+    ensures: |r| [
+        (value(&r) + value(a)) % p() == int::from(0),
+        limbs_lt(&r, 52),
+    ],
 )]
 fn neg(a: &FieldElement51) -> FieldElement51 {
     negate(*a)
@@ -374,10 +407,12 @@ fn conditional_select(a: &FieldElement51, b: &FieldElement51, choice: Choice) ->
 /// Returns the pair in its original order when `choice` is zero and swapped when it is one.
 #[spec(
     requires: choice.unwrap_u8() <= 1,
-    ensures: |(ra, rb)| if choice.unwrap_u8() == 0 {
-        same(&ra, &a) && same(&rb, &b)
-    } else {
-        same(&ra, &b) && same(&rb, &a)
+    ensures: |(ra, rb)| {
+        if choice.unwrap_u8() == 0 {
+            same(&ra, &a) && same(&rb, &b)
+        } else {
+            same(&ra, &b) && same(&rb, &a)
+        }
     },
 )]
 fn conditional_swap(
@@ -415,9 +450,16 @@ fn conditional_assign(a: FieldElement51, b: &FieldElement51, choice: Choice) -> 
     allow(dead_code, reason = "used by model tests and proof extraction")
 )]
 #[spec(
-    requires: [limbs_lt(&a, 54), choice.unwrap_u8() <= 1],
-    ensures: |r| if choice.unwrap_u8() == 0 { same(&r, &a) } else {
-        (value(&r) + value(&a)) % p() == int::from(0) && limbs_lt(&r, 52)
+    requires: [
+        limbs_lt(&a, 54),
+        choice.unwrap_u8() <= 1,
+    ],
+    ensures: |r| {
+        if choice.unwrap_u8() == 0 {
+            same(&r, &a)
+        } else {
+            (value(&r) + value(&a)) % p() == int::from(0) && limbs_lt(&r, 52)
+        }
     },
 )]
 pub(crate) fn conditional_negate(a: FieldElement51, choice: Choice) -> FieldElement51 {
@@ -464,7 +506,12 @@ pub(crate) fn from_limbs(input: [u64; 5]) -> FieldElement51 {
     not(test),
     allow(dead_code, reason = "used by model tests and proof extraction")
 )]
-#[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 51)])]
+#[spec(
+    ensures: |r| [
+        value(&r) == int::from(0),
+        limbs_lt(&r, 51),
+    ],
+)]
 pub(crate) fn zero() -> FieldElement51 {
     FieldElement51::ZERO
 }
@@ -474,7 +521,12 @@ pub(crate) fn zero() -> FieldElement51 {
     not(test),
     allow(dead_code, reason = "used by model tests and proof extraction")
 )]
-#[spec(ensures: |r| [value(&r) == int::from(1), limbs_lt(&r, 51)])]
+#[spec(
+    ensures: |r| [
+        value(&r) == int::from(1),
+        limbs_lt(&r, 51),
+    ],
+)]
 pub(crate) fn one() -> FieldElement51 {
     FieldElement51::ONE
 }
@@ -484,7 +536,12 @@ pub(crate) fn one() -> FieldElement51 {
     not(test),
     allow(dead_code, reason = "used by model tests and proof extraction")
 )]
-#[spec(ensures: |r| [value(&r) + 1 == p(), limbs_lt(&r, 51)])]
+#[spec(
+    ensures: |r| [
+        value(&r) + 1 == p(),
+        limbs_lt(&r, 51),
+    ],
+)]
 pub(crate) fn minus_one() -> FieldElement51 {
     FieldElement51::MINUS_ONE
 }
@@ -498,7 +555,10 @@ pub(crate) fn minus_one() -> FieldElement51 {
 /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
 #[spec(
     requires: limbs_lt(&a, 54),
-    ensures: |r| [(value(&r) + value(&a)) % p() == int::from(0), limbs_lt(&r, 52)],
+    ensures: |r| [
+        (value(&r) + value(&a)) % p() == int::from(0),
+        limbs_lt(&r, 52),
+    ],
 )]
 pub(crate) fn negate(a: FieldElement51) -> FieldElement51 {
     FieldElement51::reduce(core::array::from_fn(|i| SIXTEEN_P[i] - a.0[i]))
@@ -515,7 +575,13 @@ impl FieldElement51 {
     /// Given 64-bit input limbs, reduce to enforce the bound 2^(51 + epsilon) for all
     /// limbs, where epsilon = 1e-10.
     #[inline(always)]
-    #[spec(ensures: |r| [value(&r) % p() == model::limbs(&limbs, 51) % p(), limbs_lt(&r, 52), value(&r) < 2 * p()])]
+    #[spec(
+        ensures: |r| [
+            value(&r) % p() == model::limbs(&limbs, 51) % p(),
+            limbs_lt(&r, 52),
+            value(&r) < 2 * p(),
+        ],
+    )]
     fn reduce(limbs: [u64; 5]) -> FieldElement51 {
         let mut limbs = limbs;
         const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
@@ -603,7 +669,12 @@ impl FieldElement51 {
     not(test),
     allow(dead_code, reason = "used by model tests and proof extraction")
 )]
-#[spec(ensures: |r| [value(&r) == bytes(input) % pow2(255), limbs_lt(&r, 51)])]
+#[spec(
+    ensures: |r| [
+        value(&r) == bytes(input) % pow2(255),
+        limbs_lt(&r, 51),
+    ],
+)]
 pub(crate) fn from_bytes(input: &[u8; 32]) -> FieldElement51 {
     FieldElement51::from_bytes(input)
 }
@@ -706,8 +777,14 @@ impl FieldElement51 {
     /// # Postcondition
     /// The entries of the output are all < 2^(51 + epsilon), where epsilon = 1e-9
     #[spec(
-        requires: [k > 0, limbs_lt(self, 54)],
-        ensures: |r| [value(&r) % p() == model::repeated_square(value(self), k), limbs_lt(&r, 52)],
+        requires: [
+            k > 0,
+            limbs_lt(self, 54),
+        ],
+        ensures: |r| [
+            value(&r) % p() == model::repeated_square(value(self), k),
+            limbs_lt(&r, 52),
+        ],
     )]
     pub fn pow2k(&self, k: u32) -> FieldElement51 {
         let mut k = k;
@@ -739,7 +816,10 @@ impl FieldElement51 {
     /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-11
     #[spec(
         requires: limbs_lt(self, 54),
-        ensures: |r| [value(&r) % p() == value(self) * value(self) % p(), limbs_lt(&r, 52)],
+        ensures: |r| [
+            value(&r) % p() == value(self) * value(self) % p(),
+            limbs_lt(&r, 52),
+        ],
     )]
     pub fn square(&self) -> FieldElement51 {
         FieldElement51(square_limbs(self.0))
@@ -754,7 +834,10 @@ impl FieldElement51 {
     /// Each output limb is less than `2^53`.
     #[spec(
         requires: limbs_lt(self, 54),
-        ensures: |r| [value(&r) % p() == 2 * value(self) * value(self) % p(), limbs_lt(&r, 53)],
+        ensures: |r| [
+            value(&r) % p() == 2 * value(self) * value(self) % p(),
+            limbs_lt(&r, 53),
+        ],
     )]
     pub fn square2(&self) -> FieldElement51 {
         let mut square = square_limbs(self.0);
@@ -777,7 +860,10 @@ impl FieldElement51 {
 #[inline(always)]
 #[spec(
     requires: model::bounded(&a, 54),
-    ensures: |r| [model::limbs(&r, 51) % p() == model::limbs(&a, 51) * model::limbs(&a, 51) % p(), model::bounded(&r, 52)],
+    ensures: |r| [
+        model::limbs(&r, 51) % p() == model::limbs(&a, 51) * model::limbs(&a, 51) % p(),
+        model::bounded(&r, 52),
+    ],
 )]
 #[rustfmt::skip] // keep alignment of c* calculations
 fn square_limbs(a: [u64; 5]) -> [u64; 5] {
