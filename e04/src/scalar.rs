@@ -12,8 +12,8 @@
 //! ```
 
 use core::ops::{Index, IndexMut};
-use subtle::{Choice, ConditionallySelectable};
 
+use crate::conditional::{Choice, ConditionallySelectable};
 use crate::constants;
 use crate::model::{self, radix};
 use crate::scalar_model::{limbs_lt, updated_limb, value};
@@ -257,7 +257,7 @@ impl Scalar52 {
         }
 
         // conditionally add l if the difference is negative
-        difference.conditional_add_l(Choice::from((borrow >> 63) as u8));
+        difference.conditional_add_l(Choice::from((borrow >> 63) != 0));
         difference
     }
 

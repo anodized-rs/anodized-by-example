@@ -12,11 +12,11 @@
 //! Field arithmetic modulo \\(p = 2\^{255} - 19\\), using \\(64\\)-bit
 //! limbs with \\(128\\)-bit products.
 
+use crate::conditional::{Choice, ConditionallyNegatable, ConditionallySelectable};
 use crate::field_model::{limb_sum, limbs_lt, same, value};
 use crate::model::{self, bytes, pow2};
 use anodized::{arithmetic::int, spec};
 use core::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
-use subtle::{Choice, ConditionallyNegatable, ConditionallySelectable};
 
 /// Field modulus `p = 2^255 - 19`, as an unbounded integer for specs.
 pub fn p() -> int {
@@ -444,7 +444,7 @@ fn conditional_assign(a: FieldElement51, b: &FieldElement51, choice: Choice) -> 
     r
 }
 
-/// Value-returning spec for the blanket `ConditionallyNegatable` implementation in `subtle`.
+/// Value-returning spec for the blanket `ConditionallyNegatable` implementation.
 #[cfg_attr(
     not(test),
     allow(dead_code, reason = "used by model tests and proof extraction")

@@ -34,7 +34,7 @@ mod test {
         conditional_negate, from_bytes, from_limbs, minus_one, negate, one, p, zero,
     };
     use crate::model::{self, bytes};
-    use subtle::{Choice, ConditionallySelectable};
+    use crate::conditional::{Choice, ConditionallySelectable};
 
     #[test]
     fn encoding_boundaries() {
@@ -69,9 +69,9 @@ mod test {
         let mut negative = a;
         negative.negate();
         assert!(same(&(-&a), &negative));
-        for bit in [0u8, 1] {
-            let choice = Choice::from(bit);
-            let expected = if bit == 0 { a } else { b };
+        for set in [false, true] {
+            let choice = Choice::from(set);
+            let expected = if set { b } else { a };
             assert!(same(
                 &FieldElement51::conditional_select(&a, &b, choice),
                 &expected
@@ -82,9 +82,9 @@ mod test {
             let (mut ra, mut rb) = (a, b);
             FieldElement51::conditional_swap(&mut ra, &mut rb, choice);
             assert!(same(&ra, &expected));
-            assert!(same(&rb, &if bit == 0 { b } else { a }));
+            assert!(same(&rb, &if set { a } else { b }));
             let negated = conditional_negate(a, choice);
-            assert!(same(&negated, &if bit == 0 { a } else { negate(a) }));
+            assert!(same(&negated, &if set { negate(a) } else { a }));
         }
 
         for k in [1, 2, 8] {

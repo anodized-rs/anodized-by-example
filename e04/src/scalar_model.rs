@@ -28,7 +28,7 @@ mod test {
     use crate::constants::{self, l};
     use crate::model::{self, radix};
     use crate::scalar::{index, index_mut, zero};
-    use subtle::Choice;
+    use crate::conditional::Choice;
 
     #[test]
     fn encoding_boundaries() {
@@ -46,12 +46,12 @@ mod test {
 
     #[test]
     fn conditional_add_shift_and_index() {
-        for bit in [0u8, 1] {
-            let choice = Choice::from(bit);
+        for set in [false, true] {
+            let choice = Choice::from(set);
             let s = Scalar52([(1 << 52) - 1; 5]);
             let mut r = s;
             r.conditional_add_l(choice);
-            assert_eq!(value(&r), (value(&s) + int::from(bit) * l()) % radix());
+            assert_eq!(value(&r), (value(&s) + int::from(u8::from(set)) * l()) % radix());
         }
         for s in [
             Scalar52::ZERO,

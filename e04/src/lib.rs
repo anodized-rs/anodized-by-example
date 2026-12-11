@@ -24,6 +24,8 @@
 #![cfg_attr(anodized_charon, feature(register_tool))]
 #![cfg_attr(anodized_charon, register_tool(charon))]
 
+pub mod conditional;
+
 pub mod field;
 pub mod field_model;
 

@@ -10,6 +10,10 @@ For example, the field constructors remain `const fn` and have nearby accessors
 with specs. The scalar indexing shims specify a read or write through the
 returned reference.
 
+The [conditional operations](src/conditional.rs) use a one-bit choice and a
+word mask to select, assign, or swap limbs. Their proofs check the result for
+both choices. Machine-code timing is outside the scope of this example.
+
 For the two external modules, Lake uses the [handwritten models](anodized-verify-aeneas/models/translation/).
 They connect the extracted integer operations to `Anodized.logic`. When the Rust
 backend starts using a new external operation, its signature appears in the
