@@ -515,7 +515,7 @@ impl FieldElement51 {
     /// Given 64-bit input limbs, reduce to enforce the bound 2^(51 + epsilon) for all
     /// limbs, where epsilon = 1e-10.
     #[inline(always)]
-    #[spec(captures: input_limbs = limbs, ensures: |r| [value(&r) % p() == model::limbs(&input_limbs, 51) % p(), limbs_lt(&r, 52), value(&r) < 2 * p()])]
+    #[spec(ensures: |r| [value(&r) % p() == model::limbs(&limbs, 51) % p(), limbs_lt(&r, 52), value(&r) < 2 * p()])]
     fn reduce(limbs: [u64; 5]) -> FieldElement51 {
         let mut limbs = limbs;
         const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
@@ -707,8 +707,7 @@ impl FieldElement51 {
     /// The entries of the output are all < 2^(51 + epsilon), where epsilon = 1e-9
     #[spec(
         requires: [k > 0, limbs_lt(self, 54)],
-        captures: exponent = k,
-        ensures: |r| [value(&r) % p() == model::repeated_square(value(self), exponent), limbs_lt(&r, 52)],
+        ensures: |r| [value(&r) % p() == model::repeated_square(value(self), k), limbs_lt(&r, 52)],
     )]
     pub fn pow2k(&self, k: u32) -> FieldElement51 {
         let mut k = k;
@@ -778,8 +777,7 @@ impl FieldElement51 {
 #[inline(always)]
 #[spec(
     requires: model::bounded(&a, 54),
-    captures: input_limbs = a,
-    ensures: |r| [model::limbs(&r, 51) % p() == model::limbs(&input_limbs, 51) * model::limbs(&input_limbs, 51) % p(), model::bounded(&r, 52)],
+    ensures: |r| [model::limbs(&r, 51) % p() == model::limbs(&a, 51) * model::limbs(&a, 51) % p(), model::bounded(&r, 52)],
 )]
 #[rustfmt::skip] // keep alignment of c* calculations
 fn square_limbs(a: [u64; 5]) -> [u64; 5] {
