@@ -73,8 +73,7 @@ pub fn wide_bounded(limbs: &[u128; 9], bits: u32) -> bool {
     true
 }
 
-/// `x^(2^k) mod p`, evaluated by modular squaring to avoid constructing an
-/// integer with exponentially many bits. This is the equation in `Pow2k.lean`.
+/// Computes `x^(2^k) mod p` by reducing modulo `p` after each squaring.
 pub fn repeated_square(x: int, k: u32) -> int {
     let modulus = p();
     let mut r = x % modulus.clone();
