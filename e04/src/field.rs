@@ -12,8 +12,9 @@
 //! Field arithmetic modulo \\(p = 2\^{255} - 19\\), using \\(64\\)-bit
 //! limbs with \\(128\\)-bit products.
 //!
-//! Contracts for const methods, trait methods, and mutable state are provided
-//! by the adapters in [`crate::specs::field`].
+//! Operator and in-place methods delegate to the specified operations in `ops`.
+
+pub(crate) mod ops;
 
 use crate::specs::{
     self,
@@ -21,7 +22,6 @@ use crate::specs::{
 };
 use anodized::{arithmetic::int, spec};
 
-use core::fmt::Debug;
 use core::ops::Neg;
 use core::ops::{Add, AddAssign};
 use core::ops::{Mul, MulAssign};
@@ -57,38 +57,28 @@ const SIXTEEN_P: [u64; 5] = [
 #[derive(Copy, Clone)]
 pub struct FieldElement51(pub(crate) [u64; 5]);
 
-impl Debug for FieldElement51 {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        write!(f, "FieldElement51({:?})", &self.0[..])
-    }
-}
-
 impl<'a> AddAssign<&'a FieldElement51> for FieldElement51 {
-    /// Given `self` and `_rhs`, set `self` to `self + _rhs`
+    /// Given `self` and `rhs`, set `self` to `self + rhs`
     ///
     /// # Requires
-    /// `self.0[i] + _rhs.0[i]` MUST be < 2^64 for all `i`
+    /// `self.0[i] + rhs.0[i]` MUST be < 2^64 for all `i`
     ///
     /// # Postcondition
-    /// `out.0[i] == self.0 + _rhs.0[i]` for all `i`
-    fn add_assign(&mut self, _rhs: &'a FieldElement51) {
-        for i in 0..5 {
-            self.0[i] += _rhs.0[i];
-        }
+    /// `out.0[i] == self.0[i] + rhs.0[i]` for all `i`
+    fn add_assign(&mut self, rhs: &'a FieldElement51) {
+        *self = ops::add_assign(*self, rhs);
     }
 }
 
 impl<'a> Add<&'a FieldElement51> for &FieldElement51 {
     type Output = FieldElement51;
 
-    /// Given `self` and `_rhs`, return `self + _rhs`
+    /// Given `self` and `rhs`, return `self + rhs`
     ///
     /// # Requires
-    /// `self.0[i] + _rhs.[i]` MUST be < 2^64 for all `i`
-    fn add(self, _rhs: &'a FieldElement51) -> FieldElement51 {
-        let mut output = *self;
-        output += _rhs;
-        output
+    /// `self.0[i] + rhs.0[i]` MUST be < 2^64 for all `i`
+    fn add(self, rhs: &'a FieldElement51) -> FieldElement51 {
+        ops::add(self, rhs)
     }
 }
 
@@ -101,9 +91,8 @@ impl<'a> SubAssign<&'a FieldElement51> for FieldElement51 {
     ///
     /// # Postcondition
     /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
-    fn sub_assign(&mut self, _rhs: &'a FieldElement51) {
-        let result = (self as &FieldElement51) - _rhs;
-        self.0 = result.0;
+    fn sub_assign(&mut self, rhs: &'a FieldElement51) {
+        *self = ops::sub_assign(*self, rhs);
     }
 }
 
@@ -118,149 +107,36 @@ impl<'a> Sub<&'a FieldElement51> for &FieldElement51 {
     ///
     /// # Postcondition
     /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
-    fn sub(self, _rhs: &'a FieldElement51) -> FieldElement51 {
-        // To avoid underflow, first add a multiple of p.
-        // Choose 16*p = p << 4 to be larger than 54-bit _rhs.
-        //
-        // If we could statically track the bitlengths of the limbs
-        // of every FieldElement51, we could choose a multiple of p
-        // just bigger than _rhs and avoid having to do a reduction.
-        //
-        // Since we don't yet have type-level integers to do this, we
-        // have to add an explicit reduction call here.
-        //
-        // Note the constant added in limb 0 is 2^55 - 304, hence our
-        // precondition
-        FieldElement51::reduce(core::array::from_fn(|i| {
-            self.0[i] + SIXTEEN_P[i] - _rhs.0[i]
-        }))
+    fn sub(self, rhs: &'a FieldElement51) -> FieldElement51 {
+        ops::sub(self, rhs)
     }
 }
 
 impl<'a> MulAssign<&'a FieldElement51> for FieldElement51 {
-    /// Given `self` and `_rhs`, set `self` to `self * _rhs`
+    /// Given `self` and `rhs`, set `self` to `self * rhs`
     ///
     /// # Requires
-    /// Each limb in `self` and `_rhs` MUST be < 2^54
+    /// Each limb in `self` and `rhs` MUST be < 2^54
     ///
     /// # Postcondition
     /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
-    fn mul_assign(&mut self, _rhs: &'a FieldElement51) {
-        let result = (self as &FieldElement51) * _rhs;
-        self.0 = result.0;
+    fn mul_assign(&mut self, rhs: &'a FieldElement51) {
+        *self = ops::mul_assign(*self, rhs);
     }
 }
 
 impl<'a> Mul<&'a FieldElement51> for &FieldElement51 {
     type Output = FieldElement51;
 
-    /// Given `self` and `_rhs`, return `self * _rhs`
+    /// Given `self` and `rhs`, return `self * rhs`
     ///
     /// # Requires
-    /// Each limb in `self` and `_rhs` MUST be < 2^54
+    /// Each limb in `self` and `rhs` MUST be < 2^54
     ///
     /// # Postcondition
     /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
-    #[rustfmt::skip] // keep alignment of c* calculations
-    fn mul(self, _rhs: &'a FieldElement51) -> FieldElement51 {
-        /// Helper function to multiply two 64-bit integers with 128
-        /// bits of output.
-        #[inline(always)]
-        #[spec(ensures: |r| int::from(r) == int::from(x) * int::from(y))]
-        fn m(x: u64, y: u64) -> u128 { (x as u128) * (y as u128) }
-
-        // Alias self, _rhs for more readable formulas
-        let a: &[u64; 5] = &self.0;
-        let b: &[u64; 5] = &_rhs.0;
-
-        // Precondition: assume input limbs a[i], b[i] are bounded as
-        //
-        // a[i], b[i] < 2^(51 + b)
-        //
-        // where b is a real parameter measuring the "bit excess" of the limbs.
-
-        // 64-bit precomputations to avoid 128-bit multiplications.
-        //
-        // This fits into a u64 whenever 51 + b + lg(19) < 64.
-        //
-        // Since 51 + b + lg(19) < 51 + 4.25 + b
-        //                       = 55.25 + b,
-        // this fits if b < 8.75.
-        let b1_19 = b[1] * 19;
-        let b2_19 = b[2] * 19;
-        let b3_19 = b[3] * 19;
-        let b4_19 = b[4] * 19;
-
-        // Multiply to get 128-bit coefficients of output
-        let     c0: u128 = m(a[0], b[0]) + m(a[4], b1_19) + m(a[3], b2_19) + m(a[2], b3_19) + m(a[1], b4_19);
-        let mut c1: u128 = m(a[1], b[0]) + m(a[0],  b[1]) + m(a[4], b2_19) + m(a[3], b3_19) + m(a[2], b4_19);
-        let mut c2: u128 = m(a[2], b[0]) + m(a[1],  b[1]) + m(a[0],  b[2]) + m(a[4], b3_19) + m(a[3], b4_19);
-        let mut c3: u128 = m(a[3], b[0]) + m(a[2],  b[1]) + m(a[1],  b[2]) + m(a[0],  b[3]) + m(a[4], b4_19);
-        let mut c4: u128 = m(a[4], b[0]) + m(a[3],  b[1]) + m(a[2],  b[2]) + m(a[1],  b[3]) + m(a[0] , b[4]);
-
-        // How big are the c[i]? We have
-        //
-        //    c[i] < 2^(102 + 2*b) * (1+i + (4-i)*19)
-        //         < 2^(102 + lg(1 + 4*19) + 2*b)
-        //         < 2^(108.27 + 2*b)
-        //
-        // The carry (c[i] >> 51) fits into a u64 when
-        //    108.27 + 2*b - 51 < 64
-        //    2*b < 6.73
-        //    b < 3.365.
-        //
-        // So we require b < 3 to ensure this fits.
-        debug_assert!(a[0] < (1 << 54)); debug_assert!(b[0] < (1 << 54));
-        debug_assert!(a[1] < (1 << 54)); debug_assert!(b[1] < (1 << 54));
-        debug_assert!(a[2] < (1 << 54)); debug_assert!(b[2] < (1 << 54));
-        debug_assert!(a[3] < (1 << 54)); debug_assert!(b[3] < (1 << 54));
-        debug_assert!(a[4] < (1 << 54)); debug_assert!(b[4] < (1 << 54));
-
-        // Casting to u64 and back tells the compiler that the carry is
-        // bounded by 2^64, so that the addition is a u128 + u64 rather
-        // than u128 + u128.
-
-        const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
-        let mut out = [0u64; 5];
-
-        c1 += ((c0 >> 51) as u64) as u128;
-        out[0] = (c0 as u64) & LOW_51_BIT_MASK;
-
-        c2 += ((c1 >> 51) as u64) as u128;
-        out[1] = (c1 as u64) & LOW_51_BIT_MASK;
-
-        c3 += ((c2 >> 51) as u64) as u128;
-        out[2] = (c2 as u64) & LOW_51_BIT_MASK;
-
-        c4 += ((c3 >> 51) as u64) as u128;
-        out[3] = (c3 as u64) & LOW_51_BIT_MASK;
-
-        let carry: u64 = (c4 >> 51) as u64;
-        out[4] = (c4 as u64) & LOW_51_BIT_MASK;
-
-        // To see that this does not overflow, we need out[0] + carry * 19 < 2^64.
-        //
-        // c4 < a0*b4 + a1*b3 + a2*b2 + a3*b1 + a4*b0 + (carry from c3)
-        //    < 5*(2^(51 + b) * 2^(51 + b)) + (carry from c3)
-        //    < 2^(102 + 2*b + lg(5)) + 2^64.
-        //
-        // When b < 3 we get
-        //
-        // c4 < 2^110.33  so that carry < 2^59.33
-        //
-        // so that
-        //
-        // out[0] + carry * 19 < 2^51 + 19 * 2^59.33 < 2^63.58
-        //
-        // and there is no overflow.
-        out[0] += carry * 19;
-
-        // Now out[1] < 2^51 + 2^(64 -51) = 2^51 + 2^13 < 2^(51 + epsilon).
-        out[1] += out[0] >> 51;
-        out[0] &= LOW_51_BIT_MASK;
-
-        // Now out[i] < 2^(51 + epsilon) for all i.
-        FieldElement51(out)
+    fn mul(self, rhs: &'a FieldElement51) -> FieldElement51 {
+        ops::mul(self, rhs)
     }
 }
 
@@ -275,9 +151,7 @@ impl Neg for &FieldElement51 {
     /// # Postcondition
     /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
     fn neg(self) -> FieldElement51 {
-        let mut output = *self;
-        output.negate();
-        output
+        ops::neg(self)
     }
 }
 
@@ -287,29 +161,15 @@ impl ConditionallySelectable for FieldElement51 {
         b: &FieldElement51,
         choice: Choice,
     ) -> FieldElement51 {
-        FieldElement51([
-            u64::conditional_select(&a.0[0], &b.0[0], choice),
-            u64::conditional_select(&a.0[1], &b.0[1], choice),
-            u64::conditional_select(&a.0[2], &b.0[2], choice),
-            u64::conditional_select(&a.0[3], &b.0[3], choice),
-            u64::conditional_select(&a.0[4], &b.0[4], choice),
-        ])
+        ops::conditional_select(a, b, choice)
     }
 
     fn conditional_swap(a: &mut FieldElement51, b: &mut FieldElement51, choice: Choice) {
-        u64::conditional_swap(&mut a.0[0], &mut b.0[0], choice);
-        u64::conditional_swap(&mut a.0[1], &mut b.0[1], choice);
-        u64::conditional_swap(&mut a.0[2], &mut b.0[2], choice);
-        u64::conditional_swap(&mut a.0[3], &mut b.0[3], choice);
-        u64::conditional_swap(&mut a.0[4], &mut b.0[4], choice);
+        (*a, *b) = ops::conditional_swap(*a, *b, choice);
     }
 
     fn conditional_assign(&mut self, other: &FieldElement51, choice: Choice) {
-        self.0[0].conditional_assign(&other.0[0], choice);
-        self.0[1].conditional_assign(&other.0[1], choice);
-        self.0[2].conditional_assign(&other.0[2], choice);
-        self.0[3].conditional_assign(&other.0[3], choice);
-        self.0[4].conditional_assign(&other.0[4], choice);
+        *self = ops::conditional_assign(*self, other, choice);
     }
 }
 
@@ -388,9 +248,7 @@ impl FieldElement51 {
     ///
     /// The old/new-state contract is on [`crate::specs::field::negate`].
     pub fn negate(&mut self) {
-        // See commentary in the Sub impl
-        let neg = FieldElement51::reduce(core::array::from_fn(|i| SIXTEEN_P[i] - self.0[i]));
-        self.0 = neg.0;
+        *self = ops::negate(*self);
     }
 
     /// Given 64-bit input limbs, reduce to enforce the bound 2^(51 + epsilon) for all

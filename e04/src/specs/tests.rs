@@ -1,6 +1,6 @@
 use super::*;
 use crate::scalar::Scalar52;
-use subtle::Choice;
+use subtle::{Choice, ConditionallySelectable};
 
 #[test]
 fn encoding_boundaries() {
@@ -33,22 +33,30 @@ fn encoding_boundaries() {
 fn loose_limbs_and_state_transitions() {
     let a = field::from_limbs([(1 << 54) - 1; 5]);
     let b = field::one();
-    assert!(field::same(&field::add(&a, &b), &field::add_assign(a, &b)));
-    assert!(field::same(&field::sub(&a, &b), &field::sub_assign(a, &b)));
-    assert!(field::same(&field::mul(&a, &b), &field::mul_assign(a, &b)));
-    assert!(field::same(&field::neg(&a), &field::negate(a)));
+    let mut sum = a;
+    sum += &b;
+    assert!(field::same(&(&a + &b), &sum));
+    let mut difference = a;
+    difference -= &b;
+    assert!(field::same(&(&a - &b), &difference));
+    let mut product = a;
+    product *= &b;
+    assert!(field::same(&(&a * &b), &product));
+    let mut negative = a;
+    negative.negate();
+    assert!(field::same(&(-&a), &negative));
     for bit in [0u8, 1] {
         let choice = Choice::from(bit);
         let expected = if bit == 0 { a } else { b };
         assert!(field::same(
-            &field::conditional_select(&a, &b, choice),
+            &crate::field::FieldElement51::conditional_select(&a, &b, choice),
             &expected
         ));
-        assert!(field::same(
-            &field::conditional_assign(a, &b, choice),
-            &expected
-        ));
-        let (ra, rb) = field::conditional_swap(a, b, choice);
+        let mut assigned = a;
+        assigned.conditional_assign(&b, choice);
+        assert!(field::same(&assigned, &expected));
+        let (mut ra, mut rb) = (a, b);
+        crate::field::FieldElement51::conditional_swap(&mut ra, &mut rb, choice);
         assert!(field::same(&ra, &expected));
         assert!(field::same(&rb, &if bit == 0 { b } else { a }));
         let negated = field::conditional_negate(a, choice);
@@ -58,7 +66,8 @@ fn loose_limbs_and_state_transitions() {
         ));
 
         let s = Scalar52([(1 << 52) - 1; 5]);
-        let (_, r) = scalar::conditional_add_l(s, choice);
+        let mut r = s;
+        r.conditional_add_l(choice);
         assert_eq!(
             scalar::value(&r),
             (scalar::value(&s) + int::from(bit) * l()) % radix()
@@ -69,7 +78,8 @@ fn loose_limbs_and_state_transitions() {
         Scalar52([1, 0, 0, 0, 0]),
         Scalar52([(1 << 52) - 1; 5]),
     ] {
-        let (carry, r) = scalar::shr1_assign(s);
+        let mut r = s;
+        let carry = r.shr1_assign();
         assert_eq!(2 * scalar::value(&r) + int::from(carry), scalar::value(&s));
         for i in 0..5 {
             assert_eq!(scalar::index(&s, i), s.0[i]);
@@ -118,7 +128,7 @@ proptest::proptest! {
 #[test]
 #[should_panic(expected = "precondition failed")]
 fn rejects_field_limbs_outside_the_lean_domain() {
-    field::mul(&field::from_limbs([1 << 54; 5]), &field::one());
+    let _ = &field::from_limbs([1 << 54; 5]) * &field::one();
 }
 
 #[cfg(anodized_panic)]

@@ -11,9 +11,10 @@
 //! (0xfffffffffffff^2) * 5 = 0x4ffffffffffff60000000000005 (107 bits).
 //! ```
 
-use core::fmt::Debug;
+pub(crate) mod ops;
+
 use core::ops::{Index, IndexMut};
-use subtle::{Choice, ConditionallySelectable};
+use subtle::Choice;
 
 use crate::constants;
 use crate::specs::{
@@ -26,12 +27,6 @@ use anodized::{arithmetic::int, spec};
 /// \\(\mathbb Z / \ell \mathbb Z\\) as 5 \\(52\\)-bit limbs.
 #[derive(Copy, Clone)]
 pub struct Scalar52(pub [u64; 5]);
-
-impl Debug for Scalar52 {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        write!(f, "Scalar52: {:?}", &self.0[..])
-    }
-}
 
 impl Index<usize> for Scalar52 {
     type Output = u64;
@@ -202,15 +197,8 @@ impl Scalar52 {
     }
 
     pub(crate) fn conditional_add_l(&mut self, condition: Choice) -> u64 {
-        let mut carry: u64 = 0;
-        let mask = (1u64 << 52) - 1;
-
-        for i in 0..5 {
-            let addend = u64::conditional_select(&0, &constants::L[i], condition);
-            carry = (carry >> 52) + self[i] + addend;
-            self[i] = carry & mask;
-        }
-
+        let (carry, result) = ops::conditional_add_l(*self, condition);
+        *self = result;
         carry
     }
 
@@ -218,13 +206,8 @@ impl Scalar52 {
     /// The old/new-state contract is on [`crate::specs::scalar::shr1_assign`].
     #[inline(always)]
     pub fn shr1_assign(&mut self) -> u64 {
-        let mut carry: u64 = 0;
-        for i in (0..5).rev() {
-            let limb = self[i];
-            let next_carry = limb & 1;
-            self[i] = (limb >> 1) | (carry << 51);
-            carry = next_carry;
-        }
+        let (carry, result) = ops::shr1_assign(*self);
+        *self = result;
         carry
     }
 

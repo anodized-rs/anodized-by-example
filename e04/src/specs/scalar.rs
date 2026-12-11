@@ -1,11 +1,13 @@
-//! Adapters for stateful scalar operations and the zero constant.
+//! Scalar models and contracts. Indexing contracts exercise a concrete read or
+//! write because Aeneas cannot translate the postcondition on a returned borrow.
 //! Contract sources: `Proofs/Backend/Serial/U64/Scalar/{name}.lean`.
 
 use anodized::{arithmetic::int, spec};
-use subtle::Choice;
 
-use super::{bounded, l, limbs, radix};
+use super::{bounded, limbs};
 use crate::scalar::Scalar52;
+
+pub use crate::scalar::ops::{conditional_add_l, shr1_assign};
 
 pub fn value(x: &Scalar52) -> int {
     limbs(&x.0, 52)
@@ -13,34 +15,6 @@ pub fn value(x: &Scalar52) -> int {
 
 pub fn limbs_lt(x: &Scalar52, bits: u32) -> bool {
     bounded(&x.0, bits)
-}
-
-#[spec(
-    requires: limbs_lt(&a, 52),
-    ensures: |(carry, r)| [
-        2 * value(&r) + int::from(carry) == value(&a),
-        carry < 2,
-        limbs_lt(&r, 52),
-    ],
-)]
-pub fn shr1_assign(a: Scalar52) -> (u64, Scalar52) {
-    let mut r = a;
-    let carry = r.shr1_assign();
-    (carry, r)
-}
-
-#[spec(
-    requires: [limbs_lt(&a, 52), condition.unwrap_u8() <= 1],
-    ensures: |(_, r)| [
-        if condition.unwrap_u8() == 0 { value(&r) == value(&a) }
-        else { value(&r) == (value(&a) + l()) % radix() },
-        limbs_lt(&r, 52),
-    ],
-)]
-pub fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
-    let mut r = a;
-    let carry = r.conditional_add_l(condition);
-    (carry, r)
 }
 
 #[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 52)])]

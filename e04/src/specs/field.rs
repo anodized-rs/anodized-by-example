@@ -1,12 +1,16 @@
-//! Specified adapters for const functions, external traits, and mutable state.
-//! Each adapter calls the original operation and returns any updated state.
+//! Field models and specifications for constants and external operations.
 //! Contract sources: `Proofs/Backend/Serial/U64/Field/{name}.lean`.
 
 use anodized::{arithmetic::int, spec};
-use subtle::{Choice, ConditionallyNegatable, ConditionallySelectable};
+use subtle::{Choice, ConditionallyNegatable};
 
 use super::{bounded, bytes, limbs, p, pow2};
 use crate::field::FieldElement51;
+
+pub use crate::field::ops::{
+    add, add_assign, conditional_assign, conditional_select, conditional_swap, mul, mul_assign, neg,
+    negate, sub, sub_assign,
+};
 
 pub fn value(x: &FieldElement51) -> int {
     limbs(&x.0, 51)
@@ -38,118 +42,6 @@ pub fn from_limbs(input: [u64; 5]) -> FieldElement51 {
 #[spec(ensures: |r| [value(&r) == bytes(input) % pow2(255), limbs_lt(&r, 51)])]
 pub fn from_bytes(input: &[u8; 32]) -> FieldElement51 {
     FieldElement51::from_bytes(input)
-}
-
-#[spec(
-    requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
-    ensures: |r| limb_sum(&r, a, b),
-)]
-pub fn add(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    a + b
-}
-
-#[spec(
-    requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
-    ensures: |r| limb_sum(&r, &a, b),
-)]
-pub fn add_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    let mut r = a;
-    r += b;
-    r
-}
-
-#[spec(
-    requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
-    ensures: |r| [(value(&r) + value(b)) % p() == value(a) % p(), limbs_lt(&r, 52)],
-)]
-pub fn sub(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    a - b
-}
-
-#[spec(
-    requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
-    ensures: |r| [(value(&r) + value(b)) % p() == value(&a) % p(), limbs_lt(&r, 52)],
-)]
-pub fn sub_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    let mut r = a;
-    r -= b;
-    r
-}
-
-#[spec(
-    requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
-    ensures: |r| [value(&r) % p() == value(a) * value(b) % p(), limbs_lt(&r, 52)],
-)]
-pub fn mul(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    a * b
-}
-
-#[spec(
-    requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
-    ensures: |r| [value(&r) % p() == value(&a) * value(b) % p(), limbs_lt(&r, 52)],
-)]
-pub fn mul_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    let mut r = a;
-    r *= b;
-    r
-}
-
-#[spec(
-    requires: limbs_lt(a, 54),
-    ensures: |r| [(value(&r) + value(a)) % p() == int::from(0), limbs_lt(&r, 52)],
-)]
-pub fn neg(a: &FieldElement51) -> FieldElement51 {
-    -a
-}
-
-#[spec(
-    requires: limbs_lt(&a, 54),
-    ensures: |r| [(value(&r) + value(&a)) % p() == int::from(0), limbs_lt(&r, 52)],
-)]
-pub fn negate(a: FieldElement51) -> FieldElement51 {
-    let mut r = a;
-    r.negate();
-    r
-}
-
-#[spec(
-    requires: choice.unwrap_u8() <= 1,
-    ensures: |r| if choice.unwrap_u8() == 0 { same(&r, a) } else { same(&r, b) },
-)]
-pub fn conditional_select(
-    a: &FieldElement51,
-    b: &FieldElement51,
-    choice: Choice,
-) -> FieldElement51 {
-    FieldElement51::conditional_select(a, b, choice)
-}
-
-#[spec(
-    requires: choice.unwrap_u8() <= 1,
-    ensures: |r| if choice.unwrap_u8() == 0 { same(&r, &a) } else { same(&r, b) },
-)]
-pub fn conditional_assign(a: FieldElement51, b: &FieldElement51, choice: Choice) -> FieldElement51 {
-    let mut r = a;
-    r.conditional_assign(b, choice);
-    r
-}
-
-#[spec(
-    requires: choice.unwrap_u8() <= 1,
-    ensures: |(ra, rb)| if choice.unwrap_u8() == 0 {
-        same(&ra, &a) && same(&rb, &b)
-    } else {
-        same(&ra, &b) && same(&rb, &a)
-    },
-)]
-pub fn conditional_swap(
-    a: FieldElement51,
-    b: FieldElement51,
-    choice: Choice,
-) -> (FieldElement51, FieldElement51) {
-    let (mut ra, mut rb) = (a, b);
-    FieldElement51::conditional_swap(&mut ra, &mut rb, choice);
-    (ra, rb)
 }
 
 #[spec(
