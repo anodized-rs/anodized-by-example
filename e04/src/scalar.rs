@@ -74,8 +74,8 @@ fn m(x: u64, y: u64) -> u128 {
 )]
 #[spec(
     ensures: |r| [
-        value(&r) == int::from(0),
         limbs_lt(&r, 52),
+        value(&r) == int::from(0),
     ],
 )]
 pub(crate) fn zero() -> Scalar52 {
@@ -91,8 +91,8 @@ impl Scalar52 {
     /// Unpack a 32 byte / 256 bit scalar into 5 52-bit limbs.
     #[spec(
         ensures: |r| [
-            value(&r) == model::bytes(bytes),
             limbs_lt(&r, 52),
+            value(&r) == model::bytes(bytes),
         ],
     )]
     #[rustfmt::skip] // keep alignment of s[*] calculations
@@ -120,8 +120,8 @@ impl Scalar52 {
     /// Reduce a 64 byte / 512 bit scalar mod l
     #[spec(
         ensures: |r| [
-            value(&r) == model::bytes(bytes) % constants::l(),
             limbs_lt(&r, 52),
+            value(&r) == model::bytes(bytes) % constants::l(),
         ],
     )]
     #[rustfmt::skip] // keep alignment of lo[*] and hi[*] calculations
@@ -212,8 +212,8 @@ impl Scalar52 {
             value(b) < constants::l(),
         ],
         ensures: |r| [
-            value(&r) == (value(a) + value(b)) % constants::l(),
             limbs_lt(&r, 52),
+            value(&r) == (value(a) + value(b)) % constants::l(),
         ],
     )]
     pub fn add(a: &Scalar52, b: &Scalar52) -> Scalar52 {
@@ -236,13 +236,13 @@ impl Scalar52 {
         requires: [
             limbs_lt(a, 52),
             limbs_lt(b, 52),
-            value(a) < value(b) + constants::l(),
             value(b) <= constants::l(),
+            value(a) < value(b) + constants::l(),
         ],
         ensures: |r| [
-            (value(&r) + value(b)) % constants::l() == value(a) % constants::l(),
-            value(&r) < constants::l(),
             limbs_lt(&r, 52),
+            value(&r) < constants::l(),
+            (value(&r) + value(b)) % constants::l() == value(a) % constants::l(),
         ],
     )]
     pub fn sub(a: &Scalar52, b: &Scalar52) -> Scalar52 {
@@ -286,12 +286,12 @@ impl Scalar52 {
         condition.unwrap_u8() <= 1,
     ],
     ensures: |(_, r)| [
+        limbs_lt(&r, 52),
         if condition.unwrap_u8() == 0 {
             value(&r) == value(&a)
         } else {
             value(&r) == (value(&a) + constants::l()) % radix()
         },
-        limbs_lt(&r, 52),
     ],
 )]
 fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
@@ -312,9 +312,9 @@ fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
 #[spec(
     requires: limbs_lt(&a, 52),
     ensures: |(carry, r)| [
-        2 * value(&r) + int::from(carry) == value(&a),
         carry < 2,
         limbs_lt(&r, 52),
+        2 * value(&r) + int::from(carry) == value(&a),
     ],
 )]
 fn shr1_assign(a: Scalar52) -> (u64, Scalar52) {
@@ -339,8 +339,8 @@ impl Scalar52 {
             limbs_lt(b, 52),
         ],
         ensures: |r| [
-            model::wide(&r) == value(a) * value(b),
             model::wide_bounded(&r, 107),
+            model::wide(&r) == value(a) * value(b),
         ],
     )]
     #[rustfmt::skip] // keep alignment of z[*] calculations
@@ -365,8 +365,8 @@ impl Scalar52 {
     #[spec(
         requires: limbs_lt(a, 52),
         ensures: |r| [
-            model::wide(&r) == value(a) * value(a),
             model::wide_bounded(&r, 107),
+            model::wide(&r) == value(a) * value(a),
         ],
     )]
     #[rustfmt::skip] // keep alignment of return calculations
@@ -399,9 +399,9 @@ impl Scalar52 {
             model::wide(limbs) < model::radix() * constants::l(),
         ],
         ensures: |r| [
-            value(&r) * model::radix() % constants::l() == model::wide(limbs) % constants::l(),
-            value(&r) < constants::l(),
             limbs_lt(&r, 52),
+            value(&r) < constants::l(),
+            value(&r) * model::radix() % constants::l() == model::wide(limbs) % constants::l(),
         ],
     )]
     #[rustfmt::skip] // keep alignment of n* and r* calculations
@@ -425,8 +425,8 @@ impl Scalar52 {
         #[inline(always)]
         #[spec(
             ensures: |(carry, word)| [
-                int::from(carry) * model::pow2(52) + int::from(word) == int::from(sum),
                 word < (1u64 << 52),
+                int::from(carry) * model::pow2(52) + int::from(word) == int::from(sum),
             ],
         )]
         fn part2(sum: u128) -> (u128, u64) {
@@ -464,8 +464,8 @@ impl Scalar52 {
             value(a) * value(b) < model::radix() * constants::l(),
         ],
         ensures: |r| [
-            value(&r) == value(a) * value(b) % constants::l(),
             limbs_lt(&r, 52),
+            value(&r) == value(a) * value(b) % constants::l(),
         ],
     )]
     pub fn mul(a: &Scalar52, b: &Scalar52) -> Scalar52 {
@@ -482,8 +482,8 @@ impl Scalar52 {
             value(self) * value(self) < model::radix() * constants::l(),
         ],
         ensures: |r| [
-            value(&r) == value(self) * value(self) % constants::l(),
             limbs_lt(&r, 52),
+            value(&r) == value(self) * value(self) % constants::l(),
         ],
     )]
     pub fn square(&self) -> Scalar52 {
@@ -500,9 +500,9 @@ impl Scalar52 {
             value(a) * value(b) < model::radix() * constants::l(),
         ],
         ensures: |r| [
-            value(&r) * model::radix() % constants::l() == value(a) * value(b) % constants::l(),
-            value(&r) < constants::l(),
             limbs_lt(&r, 52),
+            value(&r) < constants::l(),
+            value(&r) * model::radix() % constants::l() == value(a) * value(b) % constants::l(),
         ],
     )]
     pub fn montgomery_mul(a: &Scalar52, b: &Scalar52) -> Scalar52 {
@@ -517,10 +517,10 @@ impl Scalar52 {
             value(self) * value(self) < model::radix() * constants::l(),
         ],
         ensures: |r| [
+            limbs_lt(&r, 52),
+            value(&r) < constants::l(),
             value(&r) * model::radix() % constants::l()
                 == value(self) * value(self) % constants::l(),
-            value(&r) < constants::l(),
-            limbs_lt(&r, 52),
         ],
     )]
     pub fn montgomery_square(&self) -> Scalar52 {
@@ -532,8 +532,8 @@ impl Scalar52 {
     #[spec(
         requires: limbs_lt(self, 52),
         ensures: |r| [
-            value(&r) == value(self) * model::radix() % constants::l(),
             limbs_lt(&r, 52),
+            value(&r) == value(self) * model::radix() % constants::l(),
         ],
     )]
     pub fn as_montgomery(&self) -> Scalar52 {
@@ -546,9 +546,9 @@ impl Scalar52 {
     #[spec(
         requires: limbs_lt(self, 52),
         ensures: |r| [
-            value(&r) * model::radix() % constants::l() == value(self) % constants::l(),
-            value(&r) < constants::l(),
             limbs_lt(&r, 52),
+            value(&r) < constants::l(),
+            value(&r) * model::radix() % constants::l() == value(self) % constants::l(),
         ],
     )]
     pub fn from_montgomery(&self) -> Scalar52 {
