@@ -49,6 +49,14 @@ run_cmd
 attribute [local step_simps] e04.anodized.__.eval e04.anodized.__.eval_once e04.anodized.__.apply_keep
   field_model.value scalar_model.value field_model.limbs_lt scalar_model.limbs_lt
 
+-- Anodized 0.9 short-circuits successive checks. Expose each branch to `step`.
+private theorem bind_if_result {α β : Type} (c : Prop) [Decidable c]
+    (x y : Result α) (k : α → Result β) :
+    Std.bind (if c then x else y) k = (if c then Std.bind x k else Std.bind y k) := by
+  split <;> rfl
+
+attribute [local step_simps] ite_true ite_false bind_if_result
+
 -- The complete, independently stated types are checked in Obligations.lean.
 open Lean in
 local macro "contract " f:ident args:term:max* : term => do
@@ -340,9 +348,12 @@ theorem fn_pre_implies_post_scalar_conditional_add_l (a condition) :
     step as ⟨byte, hbyte⟩
     simp only [hbyte, hc, show (1#u8) ≠ 0#u8 by decide, ite_false]
     step*
-    dsimp only at hone hbound
+    -- In the short-circuit branch, the value check returned false.
+    exfalso
+    rename_i hfalse
+    apply hfalse
+    dsimp only at hone
     simp only [scalar.Scalar52.asNat_def, asNat_eq_limbValue] at hone
-    simp only [*, Bool.true_and, Bool.and_eq_true, decide_eq_true_eq]
+    simp only [*, decide_eq_true_eq]
     rw [← Int.natCast_add, ← Int.ofNat_tmod]
-    simpa only [Array.val_to_slice, Array.length_eq, Int.natCast_inj, scalar.Scalar52.LimbsLt,
-      Array.getElem!_Nat_eq] using And.intro hone hbound
+    simpa only [Array.val_to_slice, Array.length_eq, Int.natCast_inj] using hone

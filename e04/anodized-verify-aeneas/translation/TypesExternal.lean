@@ -20,7 +20,7 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 
 /-- [anodized_logic::arithmetic::int]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs', lines 6:0-6:14
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.9.0/src/arithmetic.rs', lines 6:0-6:14
     Name pattern: [anodized_logic::arithmetic::int]
     Visibility: public -/
 @[rust_type "anodized_logic::arithmetic::int"]
