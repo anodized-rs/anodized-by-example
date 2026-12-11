@@ -61,140 +61,8 @@ def anodized.__.eval_once
   := do
   coreopsfunctionFnOnceT1TupleTInst.call_once closure ()
 
-/-- [e04::field::{e04::field::FieldElement51}::from_limbs]:
-    Source: 'e04/src/field.rs', lines 179:4-181:5 -/
-def field.FieldElement51.from_limbs
-  (limbs : Array Std.U64 5#usize) : Result field.FieldElement51 := do
-  ok limbs
-
-/-- [e04::constants::MINUS_ONE]
-    Source: 'e04/src/constants.rs', lines 17:0-23:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.MINUS_ONE : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      2251799813685228#u64, 2251799813685247#u64, 2251799813685247#u64,
-      2251799813685247#u64, 2251799813685247#u64
-      ])
-
-/-- [e04::constants::ED25519_SQRTAM2]
-    Source: 'e04/src/constants.rs', lines 26:0-32:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.ED25519_SQRTAM2 : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      1693982333959686#u64, 608509411481997#u64, 2235573344831311#u64,
-      947681270984193#u64, 266558006233600#u64
-      ])
-
-/-- [e04::constants::EDWARDS_D]
-    Source: 'e04/src/constants.rs', lines 35:0-41:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.EDWARDS_D : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      929955233495203#u64, 466365720129213#u64, 1662059464998953#u64,
-      2033849074728123#u64, 1442794654840575#u64
-      ])
-
-/-- [e04::constants::EDWARDS_D2]
-    Source: 'e04/src/constants.rs', lines 44:0-50:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.EDWARDS_D2 : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      1859910466990425#u64, 932731440258426#u64, 1072319116312658#u64,
-      1815898335770999#u64, 633789495995903#u64
-      ])
-
-/-- [e04::constants::ONE_MINUS_EDWARDS_D_SQUARED]
-    Source: 'e04/src/constants.rs', lines 53:0-59:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.ONE_MINUS_EDWARDS_D_SQUARED : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      1136626929484150#u64, 1998550399581263#u64, 496427632559748#u64,
-      118527312129759#u64, 45110755273534#u64
-      ])
-
-/-- [e04::constants::EDWARDS_D_MINUS_ONE_SQUARED]
-    Source: 'e04/src/constants.rs', lines 62:0-68:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.EDWARDS_D_MINUS_ONE_SQUARED : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      1507062230895904#u64, 1572317787530805#u64, 683053064812840#u64,
-      317374165784489#u64, 1572899562415810#u64
-      ])
-
-/-- [e04::constants::SQRT_AD_MINUS_ONE]
-    Source: 'e04/src/constants.rs', lines 71:0-77:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.SQRT_AD_MINUS_ONE : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      2241493124984347#u64, 425987919032274#u64, 2207028919301688#u64,
-      1220490630685848#u64, 974799131293748#u64
-      ])
-
-/-- [e04::constants::INVSQRT_A_MINUS_D]
-    Source: 'e04/src/constants.rs', lines 80:0-86:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.INVSQRT_A_MINUS_D : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      278908739862762#u64, 821645201101625#u64, 8113234426968#u64,
-      1777959178193151#u64, 2118520810568447#u64
-      ])
-
-/-- [e04::constants::SQRT_M1]
-    Source: 'e04/src/constants.rs', lines 89:0-95:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.SQRT_M1 : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      1718705420411056#u64, 234908883556509#u64, 2233514472574048#u64,
-      2117202627021982#u64, 765476049583133#u64
-      ])
-
-/-- [e04::constants::APLUS2_OVER_FOUR]
-    Source: 'e04/src/constants.rs', lines 98:0-98:94
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.APLUS2_OVER_FOUR : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [ 121666#u64, 0#u64, 0#u64, 0#u64, 0#u64 ])
-
-/-- [e04::constants::MONTGOMERY_A]
-    Source: 'e04/src/constants.rs', lines 103:0-103:90
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.MONTGOMERY_A : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [ 486662#u64, 0#u64, 0#u64, 0#u64, 0#u64 ])
-
-/-- [e04::constants::MONTGOMERY_A_NEG]
-    Source: 'e04/src/constants.rs', lines 107:0-113:3
-    Visibility: public -/
-@[global_simps, irreducible]
-def constants.MONTGOMERY_A_NEG : Result field.FieldElement51 :=
-  field.FieldElement51.from_limbs
-    (Array.make 5#usize [
-      2251799813198567#u64, 2251799813685247#u64, 2251799813685247#u64,
-      2251799813685247#u64, 2251799813685247#u64
-      ])
-
 /-- [e04::constants::L]
-    Source: 'e04/src/constants.rs', lines 116:0-122:3
+    Source: 'e04/src/constants.rs', lines 17:0-23:3
     Visibility: public -/
 @[global_simps, irreducible]
 def constants.L : scalar.Scalar52 :=
@@ -204,13 +72,13 @@ def constants.L : scalar.Scalar52 :=
     ]
 
 /-- [e04::constants::LFACTOR]
-    Source: 'e04/src/constants.rs', lines 125:0-125:41
+    Source: 'e04/src/constants.rs', lines 26:0-26:41
     Visibility: public -/
 @[global_simps, irreducible]
 def constants.LFACTOR : Std.U64 := 1439961107955227#u64
 
 /-- [e04::constants::R]
-    Source: 'e04/src/constants.rs', lines 128:0-134:3
+    Source: 'e04/src/constants.rs', lines 29:0-35:3
     Visibility: public -/
 @[global_simps, irreducible]
 def constants.R : scalar.Scalar52 :=
@@ -220,7 +88,7 @@ def constants.R : scalar.Scalar52 :=
     ]
 
 /-- [e04::constants::RR]
-    Source: 'e04/src/constants.rs', lines 137:0-143:3
+    Source: 'e04/src/constants.rs', lines 38:0-44:3
     Visibility: public -/
 @[global_simps, irreducible]
 def constants.RR : scalar.Scalar52 :=
@@ -6468,6 +6336,12 @@ def field.FieldElement51.Insts.SubtleConditionallySelectable :
   conditional_swap :=
     field.FieldElement51.Insts.SubtleConditionallySelectable.conditional_swap
 }
+
+/-- [e04::field::{e04::field::FieldElement51}::from_limbs]:
+    Source: 'e04/src/field.rs', lines 179:4-181:5 -/
+def field.FieldElement51.from_limbs
+  (limbs : Array Std.U64 5#usize) : Result field.FieldElement51 := do
+  ok limbs
 
 /-- [e04::field::{e04::field::FieldElement51}::ZERO]
     Source: 'e04/src/field.rs', lines 184:4-184:81

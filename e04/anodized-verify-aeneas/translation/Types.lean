@@ -92,17 +92,17 @@ structure subtle.ConditionallySelectable (Self : Type _) where
   conditional_assign : Self → Self → subtle.Choice → Result Self
   conditional_swap : Self → Self → subtle.Choice → Result (Self × Self)
 
-/-- [e04::field::FieldElement51]
-    Source: 'e04/src/field.rs', lines 58:0-58:47
-    Visibility: public -/
-@[reducible]
-def field.FieldElement51 := Array Std.U64 5#usize
-
 /-- [e04::scalar::Scalar52]
     Source: 'e04/src/scalar.rs', lines 29:0-29:34
     Visibility: public -/
 @[reducible]
 def scalar.Scalar52 := Array Std.U64 5#usize
+
+/-- [e04::field::FieldElement51]
+    Source: 'e04/src/field.rs', lines 58:0-58:47
+    Visibility: public -/
+@[reducible]
+def field.FieldElement51 := Array Std.U64 5#usize
 
 /-- [e04::field::ops::__anodized_fn_ensures_add_assign::{closure}]
     Source: 'e04/src/field/ops.rs', lines 10:0-13:2 -/
