@@ -30,11 +30,11 @@ pub fn limb_sum(r: &FieldElement51, a: &FieldElement51, b: &FieldElement51) -> b
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::conditional::{Choice, ConditionallySelectable};
     use crate::field::{
         conditional_negate, from_bytes, from_limbs, minus_one, negate, one, p, zero,
     };
     use crate::model::{self, bytes};
-    use crate::conditional::{Choice, ConditionallySelectable};
 
     #[test]
     fn encoding_boundaries() {
@@ -69,9 +69,9 @@ mod test {
         let mut negative = a;
         negative.negate();
         assert!(same(&(-&a), &negative));
-        for set in [false, true] {
-            let choice = Choice::from(set);
-            let expected = if set { b } else { a };
+        for flag in [false, true] {
+            let choice = Choice::from(flag);
+            let expected = if flag { b } else { a };
             assert!(same(
                 &FieldElement51::conditional_select(&a, &b, choice),
                 &expected
@@ -82,9 +82,9 @@ mod test {
             let (mut ra, mut rb) = (a, b);
             FieldElement51::conditional_swap(&mut ra, &mut rb, choice);
             assert!(same(&ra, &expected));
-            assert!(same(&rb, &if set { a } else { b }));
+            assert!(same(&rb, &if flag { a } else { b }));
             let negated = conditional_negate(a, choice);
-            assert!(same(&negated, &if set { negate(a) } else { a }));
+            assert!(same(&negated, &if flag { negate(a) } else { a }));
         }
 
         for k in [1, 2, 8] {

@@ -25,10 +25,10 @@ pub fn updated_limb(r: &Scalar52, a: &Scalar52, index: usize, new: u64) -> bool 
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::conditional::Choice;
     use crate::constants::{self, l};
     use crate::model::{self, radix};
     use crate::scalar::{index, index_mut, zero};
-    use crate::conditional::Choice;
 
     #[test]
     fn encoding_boundaries() {
@@ -46,12 +46,15 @@ mod test {
 
     #[test]
     fn conditional_add_shift_and_index() {
-        for set in [false, true] {
-            let choice = Choice::from(set);
+        for flag in [false, true] {
+            let choice = Choice::from(flag);
             let s = Scalar52([(1 << 52) - 1; 5]);
             let mut r = s;
             r.conditional_add_l(choice);
-            assert_eq!(value(&r), (value(&s) + int::from(u8::from(set)) * l()) % radix());
+            assert_eq!(
+                value(&r),
+                (value(&s) + int::from(u8::from(flag)) * l()) % radix()
+            );
         }
         for s in [
             Scalar52::ZERO,
