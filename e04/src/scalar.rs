@@ -26,6 +26,7 @@ pub struct Scalar52(pub [u64; 5]);
 
 impl Index<usize> for Scalar52 {
     type Output = u64;
+    /// The free-standing `index` holds the spec for reading through the returned reference.
     fn index(&self, _index: usize) -> &u64 {
         &(self.0[_index])
     }
@@ -38,12 +39,13 @@ pub(crate) fn index(a: &Scalar52, index: usize) -> u64 {
 }
 
 impl IndexMut<usize> for Scalar52 {
+    /// The free-standing `index_mut` holds the spec for writing through the returned reference.
     fn index_mut(&mut self, _index: usize) -> &mut u64 {
         &mut (self.0[_index])
     }
 }
 
-/// Concrete write through `IndexMut`; the returned state describes its lens.
+/// Writes `new` to the indexed limb and returns the updated scalar.
 #[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
 #[spec(
     requires: index < 5,
@@ -72,6 +74,7 @@ pub(crate) fn zero() -> Scalar52 {
 #[spec]
 impl Scalar52 {
     /// The scalar \\( 0 \\).
+    /// Its arithmetic spec is on the free-standing `zero` accessor.
     pub const ZERO: Scalar52 = Scalar52([0, 0, 0, 0, 0]);
 
     /// Unpack a 32 byte / 256 bit scalar into 5 52-bit limbs.
@@ -217,14 +220,16 @@ impl Scalar52 {
         difference
     }
 
+    /// Forwards to the free-standing `conditional_add_l`, whose spec describes the updated scalar
+    /// returned alongside the carry.
     pub(crate) fn conditional_add_l(&mut self, condition: Choice) -> u64 {
         let (carry, result) = conditional_add_l(*self, condition);
         *self = result;
         carry
     }
 
-    /// Compute a raw in-place carrying right shift over the limbs.
-    /// The old/new-state spec is on `crate::scalar::shr1_assign`.
+    /// Forwards to the free-standing `shr1_assign`, whose spec relates the input scalar
+    /// to the returned carry and shifted scalar.
     #[inline(always)]
     pub fn shr1_assign(&mut self) -> u64 {
         let (carry, result) = shr1_assign(*self);
@@ -233,6 +238,7 @@ impl Scalar52 {
     }
 }
 
+/// Adds the group order when `condition` is one and returns the carry and updated scalar.
 #[spec(
     requires: [limbs_lt(&a, 52), condition.unwrap_u8() <= 1],
     ensures: |(_, r)| [
@@ -255,6 +261,7 @@ fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
     (carry, r)
 }
 
+/// Computes a carrying right shift over the limbs and returns the shifted-out bit and scalar.
 #[spec(
     requires: limbs_lt(&a, 52),
     ensures: |(carry, r)| [

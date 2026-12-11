@@ -51,19 +51,21 @@ const SIXTEEN_P: [u64; 5] = [
 pub struct FieldElement51(pub(crate) [u64; 5]);
 
 impl<'a> AddAssign<&'a FieldElement51> for FieldElement51 {
-    /// Given `self` and `rhs`, set `self` to `self + rhs`
-    ///
-    /// # Requires
-    /// The verified domain requires every input limb to be below `2^54`.
-    /// Each limb sum then fits in a `u64`.
-    ///
-    /// # Postcondition
-    /// `out.0[i] == self.0[i] + rhs.0[i]` for all `i`
+    /// Forwards to the free-standing `add_assign` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn add_assign(&mut self, rhs: &'a FieldElement51) {
         *self = add_assign(*self, rhs);
     }
 }
 
+/// Given `self` and `rhs`, set `self` to `self + rhs`
+///
+/// # Requires
+/// The verified domain requires every input limb to be below `2^54`.
+/// Each limb sum then fits in a `u64`.
+///
+/// # Postcondition
+/// `out.0[i] == self.0[i] + rhs.0[i]` for all `i`
 #[spec(
     requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
     ensures: |r| limb_sum(&r, &a, b),
@@ -79,16 +81,18 @@ fn add_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
 impl<'a> Add<&'a FieldElement51> for &FieldElement51 {
     type Output = FieldElement51;
 
-    /// Given `self` and `rhs`, return `self + rhs`
-    ///
-    /// # Requires
-    /// The verified domain requires every input limb to be below `2^54`.
-    /// Each limb sum then fits in a `u64`.
+    /// Forwards to the free-standing `add` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn add(self, rhs: &'a FieldElement51) -> FieldElement51 {
         add(self, rhs)
     }
 }
 
+/// Returns `a + b`.
+///
+/// # Requires
+/// The verified domain requires every input limb to be below `2^54`.
+/// Each limb sum then fits in a `u64`.
 #[spec(
     requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
     ensures: |r| limb_sum(&r, a, b),
@@ -98,18 +102,20 @@ fn add(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
 }
 
 impl<'a> SubAssign<&'a FieldElement51> for FieldElement51 {
-    /// Given \\(x,y\\), return \\(x - y\\).
-    ///
-    /// # Requires
-    /// The verified domain requires every input limb to be below `2^54`.
-    ///
-    /// # Postcondition
-    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
+    /// Forwards to the free-standing `sub_assign` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn sub_assign(&mut self, rhs: &'a FieldElement51) {
         *self = sub_assign(*self, rhs);
     }
 }
 
+/// Given \\(x,y\\), return \\(x - y\\).
+///
+/// # Requires
+/// The verified domain requires every input limb to be below `2^54`.
+///
+/// # Postcondition
+/// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
 #[spec(
     requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
     ensures: |r| [(value(&r) + value(b)) % p() == value(&a) % p(), limbs_lt(&r, 52)],
@@ -121,18 +127,20 @@ fn sub_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
 impl<'a> Sub<&'a FieldElement51> for &FieldElement51 {
     type Output = FieldElement51;
 
-    /// Given \\(x,y\\), return \\(x - y\\).
-    ///
-    /// # Requires
-    /// The verified domain requires every input limb to be below `2^54`.
-    ///
-    /// # Postcondition
-    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
+    /// Forwards to the free-standing `sub` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn sub(self, rhs: &'a FieldElement51) -> FieldElement51 {
         sub(self, rhs)
     }
 }
 
+/// Given \\(x,y\\), return \\(x - y\\).
+///
+/// # Requires
+/// The verified domain requires every input limb to be below `2^54`.
+///
+/// # Postcondition
+/// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
 #[spec(
     requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
     ensures: |r| [(value(&r) + value(b)) % p() == value(a) % p(), limbs_lt(&r, 52)],
@@ -154,18 +162,20 @@ fn sub(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
 }
 
 impl<'a> MulAssign<&'a FieldElement51> for FieldElement51 {
-    /// Given `self` and `rhs`, set `self` to `self * rhs`
-    ///
-    /// # Requires
-    /// Each limb in `self` and `rhs` MUST be < 2^54
-    ///
-    /// # Postcondition
-    /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
+    /// Forwards to the free-standing `mul_assign` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn mul_assign(&mut self, rhs: &'a FieldElement51) {
         *self = mul_assign(*self, rhs);
     }
 }
 
+/// Returns the updated field element `a * b`.
+///
+/// # Requires
+/// Each limb in `a` and `b` MUST be < 2^54
+///
+/// # Postcondition
+/// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
 #[spec(
     requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
     ensures: |r| [value(&r) % p() == value(&a) * value(b) % p(), limbs_lt(&r, 52)],
@@ -177,18 +187,20 @@ fn mul_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
 impl<'a> Mul<&'a FieldElement51> for &FieldElement51 {
     type Output = FieldElement51;
 
-    /// Given `self` and `rhs`, return `self * rhs`
-    ///
-    /// # Requires
-    /// Each limb in `self` and `rhs` MUST be < 2^54
-    ///
-    /// # Postcondition
-    /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
+    /// Forwards to the free-standing `mul` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn mul(self, rhs: &'a FieldElement51) -> FieldElement51 {
         mul(self, rhs)
     }
 }
 
+/// Returns `a * b`.
+///
+/// # Requires
+/// Each limb in `a` and `b` MUST be < 2^54
+///
+/// # Postcondition
+/// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
 #[spec(
     requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
     ensures: |r| [value(&r) % p() == value(a) * value(b) % p(), limbs_lt(&r, 52)],
@@ -298,18 +310,20 @@ fn mul(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
 impl Neg for &FieldElement51 {
     type Output = FieldElement51;
 
-    /// Given \\(x\\), return \\(-x\\).
-    ///
-    /// # Requires
-    /// The verified domain requires every input limb to be below `2^54`.
-    ///
-    /// # Postcondition
-    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
+    /// Forwards to the free-standing `neg` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn neg(self) -> FieldElement51 {
         neg(self)
     }
 }
 
+/// Given \\(x\\), return \\(-x\\).
+///
+/// # Requires
+/// The verified domain requires every input limb to be below `2^54`.
+///
+/// # Postcondition
+/// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
 #[spec(
     requires: limbs_lt(a, 54),
     ensures: |r| [(value(&r) + value(a)) % p() == int::from(0), limbs_lt(&r, 52)],
@@ -319,6 +333,8 @@ fn neg(a: &FieldElement51) -> FieldElement51 {
 }
 
 impl ConditionallySelectable for FieldElement51 {
+    /// Forwards to the free-standing `conditional_select` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn conditional_select(
         a: &FieldElement51,
         b: &FieldElement51,
@@ -327,24 +343,25 @@ impl ConditionallySelectable for FieldElement51 {
         conditional_select(a, b, choice)
     }
 
+    /// Forwards to the free-standing `conditional_swap` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn conditional_swap(a: &mut FieldElement51, b: &mut FieldElement51, choice: Choice) {
         (*a, *b) = conditional_swap(*a, *b, choice);
     }
 
+    /// Forwards to the free-standing `conditional_assign` which holds the spec, because
+    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn conditional_assign(&mut self, other: &FieldElement51, choice: Choice) {
         *self = conditional_assign(*self, other, choice);
     }
 }
 
+/// Selects `a` when `choice` is zero and `b` when it is one.
 #[spec(
     requires: choice.unwrap_u8() <= 1,
     ensures: |r| if choice.unwrap_u8() == 0 { same(&r, a) } else { same(&r, b) },
 )]
-fn conditional_select(
-    a: &FieldElement51,
-    b: &FieldElement51,
-    choice: Choice,
-) -> FieldElement51 {
+fn conditional_select(a: &FieldElement51, b: &FieldElement51, choice: Choice) -> FieldElement51 {
     FieldElement51([
         u64::conditional_select(&a.0[0], &b.0[0], choice),
         u64::conditional_select(&a.0[1], &b.0[1], choice),
@@ -354,6 +371,7 @@ fn conditional_select(
     ])
 }
 
+/// Returns the pair in its original order when `choice` is zero and swapped when it is one.
 #[spec(
     requires: choice.unwrap_u8() <= 1,
     ensures: |(ra, rb)| if choice.unwrap_u8() == 0 {
@@ -376,6 +394,7 @@ fn conditional_swap(
     (ra, rb)
 }
 
+/// Returns `a` when `choice` is zero and the replacement `b` when it is one.
 #[spec(
     requires: choice.unwrap_u8() <= 1,
     ensures: |r| if choice.unwrap_u8() == 0 { same(&r, &a) } else { same(&r, b) },
@@ -391,7 +410,10 @@ fn conditional_assign(a: FieldElement51, b: &FieldElement51, choice: Choice) -> 
 }
 
 /// Value-returning spec for the blanket `ConditionallyNegatable` implementation in `subtle`.
-#[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
 #[spec(
     requires: [limbs_lt(&a, 54), choice.unwrap_u8() <= 1],
     ensures: |r| if choice.unwrap_u8() == 0 { same(&r, &a) } else {
@@ -406,15 +428,19 @@ pub(crate) fn conditional_negate(a: FieldElement51, choice: Choice) -> FieldElem
 
 // Keep const constructors outside the impl instrumented by Anodized.
 impl FieldElement51 {
+    /// The free-standing `from_limbs` holds the spec for this const constructor.
     pub(crate) const fn from_limbs(limbs: [u64; 5]) -> FieldElement51 {
         FieldElement51(limbs)
     }
 
     /// The field element \\( 0 \\).
+    /// Its arithmetic spec is on the free-standing `zero` accessor.
     pub const ZERO: FieldElement51 = FieldElement51::from_limbs([0, 0, 0, 0, 0]);
     /// The field element \\( 1 \\).
+    /// Its arithmetic spec is on the free-standing `one` accessor.
     pub const ONE: FieldElement51 = FieldElement51::from_limbs([1, 0, 0, 0, 0]);
     /// The field element \\( -1 \\).
+    /// Its arithmetic spec is on the free-standing `minus_one` accessor.
     pub const MINUS_ONE: FieldElement51 = FieldElement51::from_limbs([
         2251799813685228,
         2251799813685247,
@@ -424,33 +450,52 @@ impl FieldElement51 {
     ]);
 }
 
-#[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
 #[spec(ensures: |r| r.0 == input)]
 pub(crate) fn from_limbs(input: [u64; 5]) -> FieldElement51 {
     FieldElement51::from_limbs(input)
 }
 
 /// Returns [`FieldElement51::ZERO`] with its arithmetic spec.
-#[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
 #[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 51)])]
 pub(crate) fn zero() -> FieldElement51 {
     FieldElement51::ZERO
 }
 
 /// Returns [`FieldElement51::ONE`] with its arithmetic spec.
-#[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
 #[spec(ensures: |r| [value(&r) == int::from(1), limbs_lt(&r, 51)])]
 pub(crate) fn one() -> FieldElement51 {
     FieldElement51::ONE
 }
 
 /// Returns [`FieldElement51::MINUS_ONE`] with its arithmetic spec.
-#[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
 #[spec(ensures: |r| [value(&r) + 1 == p(), limbs_lt(&r, 51)])]
 pub(crate) fn minus_one() -> FieldElement51 {
     FieldElement51::MINUS_ONE
 }
 
+/// Invert the sign of this field element
+///
+/// # Requires
+/// The verified domain requires every input limb to be below `2^54`.
+///
+/// # Postcondition
+/// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
 #[spec(
     requires: limbs_lt(&a, 54),
     ensures: |r| [(value(&r) + value(&a)) % p() == int::from(0), limbs_lt(&r, 52)],
@@ -461,15 +506,8 @@ pub(crate) fn negate(a: FieldElement51) -> FieldElement51 {
 
 #[spec]
 impl FieldElement51 {
-    /// Invert the sign of this field element
-    ///
-    /// # Requires
-    /// The verified domain requires every input limb to be below `2^54`.
-    ///
-    /// # Postcondition
-    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
-    ///
-    /// The old/new-state spec is on `crate::field::negate`.
+    /// Forwards to the free-standing `negate`, whose spec compares the input
+    /// with the returned field element before this method writes it back.
     pub fn negate(&mut self) {
         *self = negate(*self);
     }
@@ -529,6 +567,8 @@ impl FieldElement51 {
     ///
     /// # Postcondition
     /// The limbs of the output are all < 2^51
+    ///
+    /// The free-standing `from_bytes` holds the spec for this const constructor.
     #[rustfmt::skip] // keep alignment of bit shifts
     pub const fn from_bytes(bytes: &[u8; 32]) -> FieldElement51 {
         const fn load8_at(input: &[u8], i: usize) -> u64 {
@@ -558,7 +598,10 @@ impl FieldElement51 {
     }
 }
 
-#[cfg_attr(not(test), allow(dead_code, reason = "used by model tests and proof extraction"))]
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
 #[spec(ensures: |r| [value(&r) == bytes(input) % pow2(255), limbs_lt(&r, 51)])]
 pub(crate) fn from_bytes(input: &[u8; 32]) -> FieldElement51 {
     FieldElement51::from_bytes(input)
