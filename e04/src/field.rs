@@ -12,8 +12,9 @@
 //! Field arithmetic modulo \\(p = 2\^{255} - 19\\), using \\(64\\)-bit
 //! limbs with \\(128\\)-bit products.
 //!
-//! Operator and in-place methods delegate to the specified operations in `ops`.
+//! Operator and in-place methods live beside their contracts in `ops`.
 
+pub(crate) mod constructors;
 pub(crate) mod ops;
 
 use crate::specs::{
@@ -21,14 +22,6 @@ use crate::specs::{
     field::{limbs_lt, value},
 };
 use anodized::{arithmetic::int, spec};
-
-use core::ops::Neg;
-use core::ops::{Add, AddAssign};
-use core::ops::{Mul, MulAssign};
-use core::ops::{Sub, SubAssign};
-
-use subtle::Choice;
-use subtle::ConditionallySelectable;
 
 /// Limbs representing the integer 16p, where p is 2^255 - 19. Used in subtraction routines.
 const SIXTEEN_P: [u64; 5] = [
@@ -56,122 +49,6 @@ const SIXTEEN_P: [u64; 5] = [
 /// outside of the `curve25519_dalek::field` module.
 #[derive(Copy, Clone)]
 pub struct FieldElement51(pub(crate) [u64; 5]);
-
-impl<'a> AddAssign<&'a FieldElement51> for FieldElement51 {
-    /// Given `self` and `rhs`, set `self` to `self + rhs`
-    ///
-    /// # Requires
-    /// `self.0[i] + rhs.0[i]` MUST be < 2^64 for all `i`
-    ///
-    /// # Postcondition
-    /// `out.0[i] == self.0[i] + rhs.0[i]` for all `i`
-    fn add_assign(&mut self, rhs: &'a FieldElement51) {
-        *self = ops::add_assign(*self, rhs);
-    }
-}
-
-impl<'a> Add<&'a FieldElement51> for &FieldElement51 {
-    type Output = FieldElement51;
-
-    /// Given `self` and `rhs`, return `self + rhs`
-    ///
-    /// # Requires
-    /// `self.0[i] + rhs.0[i]` MUST be < 2^64 for all `i`
-    fn add(self, rhs: &'a FieldElement51) -> FieldElement51 {
-        ops::add(self, rhs)
-    }
-}
-
-impl<'a> SubAssign<&'a FieldElement51> for FieldElement51 {
-    /// Given \\(x,y\\), return \\(x - y\\).
-    ///
-    /// # Requires
-    /// Each limb of `self` must be < 2^64 - 2^55. And each limb of `rhs`
-    /// MUST be ≤ 2^55 - 304.
-    ///
-    /// # Postcondition
-    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
-    fn sub_assign(&mut self, rhs: &'a FieldElement51) {
-        *self = ops::sub_assign(*self, rhs);
-    }
-}
-
-impl<'a> Sub<&'a FieldElement51> for &FieldElement51 {
-    type Output = FieldElement51;
-
-    /// Given \\(x,y\\), return \\(x - y\\).
-    ///
-    /// # Requires
-    /// Each limb of `self` must be < 2^64 - 2^55. And each limb of `rhs`
-    /// MUST be ≤ 2^55 - 304.
-    ///
-    /// # Postcondition
-    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
-    fn sub(self, rhs: &'a FieldElement51) -> FieldElement51 {
-        ops::sub(self, rhs)
-    }
-}
-
-impl<'a> MulAssign<&'a FieldElement51> for FieldElement51 {
-    /// Given `self` and `rhs`, set `self` to `self * rhs`
-    ///
-    /// # Requires
-    /// Each limb in `self` and `rhs` MUST be < 2^54
-    ///
-    /// # Postcondition
-    /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
-    fn mul_assign(&mut self, rhs: &'a FieldElement51) {
-        *self = ops::mul_assign(*self, rhs);
-    }
-}
-
-impl<'a> Mul<&'a FieldElement51> for &FieldElement51 {
-    type Output = FieldElement51;
-
-    /// Given `self` and `rhs`, return `self * rhs`
-    ///
-    /// # Requires
-    /// Each limb in `self` and `rhs` MUST be < 2^54
-    ///
-    /// # Postcondition
-    /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
-    fn mul(self, rhs: &'a FieldElement51) -> FieldElement51 {
-        ops::mul(self, rhs)
-    }
-}
-
-impl Neg for &FieldElement51 {
-    type Output = FieldElement51;
-
-    /// Given \\(x\\), return \\(-x\\).
-    ///
-    /// # Requires
-    /// Each limb of `self` MUST be ≤ 2^55 - 304
-    ///
-    /// # Postcondition
-    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
-    fn neg(self) -> FieldElement51 {
-        ops::neg(self)
-    }
-}
-
-impl ConditionallySelectable for FieldElement51 {
-    fn conditional_select(
-        a: &FieldElement51,
-        b: &FieldElement51,
-        choice: Choice,
-    ) -> FieldElement51 {
-        ops::conditional_select(a, b, choice)
-    }
-
-    fn conditional_swap(a: &mut FieldElement51, b: &mut FieldElement51, choice: Choice) {
-        (*a, *b) = ops::conditional_swap(*a, *b, choice);
-    }
-
-    fn conditional_assign(&mut self, other: &FieldElement51, choice: Choice) {
-        *self = ops::conditional_assign(*self, other, choice);
-    }
-}
 
 pub(crate) mod constant_specs {
     use super::FieldElement51;
@@ -219,71 +96,8 @@ pub(crate) mod constant_specs {
     }
 }
 
-// Keep const operations outside the impl instrumented by Anodized 0.8:
-// its generated contract closures cannot be evaluated in const functions.
-impl FieldElement51 {
-    pub(crate) const fn from_limbs(limbs: [u64; 5]) -> FieldElement51 {
-        FieldElement51(limbs)
-    }
-
-    /// Load a `FieldElement51` from the low 255 bits of a 256-bit
-    /// input.
-    ///
-    /// # Warning
-    ///
-    /// This function does not check that the input used the canonical
-    /// representative.  It masks the high bit, but it will happily
-    /// decode 2^255 - 18 to 1.  Applications that require a canonical
-    /// encoding of every field element should decode, re-encode to
-    /// the canonical encoding, and check that the input was
-    /// canonical.
-    ///
-    /// # Postcondition
-    /// The limbs of the output are all < 2^51
-    #[rustfmt::skip] // keep alignment of bit shifts
-    pub const fn from_bytes(bytes: &[u8; 32]) -> FieldElement51 {
-        const fn load8_at(input: &[u8], i: usize) -> u64 {
-               (input[i] as u64)
-            | ((input[i + 1] as u64) << 8)
-            | ((input[i + 2] as u64) << 16)
-            | ((input[i + 3] as u64) << 24)
-            | ((input[i + 4] as u64) << 32)
-            | ((input[i + 5] as u64) << 40)
-            | ((input[i + 6] as u64) << 48)
-            | ((input[i + 7] as u64) << 56)
-        }
-
-        let low_51_bit_mask = (1u64 << 51) - 1;
-        FieldElement51(
-        // load bits [  0, 64), no shift
-        [  load8_at(bytes,  0)        & low_51_bit_mask
-        // load bits [ 48,112), shift to [ 51,112)
-        , (load8_at(bytes,  6) >>  3) & low_51_bit_mask
-        // load bits [ 96,160), shift to [102,160)
-        , (load8_at(bytes, 12) >>  6) & low_51_bit_mask
-        // load bits [152,216), shift to [153,216)
-        , (load8_at(bytes, 19) >>  1) & low_51_bit_mask
-        // load bits [192,256), shift to [204,112)
-        , (load8_at(bytes, 24) >> 12) & low_51_bit_mask
-        ])
-    }
-}
-
 #[spec]
 impl FieldElement51 {
-    /// Invert the sign of this field element
-    ///
-    /// # Requires
-    /// Each limb of `self` MUST be ≤ 2^55 - 304
-    ///
-    /// # Postcondition
-    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
-    ///
-    /// The old/new-state contract is on [`crate::specs::field::negate`].
-    pub fn negate(&mut self) {
-        *self = ops::negate(*self);
-    }
-
     /// Given 64-bit input limbs, reduce to enforce the bound 2^(51 + epsilon) for all
     /// limbs, where epsilon = 1e-10.
     #[inline(always)]

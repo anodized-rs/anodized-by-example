@@ -5,7 +5,22 @@ use crate::specs::{
     p,
 };
 use anodized::{arithmetic::int, spec};
-use subtle::{Choice, ConditionallySelectable};
+use core::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
+use subtle::{Choice, ConditionallyNegatable, ConditionallySelectable};
+
+impl<'a> AddAssign<&'a FieldElement51> for FieldElement51 {
+    /// Given `self` and `rhs`, set `self` to `self + rhs`
+    ///
+    /// # Requires
+    /// The verified domain requires every input limb to be below `2^54`.
+    /// Each limb sum then fits in a `u64`.
+    ///
+    /// # Postcondition
+    /// `out.0[i] == self.0[i] + rhs.0[i]` for all `i`
+    fn add_assign(&mut self, rhs: &'a FieldElement51) {
+        *self = add_assign(*self, rhs);
+    }
+}
 
 #[spec(
     requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
@@ -19,6 +34,19 @@ pub fn add_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
     r
 }
 
+impl<'a> Add<&'a FieldElement51> for &FieldElement51 {
+    type Output = FieldElement51;
+
+    /// Given `self` and `rhs`, return `self + rhs`
+    ///
+    /// # Requires
+    /// The verified domain requires every input limb to be below `2^54`.
+    /// Each limb sum then fits in a `u64`.
+    fn add(self, rhs: &'a FieldElement51) -> FieldElement51 {
+        add(self, rhs)
+    }
+}
+
 #[spec(
     requires: [limbs_lt(a, 54), limbs_lt(b, 54)],
     ensures: |r| limb_sum(&r, a, b),
@@ -27,12 +55,40 @@ pub fn add(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
     add_assign(*a, b)
 }
 
+impl<'a> SubAssign<&'a FieldElement51> for FieldElement51 {
+    /// Given \\(x,y\\), return \\(x - y\\).
+    ///
+    /// # Requires
+    /// The verified domain requires every input limb to be below `2^54`.
+    ///
+    /// # Postcondition
+    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
+    fn sub_assign(&mut self, rhs: &'a FieldElement51) {
+        *self = sub_assign(*self, rhs);
+    }
+}
+
 #[spec(
     requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
     ensures: |r| [(value(&r) + value(b)) % p() == value(&a) % p(), limbs_lt(&r, 52)],
 )]
 pub fn sub_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
     sub(&a, b)
+}
+
+impl<'a> Sub<&'a FieldElement51> for &FieldElement51 {
+    type Output = FieldElement51;
+
+    /// Given \\(x,y\\), return \\(x - y\\).
+    ///
+    /// # Requires
+    /// The verified domain requires every input limb to be below `2^54`.
+    ///
+    /// # Postcondition
+    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
+    fn sub(self, rhs: &'a FieldElement51) -> FieldElement51 {
+        sub(self, rhs)
+    }
 }
 
 #[spec(
@@ -55,12 +111,40 @@ pub fn sub(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
     FieldElement51::reduce(core::array::from_fn(|i| a.0[i] + SIXTEEN_P[i] - b.0[i]))
 }
 
+impl<'a> MulAssign<&'a FieldElement51> for FieldElement51 {
+    /// Given `self` and `rhs`, set `self` to `self * rhs`
+    ///
+    /// # Requires
+    /// Each limb in `self` and `rhs` MUST be < 2^54
+    ///
+    /// # Postcondition
+    /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
+    fn mul_assign(&mut self, rhs: &'a FieldElement51) {
+        *self = mul_assign(*self, rhs);
+    }
+}
+
 #[spec(
     requires: [limbs_lt(&a, 54), limbs_lt(b, 54)],
     ensures: |r| [value(&r) % p() == value(&a) * value(b) % p(), limbs_lt(&r, 52)],
 )]
 pub fn mul_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
     mul(&a, b)
+}
+
+impl<'a> Mul<&'a FieldElement51> for &FieldElement51 {
+    type Output = FieldElement51;
+
+    /// Given `self` and `rhs`, return `self * rhs`
+    ///
+    /// # Requires
+    /// Each limb in `self` and `rhs` MUST be < 2^54
+    ///
+    /// # Postcondition
+    /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
+    fn mul(self, rhs: &'a FieldElement51) -> FieldElement51 {
+        mul(self, rhs)
+    }
 }
 
 #[spec(
@@ -169,6 +253,21 @@ pub fn mul(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
     FieldElement51(out)
 }
 
+impl Neg for &FieldElement51 {
+    type Output = FieldElement51;
+
+    /// Given \\(x\\), return \\(-x\\).
+    ///
+    /// # Requires
+    /// The verified domain requires every input limb to be below `2^54`.
+    ///
+    /// # Postcondition
+    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
+    fn neg(self) -> FieldElement51 {
+        neg(self)
+    }
+}
+
 #[spec(
     requires: limbs_lt(a, 54),
     ensures: |r| [(value(&r) + value(a)) % p() == int::from(0), limbs_lt(&r, 52)],
@@ -177,12 +276,46 @@ pub fn neg(a: &FieldElement51) -> FieldElement51 {
     negate(*a)
 }
 
+#[spec]
+impl FieldElement51 {
+    /// Invert the sign of this field element
+    ///
+    /// # Requires
+    /// The verified domain requires every input limb to be below `2^54`.
+    ///
+    /// # Postcondition
+    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
+    ///
+    /// The old/new-state contract is on [`crate::specs::field::negate`].
+    pub fn negate(&mut self) {
+        *self = negate(*self);
+    }
+}
+
 #[spec(
     requires: limbs_lt(&a, 54),
     ensures: |r| [(value(&r) + value(&a)) % p() == int::from(0), limbs_lt(&r, 52)],
 )]
 pub fn negate(a: FieldElement51) -> FieldElement51 {
     FieldElement51::reduce(core::array::from_fn(|i| SIXTEEN_P[i] - a.0[i]))
+}
+
+impl ConditionallySelectable for FieldElement51 {
+    fn conditional_select(
+        a: &FieldElement51,
+        b: &FieldElement51,
+        choice: Choice,
+    ) -> FieldElement51 {
+        conditional_select(a, b, choice)
+    }
+
+    fn conditional_swap(a: &mut FieldElement51, b: &mut FieldElement51, choice: Choice) {
+        (*a, *b) = conditional_swap(*a, *b, choice);
+    }
+
+    fn conditional_assign(&mut self, other: &FieldElement51, choice: Choice) {
+        *self = conditional_assign(*self, other, choice);
+    }
 }
 
 #[spec(
@@ -236,5 +369,18 @@ pub fn conditional_assign(a: FieldElement51, b: &FieldElement51, choice: Choice)
     r.0[2].conditional_assign(&b.0[2], choice);
     r.0[3].conditional_assign(&b.0[3], choice);
     r.0[4].conditional_assign(&b.0[4], choice);
+    r
+}
+
+/// Value-returning contract for the blanket `ConditionallyNegatable` implementation in `subtle`.
+#[spec(
+    requires: [limbs_lt(&a, 54), choice.unwrap_u8() <= 1],
+    ensures: |r| if choice.unwrap_u8() == 0 { same(&r, &a) } else {
+        (value(&r) + value(&a)) % p() == int::from(0) && limbs_lt(&r, 52)
+    },
+)]
+pub fn conditional_negate(a: FieldElement51, choice: Choice) -> FieldElement51 {
+    let mut r = a;
+    r.conditional_negate(choice);
     r
 }

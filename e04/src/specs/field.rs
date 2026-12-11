@@ -1,17 +1,14 @@
-//! Field models and specifications for external operations.
+//! Mathematical models and re-exports of specified field operations.
 //! Contract sources: `Proofs/Backend/Serial/U64/Field/{name}.lean`.
 
-use anodized::{arithmetic::int, spec};
-use subtle::{Choice, ConditionallyNegatable};
+use anodized::arithmetic::int;
 
-use super::{bounded, bytes, limbs, p, pow2};
+use super::{bounded, limbs};
 use crate::field::FieldElement51;
 
 pub use crate::field::constant_specs::*;
-pub use crate::field::ops::{
-    add, add_assign, conditional_assign, conditional_select, conditional_swap, mul, mul_assign, neg,
-    negate, sub, sub_assign,
-};
+pub use crate::field::constructors::*;
+pub use crate::field::ops::*;
 
 pub fn value(x: &FieldElement51) -> int {
     limbs(&x.0, 51)
@@ -33,26 +30,4 @@ pub fn limb_sum(r: &FieldElement51, a: &FieldElement51, b: &FieldElement51) -> b
         }
     }
     true
-}
-
-#[spec(ensures: |r| r.0 == input)]
-pub fn from_limbs(input: [u64; 5]) -> FieldElement51 {
-    FieldElement51::from_limbs(input)
-}
-
-#[spec(ensures: |r| [value(&r) == bytes(input) % pow2(255), limbs_lt(&r, 51)])]
-pub fn from_bytes(input: &[u8; 32]) -> FieldElement51 {
-    FieldElement51::from_bytes(input)
-}
-
-#[spec(
-    requires: [limbs_lt(&a, 54), choice.unwrap_u8() <= 1],
-    ensures: |r| if choice.unwrap_u8() == 0 { same(&r, &a) } else {
-        (value(&r) + value(&a)) % p() == int::from(0) && limbs_lt(&r, 52)
-    },
-)]
-pub fn conditional_negate(a: FieldElement51, choice: Choice) -> FieldElement51 {
-    let mut r = a;
-    r.conditional_negate(choice);
-    r
 }

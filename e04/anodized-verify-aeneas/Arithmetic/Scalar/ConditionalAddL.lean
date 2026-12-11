@@ -129,7 +129,7 @@ theorem _root_.e04.scalar.ops.conditional_add_l_spec (self : Scalar52) (conditio
 @[step]
 theorem conditional_add_l_spec (self : Scalar52) (condition : subtle.Choice)
     (hself : self.LimbsLt 52) (hcondition : condition.IsValid) :
-    conditional_add_l self condition ⦃ (_ : U64) (r : Scalar52) =>
+    e04.scalar.ops.Scalar52.conditional_add_l self condition ⦃ (_ : U64) (r : Scalar52) =>
       (condition.byte = 0#u8 → r.asNat = self.asNat) ∧
       (condition.byte = 1#u8 → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
       r.LimbsLt 52 ⦄ :=

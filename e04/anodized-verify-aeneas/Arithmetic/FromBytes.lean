@@ -93,6 +93,8 @@ private theorem Nat.or_bytes_eq {b0 b1 b2 b3 b4 b5 b6 b7 : ℕ} (h0 : b0 < 2 ^ 8
 
 namespace e04.field.FieldElement51.from_bytes
 
+open e04.field.constructors.FieldElement51.from_bytes (load8_at)
+
 open scoped Helpers.IndexStep Helpers.UpdateStep
 
 @[step]
@@ -110,6 +112,8 @@ theorem load8_at_spec (input : Slice U8) (i : Usize) (hi : i.val + 8 ≤ input.l
 end e04.field.FieldElement51.from_bytes
 
 namespace e04.field.FieldElement51
+
+open e04.field.constructors.FieldElement51 (from_bytes)
 
 open scoped Helpers.MaskStep
 

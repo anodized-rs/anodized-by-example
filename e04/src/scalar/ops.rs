@@ -10,6 +10,15 @@ use crate::{
 use anodized::{arithmetic::int, spec};
 use subtle::{Choice, ConditionallySelectable};
 
+#[spec]
+impl Scalar52 {
+    pub(crate) fn conditional_add_l(&mut self, condition: Choice) -> u64 {
+        let (carry, result) = conditional_add_l(*self, condition);
+        *self = result;
+        carry
+    }
+}
+
 #[spec(
     requires: [limbs_lt(&a, 52), condition.unwrap_u8() <= 1],
     ensures: |(_, r)| [
@@ -30,6 +39,18 @@ pub fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
     }
 
     (carry, r)
+}
+
+#[spec]
+impl Scalar52 {
+    /// Compute a raw in-place carrying right shift over the limbs.
+    /// The old/new-state contract is on [`crate::specs::scalar::shr1_assign`].
+    #[inline(always)]
+    pub fn shr1_assign(&mut self) -> u64 {
+        let (carry, result) = shr1_assign(*self);
+        *self = result;
+        carry
+    }
 }
 
 #[spec(

@@ -110,7 +110,7 @@ theorem _root_.e04.scalar.ops.shr1_assign_spec (self : Scalar52) (hself : self.L
 
 @[step]
 theorem shr1_assign_spec (self : Scalar52) (hself : self.LimbsLt 52) :
-    shr1_assign self ⦃ (c : U64) (r : Scalar52) =>
+    e04.scalar.ops.Scalar52.shr1_assign self ⦃ (c : U64) (r : Scalar52) =>
       2 * r.asNat + c.val = self.asNat ∧ c.val < 2 ∧ r.LimbsLt 52 ⦄ :=
   e04.scalar.ops.shr1_assign_spec self hself
 

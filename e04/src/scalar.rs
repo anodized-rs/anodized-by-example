@@ -11,9 +11,9 @@
 //! (0xfffffffffffff^2) * 5 = 0x4ffffffffffff60000000000005 (107 bits).
 //! ```
 
+pub(crate) mod indexing;
 pub(crate) mod ops;
 
-use core::ops::{Index, IndexMut};
 use subtle::Choice;
 
 use crate::constants;
@@ -27,19 +27,6 @@ use anodized::{arithmetic::int, spec};
 /// \\(\mathbb Z / \ell \mathbb Z\\) as 5 \\(52\\)-bit limbs.
 #[derive(Copy, Clone)]
 pub struct Scalar52(pub [u64; 5]);
-
-impl Index<usize> for Scalar52 {
-    type Output = u64;
-    fn index(&self, _index: usize) -> &u64 {
-        &(self.0[_index])
-    }
-}
-
-impl IndexMut<usize> for Scalar52 {
-    fn index_mut(&mut self, _index: usize) -> &mut u64 {
-        &mut (self.0[_index])
-    }
-}
 
 /// u64 * u64 = u128 multiply helper
 #[inline(always)]
@@ -208,21 +195,6 @@ impl Scalar52 {
         // conditionally add l if the difference is negative
         difference.conditional_add_l(Choice::from((borrow >> 63) as u8));
         difference
-    }
-
-    pub(crate) fn conditional_add_l(&mut self, condition: Choice) -> u64 {
-        let (carry, result) = ops::conditional_add_l(*self, condition);
-        *self = result;
-        carry
-    }
-
-    /// Compute a raw in-place carrying right shift over the limbs.
-    /// The old/new-state contract is on [`crate::specs::scalar::shr1_assign`].
-    #[inline(always)]
-    pub fn shr1_assign(&mut self) -> u64 {
-        let (carry, result) = ops::shr1_assign(*self);
-        *self = result;
-        carry
     }
 
     /// Compute `a * b`

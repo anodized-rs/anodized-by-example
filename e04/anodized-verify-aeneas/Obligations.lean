@@ -12,7 +12,8 @@ The integer operations and their laws are fields of `AnodizedIntModel`.
 
 Operators and in-place methods delegate to the specified field and scalar operations.
 The constant accessors carry their contracts next to the constants in `field` and `scalar`.
-The borrowed-index and external blanket-trait contracts use the value-returning functions in `specs`.
+The constructors and indexing traits have adjacent value-returning adapters. The blanket-trait
+adapter is grouped with the conditional field operations implemented here.
 -/
 
 open Aeneas Std.Result
@@ -198,19 +199,19 @@ recall fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part1 :
     scalar.Scalar52.montgomery_reduce.part1 sum ⦃ result =>
       scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1 sum result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.specs.field.from_limbs`. -/
-recall fn_pre_implies_post_specs_field_from_limbs :
+/-- The extracted precondition implies the postcondition for `e04.field.constructors.from_limbs`. -/
+recall fn_pre_implies_post_field_constructors_from_limbs :
   ∀ (input : Aeneas.Std.Array Std.U64 5#usize),
-    specs.field.__anodized_fn_requires_from_limbs input = ok true →
-    specs.field.from_limbs input ⦃ result =>
-      specs.field.__anodized_fn_ensures_from_limbs input result = ok true ⦄
+    field.constructors.__anodized_fn_requires_from_limbs input = ok true →
+    field.constructors.from_limbs input ⦃ result =>
+      field.constructors.__anodized_fn_ensures_from_limbs input result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.specs.field.from_bytes`. -/
-recall fn_pre_implies_post_specs_field_from_bytes :
+/-- The extracted precondition implies the postcondition for `e04.field.constructors.from_bytes`. -/
+recall fn_pre_implies_post_field_constructors_from_bytes :
   ∀ (input : Aeneas.Std.Array Std.U8 32#usize),
-    specs.field.__anodized_fn_requires_from_bytes input = ok true →
-    specs.field.from_bytes input ⦃ result =>
-      specs.field.__anodized_fn_ensures_from_bytes input result = ok true ⦄
+    field.constructors.__anodized_fn_requires_from_bytes input = ok true →
+    field.constructors.from_bytes input ⦃ result =>
+      field.constructors.__anodized_fn_ensures_from_bytes input result = ok true ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.ops.add`. -/
 recall fn_pre_implies_post_field_ops_add :
@@ -289,12 +290,12 @@ recall fn_pre_implies_post_field_ops_conditional_swap :
     field.ops.conditional_swap a b choice ⦃ result =>
       field.ops.__anodized_fn_ensures_conditional_swap a b choice result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.specs.field.conditional_negate`. -/
-recall fn_pre_implies_post_specs_field_conditional_negate :
+/-- The extracted precondition implies the postcondition for `e04.field.ops.conditional_negate`. -/
+recall fn_pre_implies_post_field_ops_conditional_negate :
   ∀ (a : field.FieldElement51) (choice : subtle.Choice),
-    specs.field.__anodized_fn_requires_conditional_negate a choice = ok true →
-    specs.field.conditional_negate a choice ⦃ result =>
-      specs.field.__anodized_fn_ensures_conditional_negate a choice result = ok true ⦄
+    field.ops.__anodized_fn_requires_conditional_negate a choice = ok true →
+    field.ops.conditional_negate a choice ⦃ result =>
+      field.ops.__anodized_fn_ensures_conditional_negate a choice result = ok true ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.constant_specs.zero`. -/
 recall fn_pre_implies_post_field_constant_specs_zero :
@@ -334,16 +335,16 @@ recall fn_pre_implies_post_scalar_constant_specs_zero :
     scalar.constant_specs.zero ⦃ result =>
       scalar.constant_specs.__anodized_fn_ensures_zero result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.specs.scalar.index`. -/
-recall fn_pre_implies_post_specs_scalar_index :
+/-- The extracted precondition implies the postcondition for `e04.scalar.indexing.index`. -/
+recall fn_pre_implies_post_scalar_indexing_index :
   ∀ (a : scalar.Scalar52) (index : Std.Usize),
-    specs.scalar.__anodized_fn_requires_index a index = ok true →
-    specs.scalar.index a index ⦃ result =>
-      specs.scalar.__anodized_fn_ensures_index a index result = ok true ⦄
+    scalar.indexing.__anodized_fn_requires_index a index = ok true →
+    scalar.indexing.index a index ⦃ result =>
+      scalar.indexing.__anodized_fn_ensures_index a index result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.specs.scalar.index_mut`. -/
-recall fn_pre_implies_post_specs_scalar_index_mut :
+/-- The extracted precondition implies the postcondition for `e04.scalar.indexing.index_mut`. -/
+recall fn_pre_implies_post_scalar_indexing_index_mut :
   ∀ (a : scalar.Scalar52) (index : Std.Usize) (new : Std.U64),
-    specs.scalar.__anodized_fn_requires_index_mut a index new = ok true →
-    specs.scalar.index_mut a index new ⦃ result =>
-      specs.scalar.__anodized_fn_ensures_index_mut a index new result = ok true ⦄
+    scalar.indexing.__anodized_fn_requires_index_mut a index new = ok true →
+    scalar.indexing.index_mut a index new ⦃ result =>
+      scalar.indexing.__anodized_fn_ensures_index_mut a index new result = ok true ⦄

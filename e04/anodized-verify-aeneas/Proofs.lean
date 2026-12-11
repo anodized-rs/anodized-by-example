@@ -138,15 +138,15 @@ theorem fn_pre_implies_post_field_FieldElement51_square2 (self) :
 theorem fn_pre_implies_post_field_square_limbs (a) : contract field.square_limbs a := by
   use_backend field.square_limbs_spec
 
-theorem fn_pre_implies_post_specs_field_from_limbs (input) : contract specs.field.from_limbs input := by
-  unfold specs.field.from_limbs
+theorem fn_pre_implies_post_field_constructors_from_limbs (input) : contract field.constructors.from_limbs input := by
+  unfold field.constructors.from_limbs
   intro _
   step with field.FieldElement51.from_limbs_spec as ⟨r, hr⟩
   subst r
   check_contract
 
-theorem fn_pre_implies_post_specs_field_from_bytes (input) : contract specs.field.from_bytes input := by
-  unfold specs.field.from_bytes
+theorem fn_pre_implies_post_field_constructors_from_bytes (input) : contract field.constructors.from_bytes input := by
+  unfold field.constructors.from_bytes
   use_backend field.FieldElement51.from_bytes_spec
 
 theorem fn_pre_implies_post_field_ops_add (a b) : contract field.ops.add a b := by
@@ -265,18 +265,18 @@ theorem fn_pre_implies_post_scalar_ops_shr1_assign (a) : contract scalar.ops.shr
   obtain ⟨carry, r⟩ := result
   check_contract
 
-theorem fn_pre_implies_post_specs_scalar_index (a index) : contract specs.scalar.index a index := by
-  unfold specs.scalar.index
+theorem fn_pre_implies_post_scalar_indexing_index (a index) : contract scalar.indexing.index a index := by
+  unfold scalar.indexing.index
   intro h
   have hi : index.val < 5 := by read_contract h
   step with scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index_spec
   check_contract
 
-theorem fn_pre_implies_post_specs_scalar_index_mut (a index new) :
-    contract specs.scalar.index_mut a index new := by
+theorem fn_pre_implies_post_scalar_indexing_index_mut (a index new) :
+    contract scalar.indexing.index_mut a index new := by
   intro h
   have hindex : index.val < 5 := by read_contract h
-  unfold specs.scalar.index_mut
+  unfold scalar.indexing.index_mut
   step with scalar.Scalar52.Insts.CoreOpsIndexIndexMutUsizeU64.index_mut_spec
   simp only [*]
   check_contract
@@ -318,11 +318,11 @@ theorem fn_pre_implies_post_field_ops_conditional_swap (a b choice) :
   obtain ⟨r, s⟩ := result
   rcases hchoice with hc | hc <;> check_choice
 
-theorem fn_pre_implies_post_specs_field_conditional_negate (a choice) :
-    contract specs.field.conditional_negate a choice := by
+theorem fn_pre_implies_post_field_ops_conditional_negate (a choice) :
+    contract field.ops.conditional_negate a choice := by
   intro h
   obtain ⟨ha_limbs, hchoice⟩ : field.FieldElement51.LimbsLt 54 a ∧ choice.IsValid := by read_contract h
-  unfold specs.field.conditional_negate
+  unfold field.ops.conditional_negate
   step with field.FieldElement51.conditional_negate_spec as ⟨r, hzero, hone⟩
   rcases hchoice with hc | hc <;> check_choice
 
