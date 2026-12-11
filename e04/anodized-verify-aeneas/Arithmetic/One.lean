@@ -6,8 +6,6 @@ public section
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.field (FieldElement51)
 
-open e04.field.constant_specs.FieldElement51 (ONE)
-
 namespace e04.field.FieldElement51
 @[step]
 theorem ONE_spec :

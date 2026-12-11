@@ -8,7 +8,7 @@ public section
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.field (FieldElement51)
 
-namespace e04.field.ops
+namespace e04.field
 
 /-- The closure of `negate`: limb `i` of `16 p - self`. -/
 @[local step]
@@ -43,4 +43,4 @@ theorem negate_spec (self : FieldElement51) (hself : self.LimbsLt 54) :
     exact negate.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut_spec c i hi
       (hself i.val hi)
 
-end e04.field.ops
+end e04.field

@@ -4,7 +4,7 @@ public import Aeneas
 
 open Aeneas Std Result
 
-/-- The external integer type, the operations used by e04, and their specifications. -/
+/-- The external integer type, the operations used by e04, and their specs. -/
 structure AnodizedIntModel where
   int : Type
   equivInt : int ≃ Int
@@ -61,5 +61,5 @@ structure AnodizedIntModel where
   mulAssignI32_spec (x : int) (y : Std.I32) :
     mulAssignI32 x y ⦃ z => equivInt z = equivInt x * y.val ⦄
 
-/-- Trusted model of the Anodized integer operations used by the extracted contracts. -/
+/-- Trusted model of the Anodized integer operations used by the extracted specs. -/
 axiom Anodized.logic : AnodizedIntModel

@@ -1,7 +1,7 @@
 import translation.FunsExternal
 
 /-!
-The model assumes that Anodized's specification integers are equivalent to Lean
+The model assumes that the integers used in Anodized specs are equivalent to Lean
 `Int`. The step rules specify how the opaque extracted operations act under
 this equivalence. Remainder truncates toward zero, following BigInt semantics.
 -/
@@ -9,7 +9,7 @@ this equivalence. Remainder truncates toward zero, following BigInt semantics.
 open Aeneas Std Result
 open anodized_logic.arithmetic (int)
 
-/-- The assumed equivalence between Anodized specification integers and Lean integers. -/
+/-- The assumed equivalence between integers in Anodized specs and Lean integers. -/
 noncomputable abbrev anodized_logic.arithmetic.int.equivInt : int ≃ Int := Anodized.logic.equivInt
 
 /-- The mathematical integer represented by an Anodized logical integer. -/

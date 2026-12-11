@@ -4,9 +4,9 @@ public import Arithmetic.Helpers.Array
 public import Arithmetic.Helpers.Bitwise
 public section
 
-/-! # Opt-in `step` specifications
+/-! # Opt-in `step` specs
 
-Alternative `step` specifications for library functions, registered as scoped attributes so that a
+Alternative `step` specs for library functions, registered as scoped attributes so that a
 proof activates them with `open scoped …`. They are registered once, here: re-registering a `step`
 theorem in a file that imports another registration triggers a warning. -/
 

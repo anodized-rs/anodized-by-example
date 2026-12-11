@@ -16,7 +16,7 @@ private theorem Aeneas.Std.Array.make_getElem_five {α : Type} (a : Array α 5#u
   apply List.ext_getElem (by simp)
   grind
 
-namespace e04.field.ops
+namespace e04.field
 @[step]
 theorem conditional_select_spec (a b : FieldElement51) (choice : subtle.Choice)
     (hchoice : choice.IsValid) :
@@ -29,4 +29,4 @@ theorem conditional_select_spec (a b : FieldElement51) (choice : subtle.Choice)
     simp [*, Array.make_getElem_five]
   · intro hc
     simp [*, Array.make_getElem_five]
-end e04.field.ops
+end e04.field

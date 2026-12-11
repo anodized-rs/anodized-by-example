@@ -2,7 +2,7 @@ module
 public import Arithmetic.Model
 public section
 
-/-! Specifications of external Rust operations left opaque by extraction.
+/-! Specs of external Rust operations left opaque by extraction.
 The choice byte is observable with `unwrap_u8`. Selection requires that it
 is a bit, just as the Rust adapters do. -/
 

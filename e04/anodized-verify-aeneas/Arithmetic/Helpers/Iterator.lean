@@ -3,7 +3,7 @@ public import Arithmetic.Model
 public import Aeneas.Std.RangeIter
 public section
 
-/-! Specifications for stepping through a reversed range of `usize` indices. -/
+/-! Specs for stepping through a reversed range of `usize` indices. -/
 
 open Aeneas Aeneas.Std Aeneas.Std.WP
 

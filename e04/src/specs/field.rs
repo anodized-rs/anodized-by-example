@@ -1,14 +1,15 @@
 //! Mathematical models and re-exports of specified field operations.
-//! Contract sources: `Proofs/Backend/Serial/U64/Field/{name}.lean`.
+//! Specs follow `Proofs/Backend/Serial/U64/Field/{name}.lean`.
 
 use anodized::arithmetic::int;
 
 use super::{bounded, limbs};
 use crate::field::FieldElement51;
 
-pub use crate::field::constant_specs::*;
-pub use crate::field::constructors::*;
-pub use crate::field::ops::*;
+pub use crate::field::{
+    add, add_assign, conditional_assign, conditional_negate, conditional_select, conditional_swap,
+    from_bytes, from_limbs, minus_one, mul, mul_assign, neg, negate, one, sub, sub_assign, zero,
+};
 
 pub fn value(x: &FieldElement51) -> int {
     limbs(&x.0, 51)

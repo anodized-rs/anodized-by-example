@@ -1,17 +1,17 @@
 import Proofs
 
 /-!
-Proof obligations for every explicit Anodized function specification in e04.
+Proof obligations for every explicit Anodized function spec in e04.
 Each proposition uses the extracted precondition, implementation, and postcondition,
 following the statements checked with `recall` in e01–e03.
 
-Each `recall` requires an existing theorem with exactly the stated contract.
+Each `recall` requires an existing theorem with exactly the stated spec.
 `Proofs.lean` supplies the field, scalar, and adapter proofs.
 
 The integer operations and their laws are fields of `AnodizedIntModel`.
 
 Operators and in-place methods delegate to the specified field and scalar operations.
-The constant accessors carry their contracts next to the constants in `field` and `scalar`.
+The constant accessors carry their specs next to the constants in `field` and `scalar`.
 The constructors and indexing traits have adjacent value-returning adapters. The blanket-trait
 adapter is grouped with the conditional field operations implemented here.
 -/
@@ -26,17 +26,17 @@ recall fn_pre_implies_post_field_FieldElement51_reduce :
     field.FieldElement51.reduce limbs ⦃ result =>
       field.FieldElement51.__anodized_fn_ensures_reduce limbs result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.mul.m`. -/
-recall fn_pre_implies_post_field_ops_mul_m :
+/-- The extracted precondition implies the postcondition for `e04.field.mul.m`. -/
+recall fn_pre_implies_post_field_mul_m :
   ∀ (x : Std.U64) (y : Std.U64),
-    field.ops.mul.__anodized_fn_requires_m x y = ok true →
-    field.ops.mul.m x y ⦃ result =>
-      field.ops.mul.__anodized_fn_ensures_m x y result = ok true ⦄
+    field.mul.__anodized_fn_requires_m x y = ok true →
+    field.mul.m x y ⦃ result =>
+      field.mul.__anodized_fn_ensures_m x y result = ok true ⦄
 
--- This contract uses integer conversion, multiplication, and equality.
-/-- info: 'fn_pre_implies_post_field_ops_mul_m' depends on axioms: [propext, Anodized.logic, Classical.choice, Quot.sound] -/
+-- This spec uses integer conversion, multiplication, and equality.
+/-- info: 'fn_pre_implies_post_field_mul_m' depends on axioms: [propext, Anodized.logic, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms fn_pre_implies_post_field_ops_mul_m
+#print axioms fn_pre_implies_post_field_mul_m
 
 /-- The extracted precondition implies the postcondition for `e04.field.FieldElement51.to_bytes`. -/
 recall fn_pre_implies_post_field_FieldElement51_to_bytes :
@@ -199,152 +199,152 @@ recall fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part1 :
     scalar.Scalar52.montgomery_reduce.part1 sum ⦃ result =>
       scalar.Scalar52.montgomery_reduce.__anodized_fn_ensures_part1 sum result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.constructors.from_limbs`. -/
-recall fn_pre_implies_post_field_constructors_from_limbs :
+/-- The extracted precondition implies the postcondition for `e04.field.from_limbs`. -/
+recall fn_pre_implies_post_field_from_limbs :
   ∀ (input : Aeneas.Std.Array Std.U64 5#usize),
-    field.constructors.__anodized_fn_requires_from_limbs input = ok true →
-    field.constructors.from_limbs input ⦃ result =>
-      field.constructors.__anodized_fn_ensures_from_limbs input result = ok true ⦄
+    field.__anodized_fn_requires_from_limbs input = ok true →
+    field.from_limbs input ⦃ result =>
+      field.__anodized_fn_ensures_from_limbs input result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.constructors.from_bytes`. -/
-recall fn_pre_implies_post_field_constructors_from_bytes :
+/-- The extracted precondition implies the postcondition for `e04.field.from_bytes`. -/
+recall fn_pre_implies_post_field_from_bytes :
   ∀ (input : Aeneas.Std.Array Std.U8 32#usize),
-    field.constructors.__anodized_fn_requires_from_bytes input = ok true →
-    field.constructors.from_bytes input ⦃ result =>
-      field.constructors.__anodized_fn_ensures_from_bytes input result = ok true ⦄
+    field.__anodized_fn_requires_from_bytes input = ok true →
+    field.from_bytes input ⦃ result =>
+      field.__anodized_fn_ensures_from_bytes input result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.add`. -/
-recall fn_pre_implies_post_field_ops_add :
+/-- The extracted precondition implies the postcondition for `e04.field.add`. -/
+recall fn_pre_implies_post_field_add :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51),
-    field.ops.__anodized_fn_requires_add a b = ok true →
-    field.ops.add a b ⦃ result =>
-      field.ops.__anodized_fn_ensures_add a b result = ok true ⦄
+    field.__anodized_fn_requires_add a b = ok true →
+    field.add a b ⦃ result =>
+      field.__anodized_fn_ensures_add a b result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.add_assign`. -/
-recall fn_pre_implies_post_field_ops_add_assign :
+/-- The extracted precondition implies the postcondition for `e04.field.add_assign`. -/
+recall fn_pre_implies_post_field_add_assign :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51),
-    field.ops.__anodized_fn_requires_add_assign a b = ok true →
-    field.ops.add_assign a b ⦃ result =>
-      field.ops.__anodized_fn_ensures_add_assign a b result = ok true ⦄
+    field.__anodized_fn_requires_add_assign a b = ok true →
+    field.add_assign a b ⦃ result =>
+      field.__anodized_fn_ensures_add_assign a b result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.sub`. -/
-recall fn_pre_implies_post_field_ops_sub :
+/-- The extracted precondition implies the postcondition for `e04.field.sub`. -/
+recall fn_pre_implies_post_field_sub :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51),
-    field.ops.__anodized_fn_requires_sub a b = ok true →
-    field.ops.sub a b ⦃ result =>
-      field.ops.__anodized_fn_ensures_sub a b result = ok true ⦄
+    field.__anodized_fn_requires_sub a b = ok true →
+    field.sub a b ⦃ result =>
+      field.__anodized_fn_ensures_sub a b result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.sub_assign`. -/
-recall fn_pre_implies_post_field_ops_sub_assign :
+/-- The extracted precondition implies the postcondition for `e04.field.sub_assign`. -/
+recall fn_pre_implies_post_field_sub_assign :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51),
-    field.ops.__anodized_fn_requires_sub_assign a b = ok true →
-    field.ops.sub_assign a b ⦃ result =>
-      field.ops.__anodized_fn_ensures_sub_assign a b result = ok true ⦄
+    field.__anodized_fn_requires_sub_assign a b = ok true →
+    field.sub_assign a b ⦃ result =>
+      field.__anodized_fn_ensures_sub_assign a b result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.mul`. -/
-recall fn_pre_implies_post_field_ops_mul :
+/-- The extracted precondition implies the postcondition for `e04.field.mul`. -/
+recall fn_pre_implies_post_field_mul :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51),
-    field.ops.__anodized_fn_requires_mul a b = ok true →
-    field.ops.mul a b ⦃ result =>
-      field.ops.__anodized_fn_ensures_mul a b result = ok true ⦄
+    field.__anodized_fn_requires_mul a b = ok true →
+    field.mul a b ⦃ result =>
+      field.__anodized_fn_ensures_mul a b result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.mul_assign`. -/
-recall fn_pre_implies_post_field_ops_mul_assign :
+/-- The extracted precondition implies the postcondition for `e04.field.mul_assign`. -/
+recall fn_pre_implies_post_field_mul_assign :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51),
-    field.ops.__anodized_fn_requires_mul_assign a b = ok true →
-    field.ops.mul_assign a b ⦃ result =>
-      field.ops.__anodized_fn_ensures_mul_assign a b result = ok true ⦄
+    field.__anodized_fn_requires_mul_assign a b = ok true →
+    field.mul_assign a b ⦃ result =>
+      field.__anodized_fn_ensures_mul_assign a b result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.neg`. -/
-recall fn_pre_implies_post_field_ops_neg :
+/-- The extracted precondition implies the postcondition for `e04.field.neg`. -/
+recall fn_pre_implies_post_field_neg :
   ∀ (a : field.FieldElement51),
-    field.ops.__anodized_fn_requires_neg a = ok true →
-    field.ops.neg a ⦃ result =>
-      field.ops.__anodized_fn_ensures_neg a result = ok true ⦄
+    field.__anodized_fn_requires_neg a = ok true →
+    field.neg a ⦃ result =>
+      field.__anodized_fn_ensures_neg a result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.negate`. -/
-recall fn_pre_implies_post_field_ops_negate :
+/-- The extracted precondition implies the postcondition for `e04.field.negate`. -/
+recall fn_pre_implies_post_field_negate :
   ∀ (a : field.FieldElement51),
-    field.ops.__anodized_fn_requires_negate a = ok true →
-    field.ops.negate a ⦃ result =>
-      field.ops.__anodized_fn_ensures_negate a result = ok true ⦄
+    field.__anodized_fn_requires_negate a = ok true →
+    field.negate a ⦃ result =>
+      field.__anodized_fn_ensures_negate a result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.conditional_select`. -/
-recall fn_pre_implies_post_field_ops_conditional_select :
+/-- The extracted precondition implies the postcondition for `e04.field.conditional_select`. -/
+recall fn_pre_implies_post_field_conditional_select :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : subtle.Choice),
-    field.ops.__anodized_fn_requires_conditional_select a b choice = ok true →
-    field.ops.conditional_select a b choice ⦃ result =>
-      field.ops.__anodized_fn_ensures_conditional_select a b choice result = ok true ⦄
+    field.__anodized_fn_requires_conditional_select a b choice = ok true →
+    field.conditional_select a b choice ⦃ result =>
+      field.__anodized_fn_ensures_conditional_select a b choice result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.conditional_assign`. -/
-recall fn_pre_implies_post_field_ops_conditional_assign :
+/-- The extracted precondition implies the postcondition for `e04.field.conditional_assign`. -/
+recall fn_pre_implies_post_field_conditional_assign :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : subtle.Choice),
-    field.ops.__anodized_fn_requires_conditional_assign a b choice = ok true →
-    field.ops.conditional_assign a b choice ⦃ result =>
-      field.ops.__anodized_fn_ensures_conditional_assign a b choice result = ok true ⦄
+    field.__anodized_fn_requires_conditional_assign a b choice = ok true →
+    field.conditional_assign a b choice ⦃ result =>
+      field.__anodized_fn_ensures_conditional_assign a b choice result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.conditional_swap`. -/
-recall fn_pre_implies_post_field_ops_conditional_swap :
+/-- The extracted precondition implies the postcondition for `e04.field.conditional_swap`. -/
+recall fn_pre_implies_post_field_conditional_swap :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : subtle.Choice),
-    field.ops.__anodized_fn_requires_conditional_swap a b choice = ok true →
-    field.ops.conditional_swap a b choice ⦃ result =>
-      field.ops.__anodized_fn_ensures_conditional_swap a b choice result = ok true ⦄
+    field.__anodized_fn_requires_conditional_swap a b choice = ok true →
+    field.conditional_swap a b choice ⦃ result =>
+      field.__anodized_fn_ensures_conditional_swap a b choice result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.ops.conditional_negate`. -/
-recall fn_pre_implies_post_field_ops_conditional_negate :
+/-- The extracted precondition implies the postcondition for `e04.field.conditional_negate`. -/
+recall fn_pre_implies_post_field_conditional_negate :
   ∀ (a : field.FieldElement51) (choice : subtle.Choice),
-    field.ops.__anodized_fn_requires_conditional_negate a choice = ok true →
-    field.ops.conditional_negate a choice ⦃ result =>
-      field.ops.__anodized_fn_ensures_conditional_negate a choice result = ok true ⦄
+    field.__anodized_fn_requires_conditional_negate a choice = ok true →
+    field.conditional_negate a choice ⦃ result =>
+      field.__anodized_fn_ensures_conditional_negate a choice result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.constant_specs.zero`. -/
-recall fn_pre_implies_post_field_constant_specs_zero :
-  field.constant_specs.__anodized_fn_requires_zero = ok true →
-    field.constant_specs.zero ⦃ result =>
-      field.constant_specs.__anodized_fn_ensures_zero result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.field.zero`. -/
+recall fn_pre_implies_post_field_zero :
+  field.__anodized_fn_requires_zero = ok true →
+    field.zero ⦃ result =>
+      field.__anodized_fn_ensures_zero result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.constant_specs.one`. -/
-recall fn_pre_implies_post_field_constant_specs_one :
-  field.constant_specs.__anodized_fn_requires_one = ok true →
-    field.constant_specs.one ⦃ result =>
-      field.constant_specs.__anodized_fn_ensures_one result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.field.one`. -/
+recall fn_pre_implies_post_field_one :
+  field.__anodized_fn_requires_one = ok true →
+    field.one ⦃ result =>
+      field.__anodized_fn_ensures_one result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.constant_specs.minus_one`. -/
-recall fn_pre_implies_post_field_constant_specs_minus_one :
-  field.constant_specs.__anodized_fn_requires_minus_one = ok true →
-    field.constant_specs.minus_one ⦃ result =>
-      field.constant_specs.__anodized_fn_ensures_minus_one result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.field.minus_one`. -/
+recall fn_pre_implies_post_field_minus_one :
+  field.__anodized_fn_requires_minus_one = ok true →
+    field.minus_one ⦃ result =>
+      field.__anodized_fn_ensures_minus_one result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.scalar.ops.shr1_assign`. -/
-recall fn_pre_implies_post_scalar_ops_shr1_assign :
+/-- The extracted precondition implies the postcondition for `e04.scalar.shr1_assign`. -/
+recall fn_pre_implies_post_scalar_shr1_assign :
   ∀ (a : scalar.Scalar52),
-    scalar.ops.__anodized_fn_requires_shr1_assign a = ok true →
-    scalar.ops.shr1_assign a ⦃ result =>
-      scalar.ops.__anodized_fn_ensures_shr1_assign a result = ok true ⦄
+    scalar.__anodized_fn_requires_shr1_assign a = ok true →
+    scalar.shr1_assign a ⦃ result =>
+      scalar.__anodized_fn_ensures_shr1_assign a result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.scalar.ops.conditional_add_l`. -/
-recall fn_pre_implies_post_scalar_ops_conditional_add_l :
+/-- The extracted precondition implies the postcondition for `e04.scalar.conditional_add_l`. -/
+recall fn_pre_implies_post_scalar_conditional_add_l :
   ∀ (a : scalar.Scalar52) (condition : subtle.Choice),
-    scalar.ops.__anodized_fn_requires_conditional_add_l a condition = ok true →
-    scalar.ops.conditional_add_l a condition ⦃ result =>
-      scalar.ops.__anodized_fn_ensures_conditional_add_l a condition result = ok true ⦄
+    scalar.__anodized_fn_requires_conditional_add_l a condition = ok true →
+    scalar.conditional_add_l a condition ⦃ result =>
+      scalar.__anodized_fn_ensures_conditional_add_l a condition result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.scalar.constant_specs.zero`. -/
-recall fn_pre_implies_post_scalar_constant_specs_zero :
-  scalar.constant_specs.__anodized_fn_requires_zero = ok true →
-    scalar.constant_specs.zero ⦃ result =>
-      scalar.constant_specs.__anodized_fn_ensures_zero result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.scalar.zero`. -/
+recall fn_pre_implies_post_scalar_zero :
+  scalar.__anodized_fn_requires_zero = ok true →
+    scalar.zero ⦃ result =>
+      scalar.__anodized_fn_ensures_zero result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.scalar.indexing.index`. -/
-recall fn_pre_implies_post_scalar_indexing_index :
+/-- The extracted precondition implies the postcondition for `e04.scalar.index`. -/
+recall fn_pre_implies_post_scalar_index :
   ∀ (a : scalar.Scalar52) (index : Std.Usize),
-    scalar.indexing.__anodized_fn_requires_index a index = ok true →
-    scalar.indexing.index a index ⦃ result =>
-      scalar.indexing.__anodized_fn_ensures_index a index result = ok true ⦄
+    scalar.__anodized_fn_requires_index a index = ok true →
+    scalar.index a index ⦃ result =>
+      scalar.__anodized_fn_ensures_index a index result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.scalar.indexing.index_mut`. -/
-recall fn_pre_implies_post_scalar_indexing_index_mut :
+/-- The extracted precondition implies the postcondition for `e04.scalar.index_mut`. -/
+recall fn_pre_implies_post_scalar_index_mut :
   ∀ (a : scalar.Scalar52) (index : Std.Usize) (new : Std.U64),
-    scalar.indexing.__anodized_fn_requires_index_mut a index new = ok true →
-    scalar.indexing.index_mut a index new ⦃ result =>
-      scalar.indexing.__anodized_fn_ensures_index_mut a index new result = ok true ⦄
+    scalar.__anodized_fn_requires_index_mut a index new = ok true →
+    scalar.index_mut a index new ⦃ result =>
+      scalar.__anodized_fn_ensures_index_mut a index new result = ok true ⦄

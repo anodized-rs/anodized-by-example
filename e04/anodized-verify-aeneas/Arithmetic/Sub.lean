@@ -8,7 +8,7 @@ public section
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.field (FieldElement51)
 
-namespace e04.field.ops
+namespace e04.field
 
 /-- The closure of `sub`: limb `i` of `self + 16 p - rhs`. -/
 @[local step]
@@ -49,4 +49,4 @@ theorem sub_spec (self rhs : FieldElement51)
     exact sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut_spec
       self rhs i hi (hself i.val hi) (hrhs i.val hi)
 
-end e04.field.ops
+end e04.field

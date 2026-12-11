@@ -1,14 +1,12 @@
 //! Mathematical models and re-exports of specified scalar operations.
-//! Contract sources: `Proofs/Backend/Serial/U64/Scalar/{name}.lean`.
+//! Specs follow `Proofs/Backend/Serial/U64/Scalar/{name}.lean`.
 
 use anodized::arithmetic::int;
 
 use super::{bounded, limbs};
 use crate::scalar::Scalar52;
 
-pub use crate::scalar::constant_specs::*;
-pub use crate::scalar::indexing::*;
-pub use crate::scalar::ops::*;
+pub use crate::scalar::{conditional_add_l, index, index_mut, shr1_assign, zero};
 
 pub fn value(x: &Scalar52) -> int {
     limbs(&x.0, 52)

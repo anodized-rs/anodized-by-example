@@ -15,7 +15,7 @@ public section
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.scalar (Scalar52)
 
-open e04.scalar.constant_specs.Scalar52 (ZERO)
+open e04.scalar.Scalar52 (ZERO)
 
 namespace e04.scalar.Scalar52
 

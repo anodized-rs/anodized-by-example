@@ -112,16 +112,16 @@ theorem fn_pre_implies_post_field_FieldElement51_reduce (limbs) :
     contract field.FieldElement51.reduce limbs := by
   use_backend field.FieldElement51.reduce_spec
 
-theorem fn_pre_implies_post_field_ops_mul_m (x y) :
-    contract field.ops.mul.m x y := by
-  use_backend field.ops.mul.m_spec
+theorem fn_pre_implies_post_field_mul_m (x y) :
+    contract field.mul.m x y := by
+  use_backend field.mul.m_spec
 
 theorem fn_pre_implies_post_field_FieldElement51_to_bytes (self) :
     contract field.FieldElement51.to_bytes self := by
   use_backend field.FieldElement51.to_bytes_spec
 
 theorem fn_pre_implies_post_field_square_limbs_m (x y) : contract field.square_limbs.m x y :=
-  fn_pre_implies_post_field_ops_mul_m x y
+  fn_pre_implies_post_field_mul_m x y
 
 theorem fn_pre_implies_post_field_FieldElement51_pow2k (self k) :
     contract field.FieldElement51.pow2k self k := by
@@ -138,57 +138,57 @@ theorem fn_pre_implies_post_field_FieldElement51_square2 (self) :
 theorem fn_pre_implies_post_field_square_limbs (a) : contract field.square_limbs a := by
   use_backend field.square_limbs_spec
 
-theorem fn_pre_implies_post_field_constructors_from_limbs (input) : contract field.constructors.from_limbs input := by
-  unfold field.constructors.from_limbs
+theorem fn_pre_implies_post_field_from_limbs (input) : contract field.from_limbs input := by
+  unfold field.from_limbs
   intro _
   step with field.FieldElement51.from_limbs_spec as ⟨r, hr⟩
   subst r
   check_contract
 
-theorem fn_pre_implies_post_field_constructors_from_bytes (input) : contract field.constructors.from_bytes input := by
-  unfold field.constructors.from_bytes
+theorem fn_pre_implies_post_field_from_bytes (input) : contract field.from_bytes input := by
+  unfold field.from_bytes
   use_backend field.FieldElement51.from_bytes_spec
 
-theorem fn_pre_implies_post_field_ops_add (a b) : contract field.ops.add a b := by
-  use_backend field.ops.add_spec
+theorem fn_pre_implies_post_field_add (a b) : contract field.add a b := by
+  use_backend field.add_spec
 
-theorem fn_pre_implies_post_field_ops_sub (a b) : contract field.ops.sub a b := by
-  use_backend field.ops.sub_spec
+theorem fn_pre_implies_post_field_sub (a b) : contract field.sub a b := by
+  use_backend field.sub_spec
 
-theorem fn_pre_implies_post_field_ops_mul (a b) : contract field.ops.mul a b := by
-  use_backend field.ops.mul_spec
+theorem fn_pre_implies_post_field_mul (a b) : contract field.mul a b := by
+  use_backend field.mul_spec
 
-theorem fn_pre_implies_post_field_ops_add_assign (a b) : contract field.ops.add_assign a b := by
-  use_backend field.ops.add_assign_spec
+theorem fn_pre_implies_post_field_add_assign (a b) : contract field.add_assign a b := by
+  use_backend field.add_assign_spec
 
-theorem fn_pre_implies_post_field_ops_sub_assign (a b) : contract field.ops.sub_assign a b := by
-  use_backend field.ops.sub_assign_spec
+theorem fn_pre_implies_post_field_sub_assign (a b) : contract field.sub_assign a b := by
+  use_backend field.sub_assign_spec
 
-theorem fn_pre_implies_post_field_ops_mul_assign (a b) : contract field.ops.mul_assign a b := by
-  use_backend field.ops.mul_assign_spec
+theorem fn_pre_implies_post_field_mul_assign (a b) : contract field.mul_assign a b := by
+  use_backend field.mul_assign_spec
 
-theorem fn_pre_implies_post_field_ops_neg (a) : contract field.ops.neg a := by
-  use_backend field.ops.neg_spec
+theorem fn_pre_implies_post_field_neg (a) : contract field.neg a := by
+  use_backend field.neg_spec
 
-theorem fn_pre_implies_post_field_ops_negate (a) : contract field.ops.negate a := by
-  use_backend field.ops.negate_spec
+theorem fn_pre_implies_post_field_negate (a) : contract field.negate a := by
+  use_backend field.negate_spec
 
-theorem fn_pre_implies_post_field_constant_specs_zero : contract field.constant_specs.zero := by
-  unfold field.constant_specs.zero
+theorem fn_pre_implies_post_field_zero : contract field.zero := by
+  unfold field.zero
   use_backend field.FieldElement51.ZERO_spec
 
-theorem fn_pre_implies_post_field_constant_specs_one : contract field.constant_specs.one := by
-  unfold field.constant_specs.one
+theorem fn_pre_implies_post_field_one : contract field.one := by
+  unfold field.one
   use_backend field.FieldElement51.ONE_spec
 
-theorem fn_pre_implies_post_field_constant_specs_minus_one : contract field.constant_specs.minus_one := by
-  unfold field.constant_specs.minus_one
+theorem fn_pre_implies_post_field_minus_one : contract field.minus_one := by
+  unfold field.minus_one
   use_backend field.FieldElement51.MINUS_ONE_spec
 
 /-! ### Scalar operations -/
 
 theorem fn_pre_implies_post_scalar_m (x y) : contract scalar.m x y :=
-  fn_pre_implies_post_field_ops_mul_m x y
+  fn_pre_implies_post_field_mul_m x y
 
 theorem fn_pre_implies_post_scalar_Scalar52_from_bytes (bytes) :
     contract scalar.Scalar52.from_bytes bytes := by
@@ -258,32 +258,32 @@ theorem fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part2 (sum) :
 
 /-! ### Adapters -/
 
-theorem fn_pre_implies_post_scalar_ops_shr1_assign (a) : contract scalar.ops.shr1_assign a := by
+theorem fn_pre_implies_post_scalar_shr1_assign (a) : contract scalar.shr1_assign a := by
   intro h
   have ha_limbs : a.LimbsLt 52 := by read_contract h
-  step with scalar.ops.shr1_assign_spec as ⟨result, hvalue, hcarry, hbound⟩
+  step with scalar.shr1_assign_spec as ⟨result, hvalue, hcarry, hbound⟩
   obtain ⟨carry, r⟩ := result
   check_contract
 
-theorem fn_pre_implies_post_scalar_indexing_index (a index) : contract scalar.indexing.index a index := by
-  unfold scalar.indexing.index
+theorem fn_pre_implies_post_scalar_index (a index) : contract scalar.index a index := by
+  unfold scalar.index
   intro h
   have hi : index.val < 5 := by read_contract h
   step with scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index_spec
   check_contract
 
-theorem fn_pre_implies_post_scalar_indexing_index_mut (a index new) :
-    contract scalar.indexing.index_mut a index new := by
+theorem fn_pre_implies_post_scalar_index_mut (a index new) :
+    contract scalar.index_mut a index new := by
   intro h
   have hindex : index.val < 5 := by read_contract h
-  unfold scalar.indexing.index_mut
+  unfold scalar.index_mut
   step with scalar.Scalar52.Insts.CoreOpsIndexIndexMutUsizeU64.index_mut_spec
   simp only [*]
   check_contract
 
-theorem fn_pre_implies_post_scalar_constant_specs_zero : contract scalar.constant_specs.zero := by
+theorem fn_pre_implies_post_scalar_zero : contract scalar.zero := by
   intro _
-  unfold scalar.constant_specs.zero
+  unfold scalar.zero
   obtain ⟨hv, hb⟩ := scalar.Scalar52.ZERO_spec
   simp only [Std.WP.spec_ok]
   check_contract
@@ -296,41 +296,41 @@ local macro "check_choice" : tactic => `(tactic|(
   all_goals try simp_all
   all_goals step* <;> contract_arith))
 
-theorem fn_pre_implies_post_field_ops_conditional_select (a b choice) :
-    contract field.ops.conditional_select a b choice := by
+theorem fn_pre_implies_post_field_conditional_select (a b choice) :
+    contract field.conditional_select a b choice := by
   intro h
   have hchoice : choice.IsValid := by read_contract h
-  step with field.ops.conditional_select_spec as ⟨r, hzero, hone⟩
+  step with field.conditional_select_spec as ⟨r, hzero, hone⟩
   rcases hchoice with hc | hc <;> check_choice
 
-theorem fn_pre_implies_post_field_ops_conditional_assign (a b choice) :
-    contract field.ops.conditional_assign a b choice := by
+theorem fn_pre_implies_post_field_conditional_assign (a b choice) :
+    contract field.conditional_assign a b choice := by
   intro h
   have hchoice : choice.IsValid := by read_contract h
-  step with field.ops.conditional_assign_spec as ⟨r, hzero, hone⟩
+  step with field.conditional_assign_spec as ⟨r, hzero, hone⟩
   rcases hchoice with hc | hc <;> check_choice
 
-theorem fn_pre_implies_post_field_ops_conditional_swap (a b choice) :
-    contract field.ops.conditional_swap a b choice := by
+theorem fn_pre_implies_post_field_conditional_swap (a b choice) :
+    contract field.conditional_swap a b choice := by
   intro h
   have hchoice : choice.IsValid := by read_contract h
-  step with field.ops.conditional_swap_spec as ⟨result, hzero, hone⟩
+  step with field.conditional_swap_spec as ⟨result, hzero, hone⟩
   obtain ⟨r, s⟩ := result
   rcases hchoice with hc | hc <;> check_choice
 
-theorem fn_pre_implies_post_field_ops_conditional_negate (a choice) :
-    contract field.ops.conditional_negate a choice := by
+theorem fn_pre_implies_post_field_conditional_negate (a choice) :
+    contract field.conditional_negate a choice := by
   intro h
   obtain ⟨ha_limbs, hchoice⟩ : field.FieldElement51.LimbsLt 54 a ∧ choice.IsValid := by read_contract h
-  unfold field.ops.conditional_negate
+  unfold field.conditional_negate
   step with field.FieldElement51.conditional_negate_spec as ⟨r, hzero, hone⟩
   rcases hchoice with hc | hc <;> check_choice
 
-theorem fn_pre_implies_post_scalar_ops_conditional_add_l (a condition) :
-    contract scalar.ops.conditional_add_l a condition := by
+theorem fn_pre_implies_post_scalar_conditional_add_l (a condition) :
+    contract scalar.conditional_add_l a condition := by
   intro h
   obtain ⟨ha_limbs, hchoice⟩ : a.LimbsLt 52 ∧ condition.IsValid := by read_contract h
-  step with scalar.ops.conditional_add_l_spec as ⟨result, hzero, hone, hbound⟩
+  step with scalar.conditional_add_l_spec as ⟨result, hzero, hone, hbound⟩
   obtain ⟨carry, r⟩ := result
   rcases hchoice with hc | hc
   · specialize hzero hc

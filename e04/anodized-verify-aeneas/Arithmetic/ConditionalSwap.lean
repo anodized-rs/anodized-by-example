@@ -7,7 +7,7 @@ public section
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.field (FieldElement51)
 
-namespace e04.field.ops
+namespace e04.field
 @[step]
 theorem conditional_swap_spec (a b : FieldElement51) (choice : subtle.Choice)
     (hchoice : choice.IsValid) :
@@ -20,4 +20,4 @@ theorem conditional_swap_spec (a b : FieldElement51) (choice : subtle.Choice)
     simp [*, Array.set_getElem_five]
   · intro hc
     simp [*, Array.set_getElem_five]
-end e04.field.ops
+end e04.field

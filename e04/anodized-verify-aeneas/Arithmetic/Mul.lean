@@ -10,15 +10,15 @@ public section
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.field (FieldElement51)
 
-namespace e04.field.ops.mul
+namespace e04.field.mul
 
 @[local step]
 private theorem LOW_51_BIT_MASK_spec : LOW_51_BIT_MASK ⦃ (r : U64) => r.val = 2 ^ 51 - 1 ⦄ := by
   unfold LOW_51_BIT_MASK
   step*
-end e04.field.ops.mul
+end e04.field.mul
 
-namespace e04.field.ops
+namespace e04.field
 
 set_option linter.hashCommand false in
 #decompose mul mul_eq
@@ -100,5 +100,5 @@ theorem mul_spec (self rhs : FieldElement51)
   rw [FieldElement51.asNat_eq self, FieldElement51.asNat_eq rhs]
   simp only [*]
   exact mul_coeffs_mod_p (by ring) (by ring) (by ring) (by ring) (by ring)
-end e04.field.ops
+end e04.field
 

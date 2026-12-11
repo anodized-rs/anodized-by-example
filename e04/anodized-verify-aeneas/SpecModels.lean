@@ -4,7 +4,7 @@ import Arithmetic.Scalar.Model
 open Aeneas Std Result
 open e04
 
-/-! Interpret the executable Rust specification helpers. The loop invariants
+/-! Interpret the executable Rust spec helpers. The loop invariants
 follow e03's `pow2_spec` and byte-value proofs. Backend correctness is proved
 separately by the proofs adapted from the reference fork.
 -/

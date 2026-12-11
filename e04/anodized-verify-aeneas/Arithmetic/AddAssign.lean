@@ -7,7 +7,7 @@ public section
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.field (FieldElement51)
 
-namespace e04.field.ops
+namespace e04.field
 
 open scoped Helpers.IndexStep in
 /-- The loop of `add_assign` adds the limbs one by one. -/
@@ -47,4 +47,4 @@ theorem add_assign_spec (self rhs : FieldElement51)
       ∀ i : ℕ, i < 5 → r[i]!.val = self[i]!.val + rhs[i]!.val ⦄ := by
   unfold add_assign
   step*
-end e04.field.ops
+end e04.field

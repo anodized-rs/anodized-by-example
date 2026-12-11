@@ -1,5 +1,5 @@
 //! Executable mathematical models for the fork's `Proofs/Backend/Serial/U64`
-//! contracts. Values are nonnegative unbounded integers; `%` therefore agrees
+//! specs. Values are nonnegative unbounded integers; `%` therefore agrees
 //! with Lean's natural-number remainder. These helpers do not use backend
 //! arithmetic to compute their answers.
 

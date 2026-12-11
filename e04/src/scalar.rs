@@ -11,15 +11,14 @@
 //! (0xfffffffffffff^2) * 5 = 0x4ffffffffffff60000000000005 (107 bits).
 //! ```
 
-pub(crate) mod indexing;
-pub(crate) mod ops;
-
-use subtle::Choice;
+use core::ops::{Index, IndexMut};
+use subtle::{Choice, ConditionallySelectable};
 
 use crate::constants;
 use crate::specs::{
     self,
-    scalar::{limbs_lt, value},
+    l, radix,
+    scalar::{limbs_lt, updated_limb, value},
 };
 use anodized::{arithmetic::int, spec};
 
@@ -28,6 +27,35 @@ use anodized::{arithmetic::int, spec};
 #[derive(Copy, Clone)]
 pub struct Scalar52(pub [u64; 5]);
 
+impl Index<usize> for Scalar52 {
+    type Output = u64;
+    fn index(&self, _index: usize) -> &u64 {
+        &(self.0[_index])
+    }
+}
+
+#[spec(requires: index < 5, ensures: |r| r == a.0[index])]
+pub fn index(a: &Scalar52, index: usize) -> u64 {
+    a[index]
+}
+
+impl IndexMut<usize> for Scalar52 {
+    fn index_mut(&mut self, _index: usize) -> &mut u64 {
+        &mut (self.0[_index])
+    }
+}
+
+/// Concrete write through `IndexMut`; the returned state describes its lens.
+#[spec(
+    requires: index < 5,
+    ensures: |r| updated_limb(&r, &a, index, new),
+)]
+pub fn index_mut(a: Scalar52, index: usize, new: u64) -> Scalar52 {
+    let mut r = a;
+    r[index] = new;
+    r
+}
+
 /// u64 * u64 = u128 multiply helper
 #[inline(always)]
 #[spec(ensures: |r| int::from(r) == int::from(x) * int::from(y))]
@@ -35,25 +63,17 @@ fn m(x: u64, y: u64) -> u128 {
     (x as u128) * (y as u128)
 }
 
-pub(crate) mod constant_specs {
-    use super::Scalar52;
-    use crate::specs::scalar::{limbs_lt, value};
-    use anodized::{arithmetic::int, spec};
-
-    impl Scalar52 {
-        /// The scalar \\( 0 \\).
-        pub const ZERO: Scalar52 = Scalar52([0, 0, 0, 0, 0]);
-    }
-
-    /// Returns [`Scalar52::ZERO`] with its arithmetic contract.
-    #[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 52)])]
-    pub fn zero() -> Scalar52 {
-        Scalar52::ZERO
-    }
+/// Returns [`Scalar52::ZERO`] with its arithmetic spec.
+#[spec(ensures: |r| [value(&r) == int::from(0), limbs_lt(&r, 52)])]
+pub fn zero() -> Scalar52 {
+    Scalar52::ZERO
 }
 
 #[spec]
 impl Scalar52 {
+    /// The scalar \\( 0 \\).
+    pub const ZERO: Scalar52 = Scalar52([0, 0, 0, 0, 0]);
+
     /// Unpack a 32 byte / 256 bit scalar into 5 52-bit limbs.
     #[spec(ensures: |r| [value(&r) == specs::bytes(bytes), limbs_lt(&r, 52)])]
     #[rustfmt::skip] // keep alignment of s[*] calculations
@@ -197,6 +217,66 @@ impl Scalar52 {
         difference
     }
 
+    pub(crate) fn conditional_add_l(&mut self, condition: Choice) -> u64 {
+        let (carry, result) = conditional_add_l(*self, condition);
+        *self = result;
+        carry
+    }
+
+    /// Compute a raw in-place carrying right shift over the limbs.
+    /// The old/new-state spec is on [`crate::specs::scalar::shr1_assign`].
+    #[inline(always)]
+    pub fn shr1_assign(&mut self) -> u64 {
+        let (carry, result) = shr1_assign(*self);
+        *self = result;
+        carry
+    }
+}
+
+#[spec(
+    requires: [limbs_lt(&a, 52), condition.unwrap_u8() <= 1],
+    ensures: |(_, r)| [
+        if condition.unwrap_u8() == 0 { value(&r) == value(&a) }
+        else { value(&r) == (value(&a) + l()) % radix() },
+        limbs_lt(&r, 52),
+    ],
+)]
+pub fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
+    let mut r = a;
+    let mut carry: u64 = 0;
+    let mask = (1u64 << 52) - 1;
+
+    for i in 0..5 {
+        let addend = u64::conditional_select(&0, &constants::L[i], condition);
+        carry = (carry >> 52) + r[i] + addend;
+        r[i] = carry & mask;
+    }
+
+    (carry, r)
+}
+
+#[spec(
+    requires: limbs_lt(&a, 52),
+    ensures: |(carry, r)| [
+        2 * value(&r) + int::from(carry) == value(&a),
+        carry < 2,
+        limbs_lt(&r, 52),
+    ],
+)]
+pub fn shr1_assign(a: Scalar52) -> (u64, Scalar52) {
+    let mut r = a;
+    let mut carry: u64 = 0;
+    for i in (0..5).rev() {
+        let limb = r[i];
+        let next_carry = limb & 1;
+        r[i] = (limb >> 1) | (carry << 51);
+        carry = next_carry;
+    }
+    (carry, r)
+}
+
+#[spec]
+impl Scalar52 {
     /// Compute `a * b`
     #[inline(always)]
     #[spec(
