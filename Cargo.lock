@@ -8,8 +8,18 @@ version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "79933632536403ffb0ac407ff5334b1f5568a07b4585c12b285e8fa1a6e58c6a"
 dependencies = [
- "anodized-logic",
- "anodized-macros",
+ "anodized-logic 0.8.0",
+ "anodized-macros 0.8.0",
+]
+
+[[package]]
+name = "anodized"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "427604f61167db76ccb0044044df4e4bc156f7225ecd663fdb7999877b586038"
+dependencies = [
+ "anodized-logic 0.9.0",
+ "anodized-macros 0.9.0",
 ]
 
 [[package]]
@@ -25,12 +35,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "anodized-core"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a15d464a9fa22ae6cd3dcf43c1b4e1bd68371c42041e6c94141271dff3a93958"
+dependencies = [
+ "bitflags",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.118",
+]
+
+[[package]]
 name = "anodized-logic"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "eec223e8af98e51e947305771f5977c6a125804f5396ad15406ccc11b0082653"
 dependencies = [
- "anodized-macros",
+ "anodized-macros 0.8.0",
+ "num-bigint",
+]
+
+[[package]]
+name = "anodized-logic"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "880cbad7dff842063e30959c0480014cbdb2a0a29aee79c9eb789acc0f08f6dc"
+dependencies = [
+ "anodized-macros 0.9.0",
  "num-bigint",
 ]
 
@@ -40,7 +72,19 @@ version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6dd17e20e649225fdb73b37f19f5950a869cdba62591bf62794cc6c49af5338e"
 dependencies = [
- "anodized-core",
+ "anodized-core 0.8.0",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.118",
+]
+
+[[package]]
+name = "anodized-macros"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "329b776c8a265274e3145cb313dc1ddd6b517fc550dc09e00c731965e0dd4bf7"
+dependencies = [
+ "anodized-core 0.9.0",
  "proc-macro2",
  "quote",
  "syn 2.0.118",
@@ -149,28 +193,28 @@ dependencies = [
 name = "e01"
 version = "0.1.0"
 dependencies = [
- "anodized",
+ "anodized 0.8.0",
 ]
 
 [[package]]
 name = "e02"
 version = "0.1.0"
 dependencies = [
- "anodized",
+ "anodized 0.8.0",
 ]
 
 [[package]]
 name = "e03"
 version = "0.1.0"
 dependencies = [
- "anodized",
+ "anodized 0.8.0",
 ]
 
 [[package]]
 name = "e04"
 version = "0.1.0"
 dependencies = [
- "anodized",
+ "anodized 0.9.0",
  "proptest",
  "subtle",
 ]

@@ -516,7 +516,8 @@ impl FieldElement51 {
     /// limbs, where epsilon = 1e-10.
     #[inline(always)]
     #[spec(captures: input_limbs = limbs, ensures: |r| [value(&r) % p() == model::limbs(&input_limbs, 51) % p(), limbs_lt(&r, 52), value(&r) < 2 * p()])]
-    fn reduce(mut limbs: [u64; 5]) -> FieldElement51 {
+    fn reduce(limbs: [u64; 5]) -> FieldElement51 {
+        let mut limbs = limbs;
         const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
 
         // Since the input limbs are bounded by 2^64, the biggest
@@ -709,7 +710,8 @@ impl FieldElement51 {
         captures: exponent = k,
         ensures: |r| [value(&r) % p() == model::repeated_square(value(self), exponent), limbs_lt(&r, 52)],
     )]
-    pub fn pow2k(&self, mut k: u32) -> FieldElement51 {
+    pub fn pow2k(&self, k: u32) -> FieldElement51 {
+        let mut k = k;
         debug_assert!(k > 0);
 
         let mut a: [u64; 5] = self.0;
@@ -780,7 +782,8 @@ impl FieldElement51 {
     ensures: |r| [model::limbs(&r, 51) % p() == model::limbs(&input_limbs, 51) * model::limbs(&input_limbs, 51) % p(), model::bounded(&r, 52)],
 )]
 #[rustfmt::skip] // keep alignment of c* calculations
-fn square_limbs(mut a: [u64; 5]) -> [u64; 5] {
+fn square_limbs(a: [u64; 5]) -> [u64; 5] {
+    let mut a = a;
     /// Multiply two 64-bit integers with 128 bits of output.
     #[inline(always)]
     #[spec(ensures: |r| int::from(r) == int::from(x) * int::from(y))]
