@@ -345,13 +345,13 @@ theorem fn_pre_implies_post_scalar_conditional_add_l (a condition) :
     check_choice
   · specialize hone hc
     rw [eq_ok_iff]
+    step as ⟨bound, hb⟩
+    have hvalid : bound = true := by
+      simpa only [hb, decide_eq_true_eq, scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq] using hbound
+    rw [ite_eq_left hvalid]
     step as ⟨byte, hbyte⟩
     simp only [hbyte, hc, show (1#u8) ≠ 0#u8 by decide, ite_false]
     step*
-    -- In the short-circuit branch, the value check returned false.
-    exfalso
-    rename_i hfalse
-    apply hfalse
     dsimp only at hone
     simp only [scalar.Scalar52.asNat_def, asNat_eq_limbValue] at hone
     simp only [*, decide_eq_true_eq]
