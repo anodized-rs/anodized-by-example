@@ -4,34 +4,12 @@ version = 4
 
 [[package]]
 name = "anodized"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "427604f61167db76ccb0044044df4e4bc156f7225ecd663fdb7999877b586038"
-dependencies = [
- "anodized-logic 0.9.0",
- "anodized-macros 0.9.0",
-]
-
-[[package]]
-name = "anodized"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e69a5a3f90a7b5f979ed1647f6ba1304bcf8e274aeded060011ff0d58472058e"
 dependencies = [
- "anodized-logic 0.11.0",
- "anodized-macros 0.11.0",
-]
-
-[[package]]
-name = "anodized-core"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a15d464a9fa22ae6cd3dcf43c1b4e1bd68371c42041e6c94141271dff3a93958"
-dependencies = [
- "bitflags",
- "proc-macro2",
- "quote",
- "syn 2.0.118",
+ "anodized-logic",
+ "anodized-macros",
 ]
 
 [[package]]
@@ -48,36 +26,14 @@ dependencies = [
 
 [[package]]
 name = "anodized-logic"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "880cbad7dff842063e30959c0480014cbdb2a0a29aee79c9eb789acc0f08f6dc"
-dependencies = [
- "anodized-macros 0.9.0",
- "num-bigint",
-]
-
-[[package]]
-name = "anodized-logic"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9ddaf86fbd72ca6cb636895e65550af2a0994242f961c7dc1b1f431ae24da0ab"
 dependencies = [
- "anodized-macros 0.11.0",
+ "anodized-macros",
  "num-bigint",
  "num-integer",
  "num-traits",
-]
-
-[[package]]
-name = "anodized-macros"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "329b776c8a265274e3145cb313dc1ddd6b517fc550dc09e00c731965e0dd4bf7"
-dependencies = [
- "anodized-core 0.9.0",
- "proc-macro2",
- "quote",
- "syn 2.0.118",
 ]
 
 [[package]]
@@ -86,7 +42,7 @@ version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "38db83e3bc2a45d66c191047a7c33f54d41230c48d8f22f66844d69230a2806c"
 dependencies = [
- "anodized-core 0.11.0",
+ "anodized-core",
  "proc-macro2",
  "quote",
  "syn 2.0.118",
@@ -195,28 +151,28 @@ dependencies = [
 name = "e01"
 version = "0.1.0"
 dependencies = [
- "anodized 0.11.0",
+ "anodized",
 ]
 
 [[package]]
 name = "e02"
 version = "0.1.0"
 dependencies = [
- "anodized 0.11.0",
+ "anodized",
 ]
 
 [[package]]
 name = "e03"
 version = "0.1.0"
 dependencies = [
- "anodized 0.11.0",
+ "anodized",
 ]
 
 [[package]]
 name = "e04"
 version = "0.1.0"
 dependencies = [
- "anodized 0.9.0",
+ "anodized",
  "proptest",
 ]
 
