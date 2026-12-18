@@ -115,7 +115,7 @@ structure conditional.ConditionallySelectable (Self : Type _) where
     Self)
 
 /-- Trait declaration: [e04::conditional::ConditionallyNegatable]
-    Source: 'e04/src/conditional.rs', lines 52:0-54:1
+    Source: 'e04/src/conditional.rs', lines 51:0-53:1
     Visibility: public -/
 structure conditional.ConditionallyNegatable (Self : Type _) where
   conditional_negate : Self → conditional.Choice → Result Self

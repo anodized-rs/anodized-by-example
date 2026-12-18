@@ -21,13 +21,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open e04
 
-/-- [core::hint::black_box]:
-    Source: '/rustc/library/core/src/hint.rs', lines 490:0-490:40
-    Name pattern: [core::hint::black_box]
-    Visibility: public -/
-@[rust_fun "core::hint::black_box"]
-axiom core.hint.black_box {T : Type _} : T → Result T
-
 /-- [core::iter::range::{impl core::iter::traits::iterator::Iterator<A> for core::ops::range::Range<A>}::rev]:
     Source: '/rustc/library/core/src/iter/range.rs', lines 1184:0-1184:73
     Name pattern: [core::iter::range::{core::iter::traits::iterator::Iterator<core::ops::range::Range<@A>, @A>}::rev]

@@ -115,21 +115,20 @@ def conditional.Choice.unwrap_u8
   ok (UScalar.cast_fromBool .U8 self.flag)
 
 /-- [e04::conditional::{impl e04::conditional::ConditionallySelectable for u64}::conditional_select]:
-    Source: 'e04/src/conditional.rs', lines 33:4-37:5
+    Source: 'e04/src/conditional.rs', lines 33:4-36:5
     Visibility: public -/
 def U64.Insts.E04ConditionalConditionallySelectable.conditional_select
   (a : Std.U64) (b : Std.U64) (choice : conditional.Choice) :
   Result Std.U64
   := do
   let i ← lift (UScalar.cast_fromBool .U64 choice.flag)
-  let bit ← core.hint.black_box i
-  let mask ← lift (core.num.U64.wrapping_sub 0#u64 bit)
+  let mask ← lift (core.num.U64.wrapping_sub 0#u64 i)
   let i1 ← lift (a ^^^ b)
   let i2 ← lift (mask &&& i1)
   ok (a ^^^ i2)
 
 /-- [e04::conditional::{impl e04::conditional::ConditionallySelectable for u64}::conditional_swap]:
-    Source: 'e04/src/conditional.rs', lines 45:4-49:5
+    Source: 'e04/src/conditional.rs', lines 44:4-48:5
     Visibility: public -/
 def U64.Insts.E04ConditionalConditionallySelectable.conditional_swap
   (a : Std.U64) (b : Std.U64) (choice : conditional.Choice) :
@@ -144,7 +143,7 @@ def U64.Insts.E04ConditionalConditionallySelectable.conditional_swap
   ok (a1, b1)
 
 /-- [e04::conditional::{impl e04::conditional::ConditionallySelectable for u64}::conditional_assign]:
-    Source: 'e04/src/conditional.rs', lines 40:4-42:5
+    Source: 'e04/src/conditional.rs', lines 39:4-41:5
     Visibility: public -/
 def U64.Insts.E04ConditionalConditionallySelectable.conditional_assign
   (self : Std.U64) (other : Std.U64) (choice : conditional.Choice) :
@@ -154,7 +153,7 @@ def U64.Insts.E04ConditionalConditionallySelectable.conditional_assign
     choice
 
 /-- Trait implementation: [e04::conditional::{impl e04::conditional::ConditionallySelectable for u64}]
-    Source: 'e04/src/conditional.rs', lines 31:0-50:1 -/
+    Source: 'e04/src/conditional.rs', lines 31:0-49:1 -/
 @[reducible]
 def U64.Insts.E04ConditionalConditionallySelectable :
   conditional.ConditionallySelectable Std.U64 := {
@@ -168,7 +167,7 @@ def U64.Insts.E04ConditionalConditionallySelectable :
 }
 
 /-- [e04::conditional::{impl e04::conditional::ConditionallyNegatable for T}::conditional_negate]:
-    Source: 'e04/src/conditional.rs', lines 61:4-64:5
+    Source: 'e04/src/conditional.rs', lines 60:4-63:5
     Visibility: public -/
 def conditional.ConditionallyNegatable.Blanket.conditional_negate
   {T : Type _} (ConditionallySelectableInst :
@@ -180,7 +179,7 @@ def conditional.ConditionallyNegatable.Blanket.conditional_negate
   ConditionallySelectableInst.conditional_assign self negated choice
 
 /-- Trait implementation: [e04::conditional::{impl e04::conditional::ConditionallyNegatable for T}]
-    Source: 'e04/src/conditional.rs', lines 56:0-65:1 -/
+    Source: 'e04/src/conditional.rs', lines 55:0-64:1 -/
 @[reducible]
 def conditional.ConditionallyNegatable.Blanket {T : Type _}
   (ConditionallySelectableInst : conditional.ConditionallySelectable T)

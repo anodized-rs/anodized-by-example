@@ -31,8 +31,7 @@ pub trait ConditionallySelectable: Copy {
 impl ConditionallySelectable for u64 {
     #[inline]
     fn conditional_select(a: &Self, b: &Self, choice: Choice) -> Self {
-        let bit = core::hint::black_box(choice.flag as u64);
-        let mask = 0u64.wrapping_sub(bit);
+        let mask = 0u64.wrapping_sub(choice.flag as u64);
         *a ^ (mask & (*a ^ *b))
     }
 
