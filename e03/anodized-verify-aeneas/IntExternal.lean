@@ -1,4 +1,4 @@
-import translation.FunsExternal
+import translation.Funs
 
 /-!
 Value model for Anodized's unbounded integer and specifications for the external
@@ -12,6 +12,8 @@ This file stays outside translation/ so regeneration preserves the model.
 
 open Aeneas Std Result
 open anodized_logic.arithmetic (int)
+open e03.anodized_logic.arithmetic.int.Insts renaming Anodized_logicArithmeticIntOperand → intOperand
+open e03.I32.Insts renaming Anodized_logicArithmeticIntOperand → i32Operand
 
 /-- The mathematical integer represented by an Anodized logical integer. -/
 axiom anodized_logic.arithmetic.int.toInt : int → Int
@@ -29,13 +31,13 @@ axiom anodized_logic.arithmetic.int.toInt : int → Int
   (int.Insts.CoreCmpPartialEqint.eq x y) ⦃ b => b = decide (x.toInt = y.toInt) ⦄
 
 @[step] axiom int_add_int_step (x y : int) :
-  (int.Insts.CoreOpsArithAddintint.add x y) ⦃ z => z.toInt = x.toInt + y.toInt ⦄
+  (int.Insts.CoreOpsArithAddRint.add intOperand x y) ⦃ z => z.toInt = x.toInt + y.toInt ⦄
 
 @[step] axiom int_mul_int_step (x y : int) :
-  (int.Insts.CoreOpsArithMulintint.mul x y) ⦃ z => z.toInt = x.toInt * y.toInt ⦄
+  (int.Insts.CoreOpsArithMulRint.mul intOperand x y) ⦃ z => z.toInt = x.toInt * y.toInt ⦄
 
 @[step] axiom int_mul_assign_i32_step (x : int) (y : Std.I32) :
-  (int.Insts.CoreOpsArithMulAssignI32.mul_assign x y) ⦃ z => z.toInt = x.toInt * y.val ⦄
+  (int.Insts.CoreOpsArithMulAssign.mul_assign i32Operand x y) ⦃ z => z.toInt = x.toInt * y.val ⦄
 
 @[step] axiom int_rem_int_step (x y : int) (h : y.toInt ≠ 0) :
-  (int.Insts.CoreOpsArithRemintint.rem x y) ⦃ z => z.toInt = Int.tmod x.toInt y.toInt ⦄
+  (int.Insts.CoreOpsArithRemRint.rem intOperand x y) ⦃ z => z.toInt = Int.tmod x.toInt y.toInt ⦄
