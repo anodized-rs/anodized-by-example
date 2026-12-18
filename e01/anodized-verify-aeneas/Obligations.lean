@@ -25,3 +25,11 @@ recall fn_pre_implies_post_f4 :
 
 /-- info: 'fn_pre_implies_post_f4' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms fn_pre_implies_post_f4
+
+/-- The extracted precondition implies the postcondition for `e01::flip`. -/
+recall fn_pre_implies_post_flip :
+  ∀ x, e01.__anodized_fn_requires_flip x = ok (true, x) →
+    e01.flip x ⦃ x' => e01.__anodized_fn_ensures_flip x' x () = ok (true, x', x) ⦄
+
+/-- info: 'fn_pre_implies_post_flip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms fn_pre_implies_post_flip

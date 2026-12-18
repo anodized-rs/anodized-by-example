@@ -4,7 +4,7 @@
   "crate": "e01",
   "functions": [
     {
-      "def_id": 32,
+      "def_id": 35,
       "lean_name": "e01.anodized.__.apply_keep",
       "lean_file": "translation/Funs.lean",
       "rust_name": "anodized::__::apply_keep",
@@ -21,7 +21,7 @@
       "reducible": false
     },
     {
-      "def_id": 30,
+      "def_id": 33,
       "lean_name": "e01.anodized.__.eval",
       "lean_file": "translation/Funs.lean",
       "rust_name": "anodized::__::eval",
@@ -38,7 +38,7 @@
       "reducible": false
     },
     {
-      "def_id": 40,
+      "def_id": 44,
       "lean_name": "e01.__anodized_fn_requires_f1.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f1::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_requires_f1::{closure}<'_0>}::call",
@@ -51,7 +51,7 @@
       "reducible": false
     },
     {
-      "def_id": 48,
+      "def_id": 54,
       "lean_name": "e01.__anodized_fn_requires_f1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f1::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_requires_f1::{closure}<'_0>}::call_mut",
@@ -64,7 +64,7 @@
       "reducible": false
     },
     {
-      "def_id": 47,
+      "def_id": 53,
       "lean_name": "e01.__anodized_fn_requires_f1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f1::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_requires_f1::{closure}<'_0>}::call_once",
@@ -116,7 +116,7 @@
       "reducible": false
     },
     {
-      "def_id": 61,
+      "def_id": 71,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{closure}::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_ensures_f2::{closure}::{closure}<'_0>}::call",
@@ -133,7 +133,7 @@
       "reducible": false
     },
     {
-      "def_id": 72,
+      "def_id": 82,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_ensures_f2::{closure}::{closure}<'_0>}::call_mut",
@@ -150,7 +150,7 @@
       "reducible": false
     },
     {
-      "def_id": 71,
+      "def_id": 81,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_ensures_f2::{closure}::{closure}<'_0>}::call_once",
@@ -167,7 +167,7 @@
       "reducible": false
     },
     {
-      "def_id": 41,
+      "def_id": 45,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.Insts.CoreOpsFunctionFnTupleU8PairBoolU8.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{impl core::ops::function::Fn<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f2::{closure}<'_0>}::call",
@@ -184,7 +184,7 @@
       "reducible": false
     },
     {
-      "def_id": 51,
+      "def_id": 57,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8.call_mut",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f2::{closure}<'_0>}::call_mut",
@@ -201,7 +201,7 @@
       "reducible": false
     },
     {
-      "def_id": 50,
+      "def_id": 56,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8.call_once",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f2::{closure}<'_0>}::call_once",
@@ -269,15 +269,15 @@
       "reducible": false
     },
     {
-      "def_id": 62,
+      "def_id": 72,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{closure}::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_ensures_f4::{closure}::{closure}<'_0, '_1>}::call",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 20,
-        "end_line": 20
+        "begin_line": 18,
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -286,15 +286,15 @@
       "reducible": false
     },
     {
-      "def_id": 74,
+      "def_id": 84,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_ensures_f4::{closure}::{closure}<'_0, '_1>}::call_mut",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 20,
-        "end_line": 20
+        "begin_line": 18,
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -303,15 +303,15 @@
       "reducible": false
     },
     {
-      "def_id": 73,
+      "def_id": 83,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_ensures_f4::{closure}::{closure}<'_0, '_1>}::call_once",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 20,
-        "end_line": 20
+        "begin_line": 18,
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -320,7 +320,7 @@
       "reducible": false
     },
     {
-      "def_id": 43,
+      "def_id": 47,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.Insts.CoreOpsFunctionFnTupleU8PairBoolU8.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{impl core::ops::function::Fn<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f4::{closure}<'_0, '_1>}::call",
@@ -328,7 +328,7 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -337,7 +337,7 @@
       "reducible": false
     },
     {
-      "def_id": 56,
+      "def_id": 62,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8.call_mut",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f4::{closure}<'_0, '_1>}::call_mut",
@@ -345,7 +345,7 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -354,7 +354,7 @@
       "reducible": false
     },
     {
-      "def_id": 55,
+      "def_id": 61,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8.call_once",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f4::{closure}<'_0, '_1>}::call_once",
@@ -362,7 +362,7 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -371,15 +371,15 @@
       "reducible": false
     },
     {
-      "def_id": 42,
+      "def_id": 46,
       "lean_name": "e01.__anodized_fn_requires_f4.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f4::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_requires_f4::{closure}<'_0>}::call",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 19,
-        "end_line": 19
+        "begin_line": 18,
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -388,15 +388,15 @@
       "reducible": false
     },
     {
-      "def_id": 54,
+      "def_id": 60,
       "lean_name": "e01.__anodized_fn_requires_f4.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f4::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_requires_f4::{closure}<'_0>}::call_mut",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 19,
-        "end_line": 19
+        "begin_line": 18,
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -405,15 +405,15 @@
       "reducible": false
     },
     {
-      "def_id": 53,
+      "def_id": 59,
       "lean_name": "e01.__anodized_fn_requires_f4.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f4::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_requires_f4::{closure}<'_0>}::call_once",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 19,
-        "end_line": 19
+        "begin_line": 18,
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -430,7 +430,7 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -447,7 +447,7 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       },
       "is_opaque": false,
       "can_fail": true,
@@ -463,8 +463,8 @@
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 22,
-        "end_line": 24
+        "begin_line": 19,
+        "end_line": 21
       },
       "is_opaque": false,
       "can_fail": true,
@@ -473,7 +473,160 @@
       "reducible": false
     },
     {
-      "def_id": 75,
+      "def_id": 49,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure.Insts.CoreOpsFunctionFnTupleBool.call",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_ensures_flip::{closure}<'_0>}::call",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 66,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_ensures_flip::{closure}<'_0>}::call_mut",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 65,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_ensures_flip::{closure}<'_0>}::call_once",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 28,
+      "lean_name": "e01.__anodized_fn_requires_flip",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_requires_flip",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 48,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure_1.Insts.CoreOpsFunctionFnTupleBool.call",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_ensures_flip::{closure#1}<'_0, '_1>}::call",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 64,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure_1.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_ensures_flip::{closure#1}<'_0, '_1>}::call_mut",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 63,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_ensures_flip::{closure#1}<'_0, '_1>}::call_once",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 29,
+      "lean_name": "e01.__anodized_fn_ensures_flip",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 30,
+      "lean_name": "e01.flip",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::flip",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 24,
+        "end_line": 26
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 85,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::Fn<(), bool> for e01::T::__anodized_fn_ensures_f3::{closure}::{closure}<'_0, Self>}::call",
@@ -490,7 +643,7 @@
       "reducible": false
     },
     {
-      "def_id": 78,
+      "def_id": 88,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::T::__anodized_fn_ensures_f3::{closure}::{closure}<'_0, Self>}::call_mut",
@@ -507,7 +660,7 @@
       "reducible": false
     },
     {
-      "def_id": 77,
+      "def_id": 87,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::T::__anodized_fn_ensures_f3::{closure}::{closure}<'_0, Self>}::call_once",
@@ -524,134 +677,15 @@
       "reducible": false
     },
     {
-      "def_id": 58,
+      "def_id": 68,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnTupleU8PairBoolU8.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{impl core::ops::function::Fn<(u8,), (bool, u8)> for e01::T::__anodized_fn_ensures_f3::{closure}<'_0, Self>}::call",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 66,
-      "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8.call_mut",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_ensures_f3::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::T::__anodized_fn_ensures_f3::{closure}<'_0, Self>}::call_mut",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 65,
-      "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8.call_once",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_ensures_f3::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::T::__anodized_fn_ensures_f3::{closure}<'_0, Self>}::call_once",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 57,
-      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnTupleBool.call",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::Fn<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}::call",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 31,
-        "end_line": 31
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 64,
-      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::FnMut<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}::call_mut",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 31,
-        "end_line": 31
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 63,
-      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::FnOnce<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}::call_once",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 31,
-        "end_line": 31
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 35,
-      "lean_name": "e01.T.__anodized_fn_requires_f3.default",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_requires_f3",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 36,
-      "lean_name": "e01.T.__anodized_fn_ensures_f3.default",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_ensures_f3",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
+        "begin_line": 30,
+        "end_line": 30
       },
       "is_opaque": false,
       "can_fail": true,
@@ -661,14 +695,14 @@
     },
     {
       "def_id": 76,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call",
+      "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::Fn<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}::call",
+      "rust_name": "e01::T::__anodized_fn_ensures_f3::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::T::__anodized_fn_ensures_f3::{closure}<'_0, Self>}::call_mut",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 41,
-        "end_line": 41
+        "begin_line": 30,
+        "end_line": 30
       },
       "is_opaque": false,
       "can_fail": true,
@@ -677,117 +711,15 @@
       "reducible": false
     },
     {
-      "def_id": 80,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
+      "def_id": 75,
+      "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8.call_once",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}::call_mut",
+      "rust_name": "e01::T::__anodized_fn_ensures_f3::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::T::__anodized_fn_ensures_f3::{closure}<'_0, Self>}::call_once",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 41,
-        "end_line": 41
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 79,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}::call_once",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 41,
-        "end_line": 41
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 60,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnTupleU8PairBoolU8.call",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::Fn<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}::call",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 70,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8.call_mut",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}::call_mut",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 69,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8.call_once",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}::call_once",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 59,
-      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnTupleBool.call",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::Fn<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}::call",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 40,
-        "end_line": 40
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 68,
-      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::FnMut<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}::call_mut",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 40,
-        "end_line": 40
+        "begin_line": 30,
+        "end_line": 30
       },
       "is_opaque": false,
       "can_fail": true,
@@ -797,14 +729,14 @@
     },
     {
       "def_id": 67,
-      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
+      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::FnOnce<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}::call_once",
+      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::Fn<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}::call",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 40,
-        "end_line": 40
+        "begin_line": 32,
+        "end_line": 32
       },
       "is_opaque": false,
       "can_fail": true,
@@ -813,15 +745,15 @@
       "reducible": false
     },
     {
-      "def_id": 37,
-      "lean_name": "e01.U8.Insts.E01T.__anodized_fn_requires_f3",
+      "def_id": 74,
+      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3",
+      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::FnMut<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}::call_mut",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
+        "begin_line": 32,
+        "end_line": 32
       },
       "is_opaque": false,
       "can_fail": true,
@@ -830,15 +762,15 @@
       "reducible": false
     },
     {
-      "def_id": 38,
-      "lean_name": "e01.U8.Insts.E01T.__anodized_fn_ensures_f3",
+      "def_id": 73,
+      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3",
+      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::FnOnce<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}::call_once",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
+        "begin_line": 32,
+        "end_line": 32
       },
       "is_opaque": false,
       "can_fail": true,
@@ -848,14 +780,235 @@
     },
     {
       "def_id": 39,
+      "lean_name": "e01.T.__anodized_fn_requires_f3.default",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::T::__anodized_fn_requires_f3",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 30,
+        "end_line": 30
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 40,
+      "lean_name": "e01.T.__anodized_fn_ensures_f3.default",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::T::__anodized_fn_ensures_f3",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 30,
+        "end_line": 30
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 86,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::Fn<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}::call",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 90,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}::call_mut",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 89,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}::call_once",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 70,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnTupleU8PairBoolU8.call",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::Fn<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}::call",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 36,
+        "end_line": 36
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 80,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8.call_mut",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}::call_mut",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 36,
+        "end_line": 36
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 79,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8.call_once",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}::call_once",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 36,
+        "end_line": 36
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 69,
+      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnTupleBool.call",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::Fn<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}::call",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 78,
+      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::FnMut<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}::call_mut",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 77,
+      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::FnOnce<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}::call_once",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 41,
+      "lean_name": "e01.U8.Insts.E01T.__anodized_fn_requires_f3",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 36,
+        "end_line": 36
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 42,
+      "lean_name": "e01.U8.Insts.E01T.__anodized_fn_ensures_f3",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 36,
+        "end_line": 36
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 43,
       "lean_name": "e01.U8.Insts.E01T.f3",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::{impl e01::T for u8}::f3",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 43,
-        "end_line": 45
+        "begin_line": 39,
+        "end_line": 41
       },
       "is_opaque": false,
       "can_fail": true,
@@ -886,7 +1039,7 @@
       }
     },
     {
-      "def_id": 17,
+      "def_id": 19,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{closure}::{closure}",
@@ -906,19 +1059,19 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       }
     },
     {
-      "def_id": 18,
+      "def_id": 20,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{closure}::{closure}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 20,
-        "end_line": 20
+        "begin_line": 18,
+        "end_line": 18
       }
     },
     {
@@ -929,24 +1082,48 @@
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 19,
-        "end_line": 19
+        "begin_line": 18,
+        "end_line": 18
       }
     },
     {
-      "def_id": 12,
+      "def_id": 11,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{closure}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      }
+    },
+    {
+      "def_id": 10,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure_1",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{closure#1}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      }
+    },
+    {
+      "def_id": 14,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{closure}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
+        "begin_line": 30,
+        "end_line": 30
       }
     },
     {
-      "def_id": 19,
+      "def_id": 21,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{closure}::{closure}",
@@ -958,51 +1135,51 @@
       }
     },
     {
-      "def_id": 11,
+      "def_id": 13,
       "lean_name": "e01.T.__anodized_fn_requires_f3.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e01::T::__anodized_fn_requires_f3::{closure}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 31,
-        "end_line": 31
+        "begin_line": 32,
+        "end_line": 32
       }
     },
     {
-      "def_id": 14,
+      "def_id": 16,
       "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
+        "begin_line": 36,
+        "end_line": 36
       }
     },
     {
-      "def_id": 20,
+      "def_id": 22,
       "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 41,
-        "end_line": 41
+        "begin_line": 38,
+        "end_line": 38
       }
     },
     {
-      "def_id": 13,
+      "def_id": 15,
       "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 40,
-        "end_line": 40
+        "begin_line": 38,
+        "end_line": 38
       }
     }
   ],
@@ -1038,46 +1215,59 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       },
       "can_fail": false
     },
     {
       "def_id": 9,
+      "lean_name": "e01.__anodized_fn_qualifiers_flip",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_qualifiers_flip",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "can_fail": false
+    },
+    {
+      "def_id": 10,
       "lean_name": "e01.T.__anodized_fn_qualifiers_trait_f3.default",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_qualifiers_trait_f3",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
+        "begin_line": 30,
+        "end_line": 30
       },
       "can_fail": false
     },
     {
-      "def_id": 10,
+      "def_id": 11,
       "lean_name": "e01.T.__anodized_fn_qualifiers_f3.default",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_qualifiers_f3",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
+        "begin_line": 30,
+        "end_line": 30
       },
       "can_fail": false
     },
     {
-      "def_id": 11,
+      "def_id": 12,
       "lean_name": "e01.U8.Insts.E01T.__anodized_fn_qualifiers_f3",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_qualifiers_f3",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
+        "begin_line": 36,
+        "end_line": 36
       },
       "can_fail": false
     }
@@ -1091,14 +1281,14 @@
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 29,
-        "end_line": 35
+        "begin_line": 31,
+        "end_line": 34
       }
     }
   ],
   "trait_impls": [
     {
-      "def_id": 13,
+      "def_id": 15,
       "lean_name": "e01.__anodized_fn_requires_f1.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f1::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_requires_f1::{closure}<'_0>}",
@@ -1109,7 +1299,7 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 14,
+      "def_id": 16,
       "lean_name": "e01.__anodized_fn_requires_f1.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f1::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_requires_f1::{closure}<'_0>}",
@@ -1131,7 +1321,7 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 37,
+      "def_id": 43,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_ensures_f2::{closure}::{closure}<'_0>}",
@@ -1146,7 +1336,7 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 38,
+      "def_id": 44,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_ensures_f2::{closure}::{closure}<'_0>}",
@@ -1161,7 +1351,7 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 27,
+      "def_id": 33,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.closure.Insts.CoreOpsFunctionFnTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{closure}::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_ensures_f2::{closure}::{closure}<'_0>}",
@@ -1176,7 +1366,7 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 16,
+      "def_id": 18,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f2::{closure}<'_0>}",
@@ -1191,7 +1381,7 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 17,
+      "def_id": 19,
       "lean_name": "e01.__anodized_fn_ensures_f2.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f2::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f2::{closure}<'_0>}",
@@ -1221,52 +1411,52 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 39,
+      "def_id": 45,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_ensures_f4::{closure}::{closure}<'_0, '_1>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 20,
-        "end_line": 20
+        "begin_line": 18,
+        "end_line": 18
       },
       "impl_trait_def_id": 8,
       "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 40,
+      "def_id": 46,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_ensures_f4::{closure}::{closure}<'_0, '_1>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 20,
-        "end_line": 20
+        "begin_line": 18,
+        "end_line": 18
       },
       "impl_trait_def_id": 9,
       "impl_trait_rust_name": "core::ops::function::FnMut",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 28,
+      "def_id": 34,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.closure.Insts.CoreOpsFunctionFnTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{closure}::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_ensures_f4::{closure}::{closure}<'_0, '_1>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 20,
-        "end_line": 20
+        "begin_line": 18,
+        "end_line": 18
       },
       "impl_trait_def_id": 6,
       "impl_trait_rust_name": "core::ops::function::Fn",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 21,
+      "def_id": 23,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f4::{closure}<'_0, '_1>}",
@@ -1274,14 +1464,14 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       },
       "impl_trait_def_id": 8,
       "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 22,
+      "def_id": 24,
       "lean_name": "e01.__anodized_fn_ensures_f4.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_ensures_f4::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::__anodized_fn_ensures_f4::{closure}<'_0, '_1>}",
@@ -1289,7 +1479,7 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       },
       "impl_trait_def_id": 9,
       "impl_trait_rust_name": "core::ops::function::FnMut",
@@ -1304,37 +1494,37 @@
       "source": {
         "file": "e01/src/lib.rs",
         "begin_line": 18,
-        "end_line": 21
+        "end_line": 18
       },
       "impl_trait_def_id": 6,
       "impl_trait_rust_name": "core::ops::function::Fn",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 19,
+      "def_id": 21,
       "lean_name": "e01.__anodized_fn_requires_f4.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f4::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_requires_f4::{closure}<'_0>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 19,
-        "end_line": 19
+        "begin_line": 18,
+        "end_line": 18
       },
       "impl_trait_def_id": 8,
       "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 20,
+      "def_id": 22,
       "lean_name": "e01.__anodized_fn_requires_f4.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::__anodized_fn_requires_f4::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_requires_f4::{closure}<'_0>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 19,
-        "end_line": 19
+        "begin_line": 18,
+        "end_line": 18
       },
       "impl_trait_def_id": 9,
       "impl_trait_rust_name": "core::ops::function::FnMut",
@@ -1348,15 +1538,105 @@
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 19,
-        "end_line": 19
+        "begin_line": 18,
+        "end_line": 18
       },
       "impl_trait_def_id": 6,
       "impl_trait_rust_name": "core::ops::function::Fn",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 43,
+      "def_id": 27,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_ensures_flip::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "impl_trait_def_id": 8,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 28,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure.Insts.CoreOpsFunctionFnMutTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_ensures_flip::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "impl_trait_def_id": 9,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 14,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure.Insts.CoreOpsFunctionFnTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_ensures_flip::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "impl_trait_def_id": 6,
+      "impl_trait_rust_name": "core::ops::function::Fn",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 25,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure_1.Insts.CoreOpsFunctionFnOnceTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::FnOnce<(), bool> for e01::__anodized_fn_ensures_flip::{closure#1}<'_0, '_1>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "impl_trait_def_id": 8,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 26,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure_1.Insts.CoreOpsFunctionFnMutTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::FnMut<(), bool> for e01::__anodized_fn_ensures_flip::{closure#1}<'_0, '_1>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "impl_trait_def_id": 9,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 13,
+      "lean_name": "e01.__anodized_fn_ensures_flip.closure_1.Insts.CoreOpsFunctionFnTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::__anodized_fn_ensures_flip::{impl core::ops::function::Fn<(), bool> for e01::__anodized_fn_ensures_flip::{closure#1}<'_0, '_1>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 23,
+        "end_line": 23
+      },
+      "impl_trait_def_id": 6,
+      "impl_trait_rust_name": "core::ops::function::Fn",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 49,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::T::__anodized_fn_ensures_f3::{closure}::{closure}<'_0, Self>}",
@@ -1371,7 +1651,7 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 44,
+      "def_id": 50,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::T::__anodized_fn_ensures_f3::{closure}::{closure}<'_0, Self>}",
@@ -1386,7 +1666,7 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 41,
+      "def_id": 47,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::Fn<(), bool> for e01::T::__anodized_fn_ensures_f3::{closure}::{closure}<'_0, Self>}",
@@ -1401,135 +1681,45 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 31,
+      "def_id": 37,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::T::__anodized_fn_ensures_f3::{closure}<'_0, Self>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
+        "begin_line": 30,
+        "end_line": 30
       },
       "impl_trait_def_id": 8,
       "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 32,
+      "def_id": 38,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::T::__anodized_fn_ensures_f3::{closure}<'_0, Self>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
+        "begin_line": 30,
+        "end_line": 30
       },
       "impl_trait_def_id": 9,
       "impl_trait_rust_name": "core::ops::function::FnMut",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 24,
+      "def_id": 30,
       "lean_name": "e01.T.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnTupleU8PairBoolU8",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::T::__anodized_fn_ensures_f3::{impl core::ops::function::Fn<(u8,), (bool, u8)> for e01::T::__anodized_fn_ensures_f3::{closure}<'_0, Self>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 28,
-        "end_line": 28
-      },
-      "impl_trait_def_id": 6,
-      "impl_trait_rust_name": "core::ops::function::Fn",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 29,
-      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::FnOnce<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 31,
-        "end_line": 31
-      },
-      "impl_trait_def_id": 8,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 30,
-      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnMutTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::FnMut<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 31,
-        "end_line": 31
-      },
-      "impl_trait_def_id": 9,
-      "impl_trait_rust_name": "core::ops::function::FnMut",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 23,
-      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::Fn<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 31,
-        "end_line": 31
-      },
-      "impl_trait_def_id": 6,
-      "impl_trait_rust_name": "core::ops::function::Fn",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 45,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 41,
-        "end_line": 41
-      },
-      "impl_trait_def_id": 8,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 46,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 41,
-        "end_line": 41
-      },
-      "impl_trait_def_id": 9,
-      "impl_trait_rust_name": "core::ops::function::FnMut",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 42,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::Fn<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}",
-      "is_local": true,
-      "source": {
-        "file": "e01/src/lib.rs",
-        "begin_line": 41,
-        "end_line": 41
+        "begin_line": 30,
+        "end_line": 30
       },
       "impl_trait_def_id": 6,
       "impl_trait_rust_name": "core::ops::function::Fn",
@@ -1537,14 +1727,14 @@
     },
     {
       "def_id": 35,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8",
+      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}",
+      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::FnOnce<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
+        "begin_line": 32,
+        "end_line": 32
       },
       "impl_trait_def_id": 8,
       "impl_trait_rust_name": "core::ops::function::FnOnce",
@@ -1552,74 +1742,164 @@
     },
     {
       "def_id": 36,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8",
+      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}",
+      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::FnMut<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
+        "begin_line": 32,
+        "end_line": 32
       },
       "impl_trait_def_id": 9,
       "impl_trait_rust_name": "core::ops::function::FnMut",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 26,
-      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnTupleU8PairBoolU8",
+      "def_id": 29,
+      "lean_name": "e01.T.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::Fn<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}",
+      "rust_name": "e01::T::__anodized_fn_requires_f3::{impl core::ops::function::Fn<(), bool> for e01::T::__anodized_fn_requires_f3::{closure}<'_0, Self>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 37
+        "begin_line": 32,
+        "end_line": 32
       },
       "impl_trait_def_id": 6,
       "impl_trait_rust_name": "core::ops::function::Fn",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 33,
-      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
+      "def_id": 51,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::FnOnce<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnOnce<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 40,
-        "end_line": 40
+        "begin_line": 38,
+        "end_line": 38
       },
       "impl_trait_def_id": 8,
       "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 34,
-      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnMutTupleBool",
+      "def_id": 52,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::FnMut<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::FnMut<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 40,
-        "end_line": 40
+        "begin_line": 38,
+        "end_line": 38
       },
       "impl_trait_def_id": 9,
       "impl_trait_rust_name": "core::ops::function::FnMut",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 25,
+      "def_id": 48,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.closure.Insts.CoreOpsFunctionFnTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{impl core::ops::function::Fn<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "impl_trait_def_id": 6,
+      "impl_trait_rust_name": "core::ops::function::Fn",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 41,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnOnceTupleU8PairBoolU8",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::FnOnce<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 36,
+        "end_line": 36
+      },
+      "impl_trait_def_id": 8,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 42,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnMutTupleU8PairBoolU8",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::FnMut<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 36,
+        "end_line": 36
+      },
+      "impl_trait_def_id": 9,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 32,
+      "lean_name": "e01.TU8.__anodized_fn_ensures_f3.closure.Insts.CoreOpsFunctionFnTupleU8PairBoolU8",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{impl core::ops::function::Fn<(u8,), (bool, u8)> for e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 36,
+        "end_line": 36
+      },
+      "impl_trait_def_id": 6,
+      "impl_trait_rust_name": "core::ops::function::Fn",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 39,
+      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::FnOnce<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "impl_trait_def_id": 8,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 40,
+      "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnMutTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::FnMut<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}",
+      "is_local": true,
+      "source": {
+        "file": "e01/src/lib.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "impl_trait_def_id": 9,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 31,
       "lean_name": "e01.TU8.__anodized_fn_requires_f3.closure.Insts.CoreOpsFunctionFnTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{impl core::ops::function::Fn<(), bool> for e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}}",
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 40,
-        "end_line": 40
+        "begin_line": 38,
+        "end_line": 38
       },
       "impl_trait_def_id": 6,
       "impl_trait_rust_name": "core::ops::function::Fn",
@@ -1633,8 +1913,8 @@
       "is_local": true,
       "source": {
         "file": "e01/src/lib.rs",
-        "begin_line": 38,
-        "end_line": 46
+        "begin_line": 37,
+        "end_line": 42
       },
       "impl_trait_def_id": 4,
       "impl_trait_rust_name": "e01::T",

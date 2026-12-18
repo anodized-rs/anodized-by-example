@@ -36,35 +36,44 @@ def __anodized_fn_ensures_f2.closure := Bool
 def __anodized_fn_ensures_f2.closure.closure := Std.U8
 
 /-- [e01::__anodized_fn_ensures_f4::{closure}]
-    Source: 'e01/src/lib.rs', lines 18:0-21:2 -/
+    Source: 'e01/src/lib.rs', lines 18:0-18:54 -/
 def __anodized_fn_ensures_f4.closure := Bool × Std.U8
 
 /-- [e01::__anodized_fn_ensures_f4::{closure}::{closure}]
-    Source: 'e01/src/lib.rs', lines 20:22-20:32 -/
+    Source: 'e01/src/lib.rs', lines 18:42-18:52 -/
 def __anodized_fn_ensures_f4.closure.closure := Std.U8 × Std.U8
 
 /-- [e01::__anodized_fn_requires_f4::{closure}]
-    Source: 'e01/src/lib.rs', lines 19:14-19:19 -/
+    Source: 'e01/src/lib.rs', lines 18:17-18:22 -/
 @[reducible]
 def __anodized_fn_requires_f4.closure := Std.U8
 
+/-- [e01::__anodized_fn_ensures_flip::{closure}]
+    Source: 'e01/src/lib.rs', lines 23:0-23:52 -/
+@[reducible]
+def __anodized_fn_ensures_flip.closure := Bool
+
+/-- [e01::__anodized_fn_ensures_flip::{closure#1}]
+    Source: 'e01/src/lib.rs', lines 23:38-23:50 -/
+def __anodized_fn_ensures_flip.closure_1 := Bool × Bool
+
 /-- [e01::T::__anodized_fn_ensures_f3::{closure}]
-    Source: 'e01/src/lib.rs', lines 28:0-28:7 -/
+    Source: 'e01/src/lib.rs', lines 30:0-30:7 -/
 @[reducible]
 def T.__anodized_fn_ensures_f3.closure (Self : Type _) := Bool
 
 /-- [e01::T::__anodized_fn_ensures_f3::{closure}::{closure}]
-    Source: 'e01/src/lib.rs', lines 32:26-32:36 -/
+    Source: 'e01/src/lib.rs', lines 32:46-32:56 -/
 @[reducible]
 def T.__anodized_fn_ensures_f3.closure.closure (Self : Type _) := Std.U8
 
 /-- [e01::T::__anodized_fn_requires_f3::{closure}]
-    Source: 'e01/src/lib.rs', lines 31:18-31:23 -/
+    Source: 'e01/src/lib.rs', lines 32:21-32:26 -/
 @[reducible]
 def T.__anodized_fn_requires_f3.closure (Self : Type _) := Std.U8
 
 /-- Trait declaration: [e01::T]
-    Source: 'e01/src/lib.rs', lines 29:0-35:1
+    Source: 'e01/src/lib.rs', lines 31:0-34:1
     Visibility: public -/
 structure T (Self : Type _) where
   __anodized_fn_qualifiers_trait_f3 : Result Std.U32
@@ -74,17 +83,17 @@ structure T (Self : Type _) where
   f3 : Std.U8 → Result Std.U8
 
 /-- [e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}]
-    Source: 'e01/src/lib.rs', lines 37:0-37:7 -/
+    Source: 'e01/src/lib.rs', lines 36:0-36:7 -/
 @[reducible]
 def TU8.__anodized_fn_ensures_f3.closure := Bool
 
 /-- [e01::{impl e01::T for u8}::__anodized_fn_ensures_f3::{closure}::{closure}]
-    Source: 'e01/src/lib.rs', lines 41:26-41:36 -/
+    Source: 'e01/src/lib.rs', lines 38:45-38:55 -/
 @[reducible]
 def TU8.__anodized_fn_ensures_f3.closure.closure := Std.U8
 
 /-- [e01::{impl e01::T for u8}::__anodized_fn_requires_f3::{closure}]
-    Source: 'e01/src/lib.rs', lines 40:18-40:22 -/
+    Source: 'e01/src/lib.rs', lines 38:21-38:25 -/
 @[reducible]
 def TU8.__anodized_fn_requires_f3.closure := Unit
 
