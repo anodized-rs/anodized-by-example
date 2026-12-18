@@ -8,8 +8,18 @@ version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "79933632536403ffb0ac407ff5334b1f5568a07b4585c12b285e8fa1a6e58c6a"
 dependencies = [
- "anodized-logic",
- "anodized-macros",
+ "anodized-logic 0.8.0",
+ "anodized-macros 0.8.0",
+]
+
+[[package]]
+name = "anodized"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e69a5a3f90a7b5f979ed1647f6ba1304bcf8e274aeded060011ff0d58472058e"
+dependencies = [
+ "anodized-logic 0.11.0",
+ "anodized-macros 0.11.0",
 ]
 
 [[package]]
@@ -25,13 +35,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "anodized-core"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "99e5d8e60c92566641755c633db7f4e0b6f454d13565dbd3072100877f2ae7f5"
+dependencies = [
+ "bitflags",
+ "proc-macro2",
+ "quote",
+ "syn",
+]
+
+[[package]]
 name = "anodized-logic"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "eec223e8af98e51e947305771f5977c6a125804f5396ad15406ccc11b0082653"
 dependencies = [
- "anodized-macros",
+ "anodized-macros 0.8.0",
  "num-bigint",
+]
+
+[[package]]
+name = "anodized-logic"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ddaf86fbd72ca6cb636895e65550af2a0994242f961c7dc1b1f431ae24da0ab"
+dependencies = [
+ "anodized-macros 0.11.0",
+ "num-bigint",
+ "num-integer",
+ "num-traits",
 ]
 
 [[package]]
@@ -40,7 +74,19 @@ version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6dd17e20e649225fdb73b37f19f5950a869cdba62591bf62794cc6c49af5338e"
 dependencies = [
- "anodized-core",
+ "anodized-core 0.8.0",
+ "proc-macro2",
+ "quote",
+ "syn",
+]
+
+[[package]]
+name = "anodized-macros"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "38db83e3bc2a45d66c191047a7c33f54d41230c48d8f22f66844d69230a2806c"
+dependencies = [
+ "anodized-core 0.11.0",
  "proc-macro2",
  "quote",
  "syn",
@@ -62,21 +108,21 @@ checksum = "b4388bee8683e3d04af747c73422af53102d2bd24d9eadb6cbc100baef4b43f8"
 name = "e01"
 version = "0.1.0"
 dependencies = [
- "anodized",
+ "anodized 0.11.0",
 ]
 
 [[package]]
 name = "e02"
 version = "0.1.0"
 dependencies = [
- "anodized",
+ "anodized 0.8.0",
 ]
 
 [[package]]
 name = "e03"
 version = "0.1.0"
 dependencies = [
- "anodized",
+ "anodized 0.8.0",
 ]
 
 [[package]]
