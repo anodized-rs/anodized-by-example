@@ -22,7 +22,7 @@ set_option maxRecDepth 2048
 namespace e02
 
 /-- [anodized::__::apply_keep]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs', lines 6:0-6:74
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.11.0/src/__.rs', lines 6:0-6:74
     Name pattern: [anodized::__::apply_keep]
     Visibility: public -/
 @[rust_fun "anodized::__::apply_keep"]
@@ -34,7 +34,7 @@ def anodized.__.apply_keep
   coreopsfunctionFnT2TupleUPairInst.call closure value
 
 /-- [anodized::__::eval]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs', lines 14:0-14:44
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.11.0/src/__.rs', lines 14:0-14:44
     Name pattern: [anodized::__::eval]
     Visibility: public -/
 @[rust_fun "anodized::__::eval"]
@@ -45,43 +45,11 @@ def anodized.__.eval
   := do
   coreopsfunctionFnT1TupleTInst.call closure ()
 
-/-- [anodized::__::eval_once]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs', lines 21:0-21:53
-    Name pattern: [anodized::__::eval_once]
-    Visibility: public -/
-@[rust_fun "anodized::__::eval_once"]
-def anodized.__.eval_once
-  {T : Type _} {T1 : Type _} (coreopsfunctionFnOnceT1TupleTInst :
-  core.ops.function.FnOnce T1 Unit T) (closure : T1) :
-  Result T
-  := do
-  coreopsfunctionFnOnceT1TupleTInst.call_once closure ()
-
-/-- [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(), core::option::Option<usize>> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0>}::call_once]:
-    Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
-def
-  __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsize.call_once
-  (c : __anodized_fn_ensures_bin_search.closure) (_ : Unit) :
-  Result (Option Std.Usize)
-  := do
-  ok c
-
-/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(), core::option::Option<usize>> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0>}]
-    Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
-@[reducible]
-def
-  __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsize
-  : core.ops.function.FnOnce __anodized_fn_ensures_bin_search.closure Unit
-  (Option Std.Usize) := {
-  call_once :=
-    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsize.call_once
-}
-
-/-- [e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::Fn<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
+/-- [e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::Fn<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}::call]:
     Source: 'e02/src/lib.rs', lines 9:22-12:5 -/
 def
-  __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
-  (c : __anodized_fn_ensures_bin_search.closure_1.closure) (_ : Unit) :
+  __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
+  (c : __anodized_fn_ensures_bin_search.closure.closure) (_ : Unit) :
   Result Bool
   := do
   let (o, s, i) := c
@@ -96,143 +64,146 @@ def
          ok (i2 = i)
     else ok false
 
-/-- [e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
+/-- [e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}::call_mut]:
     Source: 'e02/src/lib.rs', lines 9:22-12:5 -/
 def
-  __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
-  (state : __anodized_fn_ensures_bin_search.closure_1.closure) (_ : Unit) :
-  Result (Bool × __anodized_fn_ensures_bin_search.closure_1.closure)
+  __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+  (state : __anodized_fn_ensures_bin_search.closure.closure) (_ : Unit) :
+  Result (Bool × __anodized_fn_ensures_bin_search.closure.closure)
   := do
   let b ←
-    __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
+    __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
       state ()
   ok (b, state)
 
-/-- [e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
+/-- [e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}::call_once]:
     Source: 'e02/src/lib.rs', lines 9:22-12:5 -/
 def
-  __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
-  (c : __anodized_fn_ensures_bin_search.closure_1.closure) (_ : Unit) :
+  __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+  (c : __anodized_fn_ensures_bin_search.closure.closure) (_ : Unit) :
   Result Bool
   := do
   let (b, _) ←
-    __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+    __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
       c ()
   ok b
 
-/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}]
     Source: 'e02/src/lib.rs', lines 9:22-12:5 -/
 @[reducible]
 def
-  __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
-  : core.ops.function.FnOnce __anodized_fn_ensures_bin_search.closure_1.closure
+  __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+  : core.ops.function.FnOnce __anodized_fn_ensures_bin_search.closure.closure
   Unit Bool := {
   call_once :=
-    __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+    __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
 }
 
-/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}]
     Source: 'e02/src/lib.rs', lines 9:22-12:5 -/
 @[reducible]
 def
-  __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
-  : core.ops.function.FnMut __anodized_fn_ensures_bin_search.closure_1.closure
+  __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool
+  : core.ops.function.FnMut __anodized_fn_ensures_bin_search.closure.closure
   Unit Bool := {
   FnOnceInst :=
-    __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+    __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool
   call_mut :=
-    __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+    __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
 }
 
-/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::Fn<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::Fn<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}]
     Source: 'e02/src/lib.rs', lines 9:22-12:5 -/
 @[reducible]
 def
-  __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
-  : core.ops.function.Fn __anodized_fn_ensures_bin_search.closure_1.closure
-  Unit Bool := {
+  __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool
+  : core.ops.function.Fn __anodized_fn_ensures_bin_search.closure.closure Unit
+  Bool := {
   FnMutInst :=
-    __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
+    __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool
   call :=
-    __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
+    __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
 }
 
-/-- [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::Fn<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}::call]:
+/-- [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::Fn<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}::call]:
     Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
 def
-  __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call
-  (c : __anodized_fn_ensures_bin_search.closure_1)
+  __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call
+  (c : __anodized_fn_ensures_bin_search.closure)
   (tupled_args : Option Std.Usize) :
   Result (Bool × (Option Std.Usize))
   := do
   let (b, s, i) := c
-  let b1 ←
-    anodized.__.eval
-      __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
-      (tupled_args, s, i)
-  ok (b && b1, tupled_args)
+  if b
+  then
+    let b1 ←
+      anodized.__.eval
+        __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool
+        (tupled_args, s, i)
+    ok (b1, tupled_args)
+  else ok (false, tupled_args)
 
-/-- [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnMut<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}::call_mut]:
+/-- [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnMut<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}::call_mut]:
     Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
 def
-  __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize.call_mut
-  (state : __anodized_fn_ensures_bin_search.closure_1)
-  (args : Option Std.Usize) :
+  __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize.call_mut
+  (state : __anodized_fn_ensures_bin_search.closure) (args : Option Std.Usize)
+  :
   Result ((Bool × (Option Std.Usize)) ×
-    __anodized_fn_ensures_bin_search.closure_1)
+    __anodized_fn_ensures_bin_search.closure)
   := do
   let p ←
-    __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call
+    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call
       state args
   ok (p, state)
 
-/-- [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}::call_once]:
+/-- [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}::call_once]:
     Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
 def
-  __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize.call_once
-  (c : __anodized_fn_ensures_bin_search.closure_1) (o : Option Std.Usize) :
+  __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize.call_once
+  (c : __anodized_fn_ensures_bin_search.closure) (o : Option Std.Usize) :
   Result (Bool × (Option Std.Usize))
   := do
   let (p, _) ←
-    __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize.call_mut
+    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize.call_mut
       c o
   ok p
 
-/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}]
     Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize
-  : core.ops.function.FnOnce __anodized_fn_ensures_bin_search.closure_1 (Option
+  __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize
+  : core.ops.function.FnOnce __anodized_fn_ensures_bin_search.closure (Option
   Std.Usize) (Bool × (Option Std.Usize)) := {
   call_once :=
-    __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize.call_once
+    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize.call_once
 }
 
-/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnMut<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnMut<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}]
     Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize
-  : core.ops.function.FnMut __anodized_fn_ensures_bin_search.closure_1 (Option
+  __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize
+  : core.ops.function.FnMut __anodized_fn_ensures_bin_search.closure (Option
   Std.Usize) (Bool × (Option Std.Usize)) := {
   FnOnceInst :=
-    __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize
+    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize
   call_mut :=
-    __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize.call_mut
+    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize.call_mut
 }
 
-/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::Fn<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::Fn<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}]
     Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize
-  : core.ops.function.Fn __anodized_fn_ensures_bin_search.closure_1 (Option
+  __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize
+  : core.ops.function.Fn __anodized_fn_ensures_bin_search.closure (Option
   Std.Usize) (Bool × (Option Std.Usize)) := {
   FnMutInst :=
-    __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize
+    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize
   call :=
-    __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call
+    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call
 }
 
 /-- [e02::slice_is_sorted]: loop body 0:
@@ -346,27 +317,22 @@ def __anodized_fn_requires_bin_search.closure.Insts.CoreOpsFunctionFnTupleBool
     Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
 def __anodized_fn_requires_bin_search
   (seq : Slice Std.I32) (value : Std.I32) : Result Bool := do
-  let b ←
-    anodized.__.eval
-      __anodized_fn_requires_bin_search.closure.Insts.CoreOpsFunctionFnTupleBool
-      seq
-  ok (true && b)
+  anodized.__.eval
+    __anodized_fn_requires_bin_search.closure.Insts.CoreOpsFunctionFnTupleBool
+    seq
 
 /-- [e02::__anodized_fn_ensures_bin_search]:
     Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
 def __anodized_fn_ensures_bin_search
   (seq : Slice Std.I32) (value : Std.I32)
+  (__anodized_inputs : ((Slice Std.I32) × Std.I32))
   (__anodized_output : Option Std.Usize) :
   Result Bool
   := do
-  let __anodized_output1 ←
-    anodized.__.eval_once
-      __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsize
-      __anodized_output
   let (__anodized_post, _) ←
     anodized.__.apply_keep
-      __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize
-      (true, seq, value) __anodized_output1
+      __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize
+      (true, seq, value) __anodized_output
   ok __anodized_post
 
 /-- [e02::bin_search::{impl core::ops::function::Fn<(), bool> for e02::bin_search::{closure}}::call]:

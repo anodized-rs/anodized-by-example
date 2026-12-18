@@ -22,12 +22,7 @@ namespace e02
 
 /-- [e02::__anodized_fn_ensures_bin_search::{closure}]
     Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
-@[reducible]
-def __anodized_fn_ensures_bin_search.closure := Option Std.Usize
-
-/-- [e02::__anodized_fn_ensures_bin_search::{closure#1}]
-    Source: 'e02/src/lib.rs', lines 6:0-13:2 -/
-def __anodized_fn_ensures_bin_search.closure_1 :=
+def __anodized_fn_ensures_bin_search.closure :=
   Bool × Slice Std.I32 × Std.I32
 
 /-- [e02::bin_search::{closure}]
@@ -40,9 +35,9 @@ def bin_search.closure := Unit
 @[reducible]
 def bin_search.closure_1 := Unit
 
-/-- [e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}]
+/-- [e02::__anodized_fn_ensures_bin_search::{closure}::{closure}]
     Source: 'e02/src/lib.rs', lines 9:22-12:5 -/
-def __anodized_fn_ensures_bin_search.closure_1.closure :=
+def __anodized_fn_ensures_bin_search.closure.closure :=
   Option Std.Usize × Slice Std.I32 × Std.I32
 
 /-- [e02::__anodized_fn_requires_bin_search::{closure}]
