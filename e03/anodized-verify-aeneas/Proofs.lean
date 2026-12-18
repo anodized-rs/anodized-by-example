@@ -101,17 +101,16 @@ theorem decode_windows (bytes : Array U8 32#usize) :
   norm_num [byteValue, Finset.sum_range_succ]
   scalar_tac
 
-attribute [step_simps] e03.anodized.__.eval e03.anodized.__.eval_once
-  e03.anodized.__.apply_keep
+attribute [step_simps] e03.anodized.__.eval e03.anodized.__.apply_keep
   __anodized_fn_ensures_load8_at
-  __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64.call_once
-  __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call
-  __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
+  __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call
+  __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
 
 theorem fn_pre_implies_post_load8_at :
     ∀ (input : Aeneas.Std.Slice Std.U8) (i : Std.Usize),
       __anodized_fn_requires_load8_at input i = ok true →
-        load8_at input i ⦃ result => __anodized_fn_ensures_load8_at input i result = ok true ⦄ := by
+        load8_at input i ⦃ result =>
+          __anodized_fn_ensures_load8_at input i (input, i) result = ok true ⦄ := by
   intro input i pre
   have hi : i.val + 7 < input.length := by
     simp only [__anodized_fn_requires_load8_at, e03.anodized.__.eval,
@@ -124,6 +123,7 @@ theorem fn_pre_implies_post_load8_at :
       simp [Nat.not_lt.mpr hb] at pre
   step with (load8_at_spec input i hi)
   rw [eq_ok_iff]
+  simp only [step_simps, ite_true]
   step*
 
 def limbValue (limbs : List Std.U64) : Nat :=
@@ -183,31 +183,34 @@ private theorem from_bytes_correct (bytes : Array Std.U8 32#usize) :
     rcases hjcases with h | h | h | h | h <;> subst j <;> simp_all <;> omega
 
 attribute [step_simps] __anodized_fn_ensures_from_bytes
-  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
+  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
+  __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
   __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
   __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
-  __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
-  __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
 
 /-- Both extracted postconditions hold: decoding preserves the low 255 bits and
 every output limb fits in 51 bits. -/
 theorem fn_pre_implies_post_from_bytes :
     ∀ (bytes : Array Std.U8 32#usize),
       __anodized_fn_requires_from_bytes bytes = ok true →
-        from_bytes bytes ⦃ result => __anodized_fn_ensures_from_bytes bytes result = ok true ⦄ := by
+        from_bytes bytes ⦃ result =>
+          __anodized_fn_ensures_from_bytes bytes bytes result = ok true ⦄ := by
   intro bytes _
   apply Std.WP.spec_mono (from_bytes_correct bytes)
   intro fe ⟨hvalue, hbounded⟩
   rw [eq_ok_iff]
+  simp only [step_simps, ite_true]
   step with (fe51_as_nat_spec fe) as ⟨v, hv⟩
   step with (u8_32_as_nat_spec bytes) as ⟨n, hn⟩
   step with (pow2_spec 255#usize) as ⟨divisor, hdivisor⟩
   step with (int_rem_int_step n divisor (by rw [hdivisor]; norm_num)) as ⟨r, hr⟩
   step with (int_eq_int_step v r) as ⟨eq, heq⟩
-  step with (fe51_limbs_bounded_spec fe hbounded) as ⟨b, hb⟩
   have hcast : (limbValue fe.limbs.val : Int) =
       Int.tmod (byteValue bytes.val 0 32 : Int) ((2 : Int) ^ 255) := by
     rw [hvalue]
     exact Int.ofNat_tmod (byteValue bytes.val 0 32) (2 ^ 255)
-  simp only [hb, heq, hr, hv, hn, hdivisor]
-  simp only [hcast, decide_true, Bool.and_true]
+  have heq_true : eq = true := by
+    simp only [heq, hr, hv, hn, hdivisor, hcast, decide_true]
+  simp only [heq_true, ↓reduceIte]
+  step with (fe51_limbs_bounded_spec fe hbounded) as ⟨b, hb⟩
+  exact hb
