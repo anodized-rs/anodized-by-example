@@ -1,4 +1,4 @@
-import IntExternal
+import AnodizedModel
 import Arithmetic.Scalar.Model
 
 open Aeneas Std Result
