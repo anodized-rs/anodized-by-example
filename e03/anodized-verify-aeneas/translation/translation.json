@@ -4,15 +4,15 @@
   "crate": "e03",
   "functions": [
     {
-      "def_id": 231,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq",
+      "def_id": 56,
+      "lean_name": "anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand.as_int",
       "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::cmp::PartialEq<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::eq",
+      "rust_name": "anodized_logic::arithmetic::int_compat::{impl anodized_logic::arithmetic::IntOperand for anodized_logic::arithmetic::int}::as_int",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs",
-        "begin_line": 4,
-        "end_line": 4
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs",
+        "begin_line": 7,
+        "end_line": 7
       },
       "is_opaque": true,
       "can_fail": true,
@@ -21,15 +21,15 @@
       "reducible": false
     },
     {
-      "def_id": 46,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from",
+      "def_id": 171,
+      "lean_name": "I32.Insts.Anodized_logicArithmeticIntOperand.as_int",
       "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::convert::From<i32> for anodized_logic::arithmetic::int}::from",
+      "rust_name": "anodized_logic::arithmetic::int_compat::{impl anodized_logic::arithmetic::IntOperand for i32}::as_int",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs",
-        "begin_line": 15,
-        "end_line": 15
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs",
+        "begin_line": 75,
+        "end_line": 77
       },
       "is_opaque": true,
       "can_fail": true,
@@ -38,32 +38,32 @@
       "reducible": false
     },
     {
-      "def_id": 50,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssignI32.mul_assign",
-      "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::ops::arith::MulAssign<i32> for anodized_logic::arithmetic::int}::mul_assign",
-      "is_local": false,
-      "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs",
-        "begin_line": 15,
-        "end_line": 15
-      },
-      "is_opaque": true,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 39,
+      "def_id": 38,
       "lean_name": "anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from",
       "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::convert::From<u8> for anodized_logic::arithmetic::int}::from",
+      "rust_name": "anodized_logic::arithmetic::int_compat::{impl core::convert::From<u8> for anodized_logic::arithmetic::int}::from",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs",
-        "begin_line": 20,
-        "end_line": 20
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs",
+        "begin_line": 75,
+        "end_line": 77
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 44,
+      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "anodized_logic::arithmetic::int_compat::{impl core::convert::From<u64> for anodized_logic::arithmetic::int}::from",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs",
+        "begin_line": 75,
+        "end_line": 77
       },
       "is_opaque": true,
       "can_fail": true,
@@ -73,12 +73,80 @@
     },
     {
       "def_id": 45,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from",
+      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from",
       "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::convert::From<u64> for anodized_logic::arithmetic::int}::from",
+      "rust_name": "anodized_logic::arithmetic::int_compat::{impl core::convert::From<i32> for anodized_logic::arithmetic::int}::from",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs",
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs",
+        "begin_line": 75,
+        "end_line": 77
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 41,
+      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "anodized_logic::arithmetic::int_ops::{impl core::ops::arith::Add<R, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::add",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_ops.rs",
+        "begin_line": 19,
+        "end_line": 19
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 40,
+      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "anodized_logic::arithmetic::int_ops::{impl core::ops::arith::Mul<R, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::mul",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_ops.rs",
+        "begin_line": 21,
+        "end_line": 21
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 49,
+      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssign.mul_assign",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "anodized_logic::arithmetic::int_ops::{impl core::ops::arith::MulAssign<R> for anodized_logic::arithmetic::int}::mul_assign",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_ops.rs",
+        "begin_line": 21,
+        "end_line": 21
+      },
+      "is_opaque": true,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 234,
+      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreOpsArithRemRint.rem",
+      "lean_file": "translation/FunsExternal.lean",
+      "rust_name": "anodized_logic::arithmetic::int_ops::{impl core::ops::arith::Rem<R, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::rem",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_ops.rs",
         "begin_line": 23,
         "end_line": 23
       },
@@ -89,15 +157,15 @@
       "reducible": false
     },
     {
-      "def_id": 42,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add",
+      "def_id": 235,
+      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq",
       "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::ops::arith::Add<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::add",
+      "rust_name": "anodized_logic::arithmetic::{impl core::cmp::PartialEq<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::eq",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs",
-        "begin_line": 31,
-        "end_line": 31
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs",
+        "begin_line": 38,
+        "end_line": 38
       },
       "is_opaque": true,
       "can_fail": true,
@@ -106,47 +174,13 @@
       "reducible": false
     },
     {
-      "def_id": 41,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul",
-      "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::ops::arith::Mul<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::mul",
-      "is_local": false,
-      "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs",
-        "begin_line": 49,
-        "end_line": 49
-      },
-      "is_opaque": true,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 230,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem",
-      "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::ops::arith::Rem<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::rem",
-      "is_local": false,
-      "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs",
-        "begin_line": 67,
-        "end_line": 67
-      },
-      "is_opaque": true,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 35,
+      "def_id": 34,
       "lean_name": "e03.anodized.__.apply_keep",
       "lean_file": "translation/Funs.lean",
       "rust_name": "anodized::__::apply_keep",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs",
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.11.0/src/__.rs",
         "begin_line": 6,
         "end_line": 6
       },
@@ -157,32 +191,15 @@
       "reducible": false
     },
     {
-      "def_id": 37,
+      "def_id": 36,
       "lean_name": "e03.anodized.__.eval",
       "lean_file": "translation/Funs.lean",
       "rust_name": "anodized::__::eval",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs",
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.11.0/src/__.rs",
         "begin_line": 14,
         "end_line": 14
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 34,
-      "lean_name": "e03.anodized.__.eval_once",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "anodized::__::eval_once",
-      "is_local": false,
-      "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs",
-        "begin_line": 21,
-        "end_line": 21
       },
       "is_opaque": false,
       "can_fail": true,
@@ -200,23 +217,6 @@
         "file": "e03/src/lib.rs",
         "begin_line": 21,
         "end_line": 21
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 51,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(), e03::FieldElement51> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0>}::call_once",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 44
       },
       "is_opaque": false,
       "can_fail": true,
@@ -369,10 +369,10 @@
       "reducible": false
     },
     {
-      "def_id": 223,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call",
+      "def_id": 226,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}::call",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -386,10 +386,10 @@
       "reducible": false
     },
     {
-      "def_id": 233,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
+      "def_id": 237,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call_mut",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}::call_mut",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -403,10 +403,10 @@
       "reducible": false
     },
     {
-      "def_id": 232,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
+      "def_id": 236,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call_once",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}::call_once",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -420,27 +420,10 @@
       "reducible": false
     },
     {
-      "def_id": 52,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call",
+      "def_id": 50,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 44
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 178,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call_mut",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}::call",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -455,9 +438,26 @@
     },
     {
       "def_id": 177,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once",
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call_once",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}::call_mut",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 37,
+        "end_line": 44
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 176,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}::call_once",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -526,10 +526,10 @@
       "reducible": false
     },
     {
-      "def_id": 224,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call",
+      "def_id": 227,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}::call",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -543,10 +543,10 @@
       "reducible": false
     },
     {
-      "def_id": 235,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
+      "def_id": 239,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call_mut",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}::call_mut",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -560,10 +560,10 @@
       "reducible": false
     },
     {
-      "def_id": 234,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
+      "def_id": 238,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call_once",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}::call_once",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -577,27 +577,10 @@
       "reducible": false
     },
     {
-      "def_id": 53,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call",
+      "def_id": 51,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 44
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 180,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call_mut",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}::call",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -612,9 +595,26 @@
     },
     {
       "def_id": 179,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once",
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call_once",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}::call_mut",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 37,
+        "end_line": 44
+      },
+      "is_opaque": false,
+      "can_fail": true,
+      "can_diverge": false,
+      "is_rec": false,
+      "reducible": false
+    },
+    {
+      "def_id": 178,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}::call_once",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -679,10 +679,10 @@
       "reducible": false
     },
     {
-      "def_id": 225,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call",
+      "def_id": 228,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}::call",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}::call",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -696,10 +696,10 @@
       "reducible": false
     },
     {
-      "def_id": 237,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
+      "def_id": 241,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}::call_mut",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -713,10 +713,10 @@
       "reducible": false
     },
     {
-      "def_id": 236,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
+      "def_id": 240,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}::call_once",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -730,27 +730,10 @@
       "reducible": false
     },
     {
-      "def_id": 57,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call",
+      "def_id": 54,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}::call",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 63,
-        "end_line": 66
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 185,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64.call_mut",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}::call_mut",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}::call",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -765,9 +748,9 @@
     },
     {
       "def_id": 184,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64.call_once",
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}::call_once",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}::call_mut",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -781,10 +764,10 @@
       "reducible": false
     },
     {
-      "def_id": 56,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64.call_once",
+      "def_id": 183,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64.call_once",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(), u64> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0>}::call_once",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}::call_once",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -815,7 +798,7 @@
       "reducible": false
     },
     {
-      "def_id": 55,
+      "def_id": 53,
       "lean_name": "e03.__anodized_fn_requires_load8_at.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e03::__anodized_fn_requires_load8_at::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_requires_load8_at::{closure}<'_0, '_1>}::call",
@@ -832,7 +815,7 @@
       "reducible": false
     },
     {
-      "def_id": 183,
+      "def_id": 182,
       "lean_name": "e03.__anodized_fn_requires_load8_at.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e03::__anodized_fn_requires_load8_at::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_requires_load8_at::{closure}<'_0, '_1>}::call_mut",
@@ -849,7 +832,7 @@
       "reducible": false
     },
     {
-      "def_id": 182,
+      "def_id": 181,
       "lean_name": "e03.__anodized_fn_requires_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e03::__anodized_fn_requires_load8_at::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_requires_load8_at::{closure}<'_0, '_1>}::call_once",
@@ -919,15 +902,27 @@
   ],
   "types": [
     {
-      "def_id": 13,
+      "def_id": 11,
       "lean_name": "anodized_logic.arithmetic.int",
       "lean_file": "translation/TypesExternal.lean",
       "rust_name": "anodized_logic::arithmetic::int",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.8.0/src/arithmetic.rs",
-        "begin_line": 6,
-        "end_line": 6
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs",
+        "begin_line": 40,
+        "end_line": 40
+      }
+    },
+    {
+      "def_id": 17,
+      "lean_name": "e03.alloc.borrow.Cow",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "alloc::borrow::Cow",
+      "is_local": false,
+      "source": {
+        "file": "/rustc/library/alloc/src/borrow.rs",
+        "begin_line": 169,
+        "end_line": 169
       }
     },
     {
@@ -967,22 +962,10 @@
       }
     },
     {
-      "def_id": 9,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2",
+      "def_id": 52,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.closure",
       "lean_file": "translation/Types.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#2}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 44
-      }
-    },
-    {
-      "def_id": 53,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure",
-      "lean_file": "translation/Types.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -992,9 +975,9 @@
     },
     {
       "def_id": 55,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.closure",
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure",
       "lean_file": "translation/Types.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -1004,9 +987,9 @@
     },
     {
       "def_id": 56,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.closure",
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.closure",
       "lean_file": "translation/Types.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure}::{closure}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -1015,19 +998,7 @@
       }
     },
     {
-      "def_id": 12,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1",
-      "lean_file": "translation/Types.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure#1}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 63,
-        "end_line": 66
-      }
-    },
-    {
-      "def_id": 11,
+      "def_id": 10,
       "lean_name": "e03.__anodized_fn_ensures_load8_at.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure}",
@@ -1039,7 +1010,7 @@
       }
     },
     {
-      "def_id": 10,
+      "def_id": 9,
       "lean_name": "e03.__anodized_fn_requires_load8_at.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e03::__anodized_fn_requires_load8_at::{closure}",
@@ -1092,8 +1063,51 @@
       "can_fail": false
     }
   ],
-  "trait_decls": [],
+  "trait_decls": [
+    {
+      "def_id": 8,
+      "lean_name": "e03.anodized_logic.arithmetic.IntOperand",
+      "lean_file": "translation/Types.lean",
+      "rust_name": "anodized_logic::arithmetic::IntOperand",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs",
+        "begin_line": 51,
+        "end_line": 51
+      }
+    }
+  ],
   "trait_impls": [
+    {
+      "def_id": 21,
+      "lean_name": "e03.anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "anodized_logic::arithmetic::int_compat::{impl anodized_logic::arithmetic::IntOperand for anodized_logic::arithmetic::int}",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs",
+        "begin_line": 6,
+        "end_line": 6
+      },
+      "impl_trait_def_id": 8,
+      "impl_trait_rust_name": "anodized_logic::arithmetic::IntOperand",
+      "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 32,
+      "lean_name": "e03.I32.Insts.Anodized_logicArithmeticIntOperand",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "anodized_logic::arithmetic::int_compat::{impl anodized_logic::arithmetic::IntOperand for i32}",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs",
+        "begin_line": 75,
+        "end_line": 77
+      },
+      "impl_trait_def_id": 8,
+      "impl_trait_rust_name": "anodized_logic::arithmetic::IntOperand",
+      "impl_trait_is_builtin": false
+    },
     {
       "def_id": 8,
       "lean_name": "e03.FieldElement51.Insts.CoreCloneClone",
@@ -1125,40 +1139,10 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 10,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51",
+      "def_id": 57,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(), e03::FieldElement51> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 44
-      },
-      "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 54,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 40,
-        "end_line": 40
-      },
-      "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 55,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -1166,44 +1150,44 @@
         "end_line": 40
       },
       "impl_trait_def_id": 11,
-      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 49,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool",
+      "def_id": 58,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
         "begin_line": 40,
         "end_line": 40
       },
-      "impl_trait_def_id": 8,
+      "impl_trait_def_id": 12,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 51,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 40,
+        "end_line": 40
+      },
+      "impl_trait_def_id": 7,
       "impl_trait_rust_name": "core::ops::function::Fn",
       "impl_trait_is_builtin": true
     },
     {
       "def_id": 36,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51",
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 44
-      },
-      "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 37,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -1211,6 +1195,111 @@
         "end_line": 44
       },
       "impl_trait_def_id": 11,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 37,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 37,
+        "end_line": 44
+      },
+      "impl_trait_def_id": 12,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 10,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 37,
+        "end_line": 44
+      },
+      "impl_trait_def_id": 7,
+      "impl_trait_rust_name": "core::ops::function::Fn",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 59,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 42,
+        "end_line": 42
+      },
+      "impl_trait_def_id": 11,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 60,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 42,
+        "end_line": 42
+      },
+      "impl_trait_def_id": 12,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 52,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 42,
+        "end_line": 42
+      },
+      "impl_trait_def_id": 7,
+      "impl_trait_rust_name": "core::ops::function::Fn",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 38,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 37,
+        "end_line": 44
+      },
+      "impl_trait_def_id": 11,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 39,
+      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 37,
+        "end_line": 44
+      },
+      "impl_trait_def_id": 12,
       "impl_trait_rust_name": "core::ops::function::FnMut",
       "impl_trait_is_builtin": true
     },
@@ -1218,67 +1307,7 @@
       "def_id": 11,
       "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 44
-      },
-      "impl_trait_def_id": 8,
-      "impl_trait_rust_name": "core::ops::function::Fn",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 56,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 42,
-        "end_line": 42
-      },
-      "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 57,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 42,
-        "end_line": 42
-      },
-      "impl_trait_def_id": 11,
-      "impl_trait_rust_name": "core::ops::function::FnMut",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 50,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 42,
-        "end_line": 42
-      },
-      "impl_trait_def_id": 8,
-      "impl_trait_rust_name": "core::ops::function::Fn",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 38,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}",
+      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -1286,44 +1315,44 @@
         "end_line": 44
       },
       "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 39,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 44
-      },
-      "impl_trait_def_id": 11,
-      "impl_trait_rust_name": "core::ops::function::FnMut",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 12,
-      "lean_name": "e03.__anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 37,
-        "end_line": 44
-      },
-      "impl_trait_def_id": 8,
       "impl_trait_rust_name": "core::ops::function::Fn",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 58,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
+      "def_id": 61,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 65,
+        "end_line": 65
+      },
+      "impl_trait_def_id": 11,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 62,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}",
+      "is_local": true,
+      "source": {
+        "file": "e03/src/lib.rs",
+        "begin_line": 65,
+        "end_line": 65
+      },
+      "impl_trait_def_id": 12,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 53,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnTupleBool",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -1331,59 +1360,14 @@
         "end_line": 65
       },
       "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 59,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 65,
-        "end_line": 65
-      },
-      "impl_trait_def_id": 11,
-      "impl_trait_rust_name": "core::ops::function::FnMut",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 51,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 65,
-        "end_line": 65
-      },
-      "impl_trait_def_id": 8,
       "impl_trait_rust_name": "core::ops::function::Fn",
       "impl_trait_is_builtin": true
     },
     {
       "def_id": 42,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64",
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}",
-      "is_local": true,
-      "source": {
-        "file": "e03/src/lib.rs",
-        "begin_line": 63,
-        "end_line": 66
-      },
-      "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 43,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -1391,29 +1375,29 @@
         "end_line": 66
       },
       "impl_trait_def_id": 11,
-      "impl_trait_rust_name": "core::ops::function::FnMut",
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 16,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64",
+      "def_id": 43,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
         "begin_line": 63,
         "end_line": 66
       },
-      "impl_trait_def_id": 8,
-      "impl_trait_rust_name": "core::ops::function::Fn",
+      "impl_trait_def_id": 12,
+      "impl_trait_rust_name": "core::ops::function::FnMut",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 15,
-      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64",
+      "def_id": 14,
+      "lean_name": "e03.__anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnTupleU64PairBoolU64",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(), u64> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0>}",
+      "rust_name": "e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}",
       "is_local": true,
       "source": {
         "file": "e03/src/lib.rs",
@@ -1421,7 +1405,7 @@
         "end_line": 66
       },
       "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
+      "impl_trait_rust_name": "core::ops::function::Fn",
       "impl_trait_is_builtin": true
     },
     {
@@ -1435,7 +1419,7 @@
         "begin_line": 64,
         "end_line": 64
       },
-      "impl_trait_def_id": 7,
+      "impl_trait_def_id": 11,
       "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
@@ -1450,12 +1434,12 @@
         "begin_line": 64,
         "end_line": 64
       },
-      "impl_trait_def_id": 11,
+      "impl_trait_def_id": 12,
       "impl_trait_rust_name": "core::ops::function::FnMut",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 14,
+      "def_id": 13,
       "lean_name": "e03.__anodized_fn_requires_load8_at.closure.Insts.CoreOpsFunctionFnTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e03::__anodized_fn_requires_load8_at::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_requires_load8_at::{closure}<'_0, '_1>}",
@@ -1465,7 +1449,7 @@
         "begin_line": 64,
         "end_line": 64
       },
-      "impl_trait_def_id": 8,
+      "impl_trait_def_id": 7,
       "impl_trait_rust_name": "core::ops::function::Fn",
       "impl_trait_is_builtin": true
     }
