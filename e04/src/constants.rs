@@ -12,12 +12,11 @@
 //! Constants for scalar arithmetic modulo the base point order.
 
 use super::scalar::Scalar52;
-use crate::model::pow2;
 use anodized::arithmetic::int;
 
 /// The scalar order represented by [`L`], as an unbounded integer for specs.
 pub fn l() -> int {
-    pow2(252) + int::from(27742317777372353535851937790883648493u128)
+    int::from(2).pow(252_u32) + int::from(27742317777372353535851937790883648493_u128)
 }
 
 /// `L` is the order of base point, i.e. 2^252 + 27742317777372353535851937790883648493

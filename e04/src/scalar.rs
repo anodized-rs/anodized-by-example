@@ -97,15 +97,15 @@ impl Scalar52 {
     )]
     #[rustfmt::skip] // keep alignment of s[*] calculations
     pub fn from_bytes(bytes: &[u8; 32]) -> Scalar52 {
-        let mut words = [0u64; 4];
+        let mut words = [0_u64; 4];
         for i in 0..4 {
             for j in 0..8 {
                 words[i] |= (bytes[(i * 8) + j] as u64) << (j * 8);
             }
         }
 
-        let mask = (1u64 << 52) - 1;
-        let top_mask = (1u64 << 48) - 1;
+        let mask = (1_u64 << 52) - 1;
+        let top_mask = (1_u64 << 48) - 1;
         let mut s = Scalar52::ZERO;
 
         s[0] =   words[0]                            & mask;
@@ -126,14 +126,14 @@ impl Scalar52 {
     )]
     #[rustfmt::skip] // keep alignment of lo[*] and hi[*] calculations
     pub fn from_bytes_wide(bytes: &[u8; 64]) -> Scalar52 {
-        let mut words = [0u64; 8];
+        let mut words = [0_u64; 8];
         for i in 0..8 {
             for j in 0..8 {
                 words[i] |= (bytes[(i * 8) + j] as u64) << (j * 8);
             }
         }
 
-        let mask = (1u64 << 52) - 1;
+        let mask = (1_u64 << 52) - 1;
         let mut lo = Scalar52::ZERO;
         let mut hi = Scalar52::ZERO;
 
@@ -159,13 +159,13 @@ impl Scalar52 {
     #[spec(
         requires: [
             limbs_lt(&self, 52),
-            value(&self) < model::pow2(256),
+            value(&self) < int::from(2).pow(256_u32),
         ],
         ensures: |r| model::bytes(&r) == value(&self),
     )]
     #[rustfmt::skip] // keep alignment of s[*] calculations
     pub fn to_bytes(self) -> [u8; 32] {
-        let mut s = [0u8; 32];
+        let mut s = [0_u8; 32];
 
         s[ 0] =  (self.0[ 0] >>  0)                      as u8;
         s[ 1] =  (self.0[ 0] >>  8)                      as u8;
@@ -218,7 +218,7 @@ impl Scalar52 {
     )]
     pub fn add(a: &Scalar52, b: &Scalar52) -> Scalar52 {
         let mut sum = Scalar52::ZERO;
-        let mask = (1u64 << 52) - 1;
+        let mask = (1_u64 << 52) - 1;
 
         // a + b
         let mut carry: u64 = 0;
@@ -247,7 +247,7 @@ impl Scalar52 {
     )]
     pub fn sub(a: &Scalar52, b: &Scalar52) -> Scalar52 {
         let mut difference = Scalar52::ZERO;
-        let mask = (1u64 << 52) - 1;
+        let mask = (1_u64 << 52) - 1;
 
         // a - b
         let mut borrow: u64 = 0;
@@ -297,7 +297,7 @@ impl Scalar52 {
 fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
     let mut r = a;
     let mut carry: u64 = 0;
-    let mask = (1u64 << 52) - 1;
+    let mask = (1_u64 << 52) - 1;
 
     for i in 0..5 {
         let addend = u64::conditional_select(&0, &constants::L[i], condition);
@@ -345,7 +345,7 @@ impl Scalar52 {
     )]
     #[rustfmt::skip] // keep alignment of z[*] calculations
     pub (crate) fn mul_internal(a: &Scalar52, b: &Scalar52) -> [u128; 9] {
-        let mut z = [0u128; 9];
+        let mut z = [0_u128; 9];
 
         z[0] = m(a[0], b[0]);
         z[1] = m(a[0], b[1]) + m(a[1], b[0]);
@@ -409,28 +409,28 @@ impl Scalar52 {
 
         #[inline(always)]
         #[spec(
-            requires: int::from(sum) + model::pow2(104) <= model::pow2(128),
+            requires: int::from(sum) + int::from(2).pow(104_u32) <= int::from(2).pow(128_u32),
             ensures: |(carry, adjustment)| [
                 int::from(adjustment)
-                    == int::from(sum) * int::from(constants::LFACTOR) % model::pow2(52),
-                int::from(carry) * model::pow2(52)
+                    == int::from(sum) * int::from(constants::LFACTOR) % int::from(2).pow(52_u32),
+                int::from(carry) * int::from(2).pow(52_u32)
                     == int::from(sum) + int::from(adjustment) * int::from(constants::L.0[0]),
             ],
         )]
         fn part1(sum: u128) -> (u128, u64) {
-            let p = (sum as u64).wrapping_mul(constants::LFACTOR) & ((1u64 << 52) - 1);
+            let p = (sum as u64).wrapping_mul(constants::LFACTOR) & ((1_u64 << 52) - 1);
             ((sum + m(p, constants::L[0])) >> 52, p)
         }
 
         #[inline(always)]
         #[spec(
             ensures: |(carry, word)| [
-                word < (1u64 << 52),
-                int::from(carry) * model::pow2(52) + int::from(word) == int::from(sum),
+                word < (1_u64 << 52),
+                int::from(carry) * int::from(2).pow(52_u32) + int::from(word) == int::from(sum),
             ],
         )]
         fn part2(sum: u128) -> (u128, u64) {
-            let w = (sum as u64) & ((1u64 << 52) - 1);
+            let w = (sum as u64) & ((1_u64 << 52) - 1);
             (sum >> 52, w)
         }
 
@@ -552,7 +552,7 @@ impl Scalar52 {
         ],
     )]
     pub fn from_montgomery(&self) -> Scalar52 {
-        let mut limbs = [0u128; 9];
+        let mut limbs = [0_u128; 9];
         for i in 0..5 {
             limbs[i] = self[i] as u128;
         }
@@ -651,7 +651,8 @@ mod test {
         0x00000a65b53f5718,
     ]);
 
-    // c = (2^512 - 1) % l = 1627715501170711445284395025044413883736156588369414752970002579683115011840
+    // c = (2^512 - 1) % l =
+    //   = 1627715501170711445284395025044413883736156588369414752970002579683115011840
     pub static C: Scalar52 = Scalar52([
         0x000611e3449c0f00,
         0x000a768859347a40,
@@ -727,7 +728,7 @@ mod test {
 
     #[test]
     fn from_bytes_wide() {
-        let bignum = [255u8; 64]; // 2^512 - 1
+        let bignum = [255_u8; 64]; // 2^512 - 1
         let reduced = Scalar52::from_bytes_wide(&bignum);
         for i in 0..5 {
             assert!(reduced[i] == C[i]);

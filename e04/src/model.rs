@@ -5,25 +5,16 @@ use anodized::arithmetic::int;
 
 use crate::field::p;
 
-/// `2^n`, without machine-integer overflow.
-pub fn pow2(n: u32) -> int {
-    let mut r = int::from(1);
-    for _ in 0..n {
-        r *= 2;
-    }
-    r
-}
-
 /// Montgomery radix `R = 2^260` (not its residue `constants::R`).
 pub fn radix() -> int {
-    pow2(260)
+    int::from(2).pow(260_u32)
 }
 
 /// Little-endian evaluation, allowing limbs larger than the radix.
 pub fn limbs(limbs: &[u64], bits: u32) -> int {
     let mut r = int::from(0);
     let mut weight = int::from(1);
-    let base = pow2(bits);
+    let base = int::from(2).pow(bits);
     for i in 0..limbs.len() {
         r = r + weight.clone() * int::from(limbs[i]);
         weight = weight * base.clone();
@@ -35,7 +26,7 @@ pub fn limbs(limbs: &[u64], bits: u32) -> int {
 pub fn wide(limbs: &[u128; 9]) -> int {
     let mut r = int::from(0);
     let mut weight = int::from(1);
-    let base = pow2(52);
+    let base = int::from(2).pow(52_u32);
     for i in 0..9 {
         r = r + weight.clone() * int::from(limbs[i]);
         weight = weight * base.clone();
@@ -54,7 +45,7 @@ pub fn bytes(bytes: &[u8]) -> int {
 }
 
 pub fn bounded(limbs: &[u64; 5], bits: u32) -> bool {
-    let bound = pow2(bits);
+    let bound = int::from(2).pow(bits);
     for i in 0..5 {
         if int::from(limbs[i]) >= bound {
             return false;
@@ -64,7 +55,7 @@ pub fn bounded(limbs: &[u64; 5], bits: u32) -> bool {
 }
 
 pub fn wide_bounded(limbs: &[u128; 9], bits: u32) -> bool {
-    let bound = pow2(bits);
+    let bound = int::from(2).pow(bits);
     for i in 0..9 {
         if int::from(limbs[i]) >= bound {
             return false;

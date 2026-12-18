@@ -39,7 +39,7 @@ mod test {
     #[test]
     fn encoding_boundaries() {
         // Decoding the field masks bit 255; it does not reduce modulo p.
-        let mut p_bytes = [255u8; 32];
+        let mut p_bytes = [255_u8; 32];
         p_bytes[0] = 237;
         p_bytes[31] = 127;
         let a = from_bytes(&p_bytes);

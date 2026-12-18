@@ -14,22 +14,22 @@
 
 use crate::conditional::{Choice, ConditionallyNegatable, ConditionallySelectable};
 use crate::field_model::{limb_sum, limbs_lt, same, value};
-use crate::model::{self, bytes, pow2};
+use crate::model::{self, bytes};
 use anodized::{arithmetic::int, spec};
 use core::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
 /// Field modulus `p = 2^255 - 19`, as an unbounded integer for specs.
 pub fn p() -> int {
-    pow2(255) - 19
+    int::from(2).pow(255_u32) - 19
 }
 
 /// Limbs representing 16 times the field modulus [`p()`], used in subtraction routines.
 const SIXTEEN_P: [u64; 5] = [
-    36028797018963664u64,
-    36028797018963952u64,
-    36028797018963952u64,
-    36028797018963952u64,
-    36028797018963952u64,
+    36028797018963664,
+    36028797018963952,
+    36028797018963952,
+    36028797018963952,
+    36028797018963952,
 ];
 
 /// A `FieldElement51` represents an element of the field
@@ -294,8 +294,8 @@ fn mul(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
     // bounded by 2^64, so that the addition is a u128 + u64 rather
     // than u128 + u128.
 
-    const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
-    let mut out = [0u64; 5];
+    const LOW_51_BIT_MASK: u64 = (1_u64 << 51) - 1;
+    let mut out = [0_u64; 5];
 
     c1 += ((c0 >> 51) as u64) as u128;
     out[0] = (c0 as u64) & LOW_51_BIT_MASK;
@@ -584,7 +584,7 @@ impl FieldElement51 {
     )]
     fn reduce(limbs: [u64; 5]) -> FieldElement51 {
         let mut limbs = limbs;
-        const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
+        const LOW_51_BIT_MASK: u64 = (1_u64 << 51) - 1;
 
         // Since the input limbs are bounded by 2^64, the biggest
         // carry-out is bounded by 2^13.
@@ -649,7 +649,7 @@ impl FieldElement51 {
             | ((input[i + 7] as u64) << 56)
         }
 
-        let low_51_bit_mask = (1u64 << 51) - 1;
+        let low_51_bit_mask = (1_u64 << 51) - 1;
         FieldElement51(
         // load bits [  0, 64), no shift
         [  load8_at(bytes,  0)        & low_51_bit_mask
@@ -672,7 +672,7 @@ impl FieldElement51 {
 #[spec(
     ensures: |r| [
         limbs_lt(&r, 51),
-        value(&r) == bytes(input) % pow2(255),
+        value(&r) == bytes(input) % int::from(2).pow(255_u32),
     ],
 )]
 pub(crate) fn from_bytes(input: &[u8; 32]) -> FieldElement51 {
@@ -715,7 +715,7 @@ impl FieldElement51 {
         limbs[0] += 19 * q;
 
         // Now carry the result to compute r + 19q ...
-        let low_51_bit_mask = (1u64 << 51) - 1;
+        let low_51_bit_mask = (1_u64 << 51) - 1;
         limbs[1] += limbs[0] >> 51;
         limbs[0] &= low_51_bit_mask;
         limbs[2] += limbs[1] >> 51;
@@ -729,7 +729,7 @@ impl FieldElement51 {
         limbs[4] &= low_51_bit_mask;
 
         // Now arrange the bits of the limbs.
-        let mut s = [0u8;32];
+        let mut s = [0_u8;32];
         s[ 0] =   limbs[0]                           as u8;
         s[ 1] =  (limbs[0] >>  8)                    as u8;
         s[ 2] =  (limbs[0] >> 16)                    as u8;
@@ -764,7 +764,7 @@ impl FieldElement51 {
         s[31] =  (limbs[4] >> 44)                    as u8;
 
         // High bit should be zero.
-        debug_assert!((s[31] & 0b1000_0000u8) == 0u8);
+        debug_assert!((s[31] & 0b1000_0000_u8) == 0_u8);
 
         s
     }
@@ -919,7 +919,7 @@ fn square_limbs(a: [u64; 5]) -> [u64; 5] {
     debug_assert!(a[3] < (1 << 54));
     debug_assert!(a[4] < (1 << 54));
 
-    const LOW_51_BIT_MASK: u64 = (1u64 << 51) - 1;
+    const LOW_51_BIT_MASK: u64 = (1_u64 << 51) - 1;
 
     // Casting to u64 and back tells the compiler that the carry is bounded by 2^64, so
     // that the addition is a u128 + u64 rather than u128 + u128.
@@ -971,11 +971,11 @@ mod test {
         /// `square` and `square2` must agree with `mul` on all valid inputs.
         #[test]
         fn proptest_square_agrees_with_mul(
-            bits in 50u32..=54, // Go up to the max allowable input to square* functions, 2^54-1
+            bits in 50_u32..=54, // Go up to the max allowable input to square* functions, 2^54-1
             limbs in proptest::array::uniform5(proptest::num::u64::ANY),
         ) {
             // Sample uniform limbs and then mask to `bits`, so that we explore various bitlengths
-            let mask = (1u64 << bits) - 1;
+            let mask = (1_u64 << bits) - 1;
             let x = FieldElement51(limbs.map(|limb| limb & mask));
             let sq = x.square();
 
