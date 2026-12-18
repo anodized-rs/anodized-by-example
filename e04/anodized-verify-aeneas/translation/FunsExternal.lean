@@ -21,20 +21,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open e04
 
-/-- [core::iter::range::{impl core::iter::traits::iterator::Iterator<A> for core::ops::range::Range<A>}::rev]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 1184:0-1184:73
-    Name pattern: [core::iter::range::{core::iter::traits::iterator::Iterator<core::ops::range::Range<@A>, @A>}::rev]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::traits::iterator::Iterator<core::ops::range::Range<@A>, @A>}::rev"]
-axiom core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.rev
-  {A : Type _} {Clause2_Clause0_Item : Type _} (StepInst : core.iter.range.Step
-  A) (traitsdouble_endedDoubleEndedIteratorRangeClause2_Clause0_ItemInst :
-  core.iter.traits.double_ended.DoubleEndedIterator (core.ops.range.Range A)
-  Clause2_Clause0_Item) :
-  core.ops.range.Range A → Result (core.iter.adapters.rev.Rev
-    (core.ops.range.Range A))
-
 /-- [anodized_logic::arithmetic::int_compat::{impl anodized_logic::arithmetic::IntOperand for anodized_logic::arithmetic::int}::as_int]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 7:4-7:36
     Name pattern: [anodized_logic::arithmetic::int_compat::{anodized_logic::arithmetic::IntOperand<anodized_logic::arithmetic::int>}::as_int]
@@ -175,47 +161,14 @@ axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
     Bool
 
-/-- [anodized_logic::arithmetic::{impl core::cmp::PartialEq<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::ne]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs', lines 38:36-38:45
-    Name pattern: [anodized_logic::arithmetic::{core::cmp::PartialEq<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::ne]
-    Visibility: public -/
-@[rust_fun
-  "anodized_logic::arithmetic::{core::cmp::PartialEq<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::ne"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.ne
-  :
-  anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    Bool
-
-/-- [anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::lt]:
+/-- [anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::partial_cmp]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs', lines 38:52-38:62
-    Name pattern: [anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::lt]
+    Name pattern: [anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::partial_cmp]
     Visibility: public -/
 @[rust_fun
-  "anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::lt"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt
+  "anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::partial_cmp"]
+axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.partial_cmp
   :
   anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    Bool
-
-/-- [anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::le]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs', lines 38:52-38:62
-    Name pattern: [anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::le]
-    Visibility: public -/
-@[rust_fun
-  "anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::le"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le
-  :
-  anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    Bool
-
-/-- [anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::ge]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs', lines 38:52-38:62
-    Name pattern: [anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::ge]
-    Visibility: public -/
-@[rust_fun
-  "anodized_logic::arithmetic::{core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::ge"]
-axiom anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge
-  :
-  anodized_logic.arithmetic.int → anodized_logic.arithmetic.int → Result
-    Bool
+    (Option Ordering)
 

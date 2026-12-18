@@ -45,10 +45,7 @@ recall fn_pre_implies_post_field_mul_m :
  anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand.as_int,
  anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone,
  anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq,
- anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.ne,
- anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge,
- anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le,
- anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt,
+ anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.partial_cmp,
  anodized_logic.arithmetic.int.Insts.CoreConvertFromI32.from,
  anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from,
  anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from,
@@ -344,6 +341,11 @@ recall fn_pre_implies_post_scalar_shr1_assign :
     scalar.__anodized_fn_requires_shr1_assign a = ok true →
     scalar.shr1_assign a ⦃ result =>
       scalar.__anodized_fn_ensures_shr1_assign a a result = ok true ⦄
+
+-- The reverse range in the shift loop uses Aeneas's default Iterator.rev.
+/-- info: 'e04.scalar.shr1_assign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms e04.scalar.shr1_assign_spec
 
 /-- The extracted precondition implies the postcondition for `e04.scalar.conditional_add_l`. -/
 recall fn_pre_implies_post_scalar_conditional_add_l :

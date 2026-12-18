@@ -33,7 +33,7 @@ llbc="$tmp/translation.llbc"
 subdir=translation
 echo "Translating $project"
 # Extract Anodized's specification helpers so Lean can reduce their bodies.
-(cd "$project" && "$bundle/charon" cargo --preset=aeneas --duplicate-defaulted-methods --include 'anodized::__' --dest-file "$llbc" -- -Zhost-config -Ztarget-applies-to-host --config 'host.rustflags=["--cfg", "anodized_charon"]' --locked)
+(cd "$project" && "$bundle/charon" cargo --preset=aeneas --include 'anodized::__' --dest-file "$llbc" -- -Zhost-config -Ztarget-applies-to-host --config 'host.rustflags=["--cfg", "anodized_charon"]' --locked)
 [[ -f "$llbc" ]] || { echo "Charon did not produce $llbc" >&2; exit 1; }
 "$bundle/aeneas" "$llbc" -backend lean -dest "$tmp" -subdir "$subdir" -split-files -emit-json
 generated="$tmp/$subdir"

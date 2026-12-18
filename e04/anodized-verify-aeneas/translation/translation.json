@@ -4,23 +4,6 @@
   "crate": "e04",
   "functions": [
     {
-      "def_id": 1276,
-      "lean_name": "core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.rev",
-      "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "core::iter::range::{impl core::iter::traits::iterator::Iterator<A> for core::ops::range::Range<A>}::rev",
-      "is_local": false,
-      "source": {
-        "file": "/rustc/library/core/src/iter/range.rs",
-        "begin_line": 1184,
-        "end_line": 1184
-      },
-      "is_opaque": true,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
       "def_id": 430,
       "lean_name": "anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand.as_int",
       "lean_file": "translation/FunsExternal.lean",
@@ -259,61 +242,10 @@
       "reducible": false
     },
     {
-      "def_id": 1277,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.ne",
+      "def_id": 507,
+      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.partial_cmp",
       "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::cmp::PartialEq<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::ne",
-      "is_local": false,
-      "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs",
-        "begin_line": 38,
-        "end_line": 38
-      },
-      "is_opaque": true,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 1279,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt",
-      "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::lt",
-      "is_local": false,
-      "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs",
-        "begin_line": 38,
-        "end_line": 38
-      },
-      "is_opaque": true,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 1280,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le",
-      "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::le",
-      "is_local": false,
-      "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs",
-        "begin_line": 38,
-        "end_line": 38
-      },
-      "is_opaque": true,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 1281,
-      "lean_name": "anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge",
-      "lean_file": "translation/FunsExternal.lean",
-      "rust_name": "anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::ge",
+      "rust_name": "anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}::partial_cmp",
       "is_local": false,
       "source": {
         "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs",
@@ -20711,6 +20643,36 @@
       "impl_trait_def_id": 11,
       "impl_trait_rust_name": "anodized_logic::arithmetic::IntOperand",
       "impl_trait_is_builtin": false
+    },
+    {
+      "def_id": 96,
+      "lean_name": "e04.anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "anodized_logic::arithmetic::{impl core::cmp::PartialEq<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "impl_trait_def_id": 22,
+      "impl_trait_rust_name": "core::cmp::PartialEq",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 123,
+      "lean_name": "e04.anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}",
+      "is_local": false,
+      "source": {
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs",
+        "begin_line": 38,
+        "end_line": 38
+      },
+      "impl_trait_def_id": 24,
+      "impl_trait_rust_name": "core::cmp::PartialOrd",
+      "impl_trait_is_builtin": true
     },
     {
       "def_id": 7,

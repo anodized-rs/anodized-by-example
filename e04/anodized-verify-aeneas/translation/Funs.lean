@@ -69,6 +69,38 @@ def I32.Insts.Anodized_logicArithmeticIntOperand :
   as_int := I32.Insts.Anodized_logicArithmeticIntOperand.as_int
 }
 
+/-- Trait implementation: [anodized_logic::arithmetic::{impl core::cmp::PartialEq<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs', lines 38:36-38:45
+    Name pattern: [core::cmp::PartialEq<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>] -/
+@[reducible, rust_trait_impl
+  "core::cmp::PartialEq<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>"]
+impl_def anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint :
+  core.cmp.PartialEq anodized_logic.arithmetic.int
+  anodized_logic.arithmetic.int := {
+  eq := anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint
+}
+
+/-- Trait implementation: [anodized_logic::arithmetic::{impl core::cmp::PartialOrd<anodized_logic::arithmetic::int> for anodized_logic::arithmetic::int}]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs', lines 38:52-38:62
+    Name pattern: [core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>] -/
+@[reducible, rust_trait_impl
+  "core::cmp::PartialOrd<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>"]
+impl_def anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint :
+  core.cmp.PartialOrd anodized_logic.arithmetic.int
+  anodized_logic.arithmetic.int := {
+  partialEqInst := anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint
+  partial_cmp :=
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.partial_cmp
+  lt := core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint
+  le := core.cmp.PartialOrd.le.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint
+  ge := core.cmp.PartialOrd.ge.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint
+}
+
 /-- [e04::conditional::{impl core::clone::Clone for e04::conditional::Choice}::clone]:
     Source: 'e04/src/conditional.rs', lines 6:9-6:14
     Visibility: public -/
@@ -340,7 +372,9 @@ def field_model.limb_sum_loop.body
       anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
         anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
         i4 i6
-    let b1 ← anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.ne i2 i7
+    let b1 ←
+      core.cmp.PartialEq.ne.trait_default
+        anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint i2 i7
     if b1
     then ok (done false)
     else ok (cont (iter1, r, a, b))
@@ -553,7 +587,8 @@ def model.bounded_loop.body
     let i1 ← Array.index_usize limbs i
     let i2 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from i1
     let b ←
-      anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge i2 bound
+      core.cmp.PartialOrd.ge.trait_default
+        anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i2 bound
     if b
     then ok (done false)
     else ok (cont iter1)
@@ -1431,7 +1466,8 @@ def
   let i ← field_model.value c
   let i1 ← field.p
   let i2 ← I32.Insts.CoreOpsArithMulintint.mul 2#i32 i1
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i2
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i2
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#1}::{closure}<'_0>}::call_mut]:
     Source: 'e04/src/field.rs', lines 581:12-581:31 -/
@@ -10950,7 +10986,8 @@ def model.wide_bounded_loop.body
     let i1 ← Array.index_usize limbs i
     let i2 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from i1
     let b ←
-      anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.ge i2 bound
+      core.cmp.PartialOrd.ge.trait_default
+        anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i2 bound
     if b
     then ok (done false)
     else ok (cont iter1)
@@ -13446,7 +13483,8 @@ def
   := do
   let i ← scalar_model.value c
   let i1 ← constants.l
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_sub::{closure#1}::{closure}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 244:12-244:38 -/
@@ -13821,7 +13859,8 @@ def
   := do
   let i ← scalar_model.value c
   let i1 ← model.pow2 256#u32
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_to_bytes::{closure#1}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 162:12-162:43 -/
@@ -13993,7 +14032,8 @@ def
   := do
   let i ← scalar_model.value c
   let i1 ← constants.l
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#3}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 212:12-212:37 -/
@@ -14065,7 +14105,8 @@ def
   := do
   let i ← scalar_model.value c
   let i1 ← constants.l
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_add::{closure#2}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 211:12-211:37 -/
@@ -14330,7 +14371,8 @@ def
     anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
       anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i1
       i2
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i3
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i3
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#3}<'_0, '_1>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 240:12-240:48 -/
@@ -14402,7 +14444,8 @@ def
   := do
   let i ← scalar_model.value c
   let i1 ← constants.l
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le i i1
+  core.cmp.PartialOrd.le.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_sub::{closure#2}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 239:12-239:38 -/
@@ -15713,7 +15756,8 @@ def
       anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i
       i1
   let i3 ← model.pow2 128#u32
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.le i2 i3
+  core.cmp.PartialOrd.le.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i2 i3
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::montgomery_reduce::__anodized_fn_requires_part1::{closure}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 412:22-412:75 -/
@@ -16000,7 +16044,8 @@ def
   := do
   let i ← scalar_model.value c
   let i1 ← constants.l
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_reduce::{closure#1}::{closure}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 403:12-403:38 -/
@@ -16353,7 +16398,8 @@ def
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
       anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i1
       i2
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i3
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i3
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_reduce::{closure#1}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 399:12-399:64 -/
@@ -17994,7 +18040,8 @@ def
   := do
   let i ← scalar_model.value c
   let i1 ← constants.l
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{closure}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 504:12-504:38 -/
@@ -18353,7 +18400,8 @@ def
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
       anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i3
       i4
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i2 i5
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i2 i5
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#2}<'_0, '_1>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 500:12-500:65 -/
@@ -19538,8 +19586,9 @@ def scalar.shr1_assign_loop
 def scalar.shr1_assign
   (a : scalar.Scalar52) : Result (Std.U64 × scalar.Scalar52) := do
   let iter ←
-    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.rev
-      core.iter.range.StepUsize (core.ops.range.Range.Insts.DoubleEndedIterator
+    core.iter.traits.iterator.Iterator.rev.trait_default
+      (core.iter.traits.iterator.IteratorRange core.iter.range.StepUsize)
+      (core.ops.range.Range.Insts.DoubleEndedIterator
       core.iter.range.StepUsize) { start := 0#usize, «end» := 5#usize }
   scalar.shr1_assign_loop iter a 0#u64
 
@@ -20736,7 +20785,8 @@ def
   := do
   let i ← scalar_model.value c
   let i1 ← constants.l
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{closure}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 521:12-521:38 -/
@@ -21586,7 +21636,8 @@ def
   := do
   let i ← scalar_model.value c
   let i1 ← constants.l
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i i1
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i i1
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{closure}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 550:12-550:38 -/
@@ -22039,7 +22090,8 @@ def
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
       anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i3
       i4
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i2 i5
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i2 i5
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_mul::{closure#2}<'_0, '_1>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 464:12-464:65 -/
@@ -22300,7 +22352,8 @@ def
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
       anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i2
       i3
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i1 i4
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i1 i4
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure#1}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 482:12-482:71 -/
@@ -22485,7 +22538,8 @@ def
     anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
       anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i2
       i3
-  anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint.lt i1 i4
+  core.cmp.PartialOrd.lt.trait_default
+    anodized_logic.arithmetic.int.Insts.CoreCmpPartialOrdint i1 i4
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{impl core::ops::function::FnMut<(), bool> for e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure#1}<'_0>}::call_mut]:
     Source: 'e04/src/scalar.rs', lines 517:12-517:71 -/

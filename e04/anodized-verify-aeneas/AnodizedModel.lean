@@ -9,7 +9,14 @@ The integer remainder follows Rust's truncation toward zero.
 
 open Aeneas Std Result
 open anodized_logic.arithmetic (int)
-open e04.anodized_logic.arithmetic.int.Insts renaming Anodized_logicArithmeticIntOperand → intOperand
+
+-- Aeneas uses one namespace per translation, so Anodized's trait implementations
+-- and spec helpers appear under `e04` even though they come from dependencies.
+-- See https://github.com/AeneasVerif/aeneas/issues/1581 for separate crate translation.
+open e04.anodized_logic.arithmetic.int.Insts renaming
+  Anodized_logicArithmeticIntOperand → intOperand,
+  CoreCmpPartialEqint → intEq,
+  CoreCmpPartialOrdint → intOrd
 open e04.I32.Insts renaming Anodized_logicArithmeticIntOperand → i32Operand
 
 /-- The laws relating the extracted Anodized operations to Lean integers. -/
@@ -31,14 +38,8 @@ structure AnodizedIntModel where
     int.Insts.CoreConvertFromU128.from x ⦃ z => equivInt z = (x.val : Int) ⦄
   eq_spec (x y : int) :
     int.Insts.CoreCmpPartialEqint.eq x y ⦃ b => b = decide (equivInt x = equivInt y) ⦄
-  ne_spec (x y : int) :
-    int.Insts.CoreCmpPartialEqint.ne x y ⦃ b => b = decide (equivInt x ≠ equivInt y) ⦄
-  lt_spec (x y : int) :
-    int.Insts.CoreCmpPartialOrdint.lt x y ⦃ b => b = decide (equivInt x < equivInt y) ⦄
-  le_spec (x y : int) :
-    int.Insts.CoreCmpPartialOrdint.le x y ⦃ b => b = decide (equivInt x ≤ equivInt y) ⦄
-  ge_spec (x y : int) :
-    int.Insts.CoreCmpPartialOrdint.ge x y ⦃ b => b = decide (equivInt x ≥ equivInt y) ⦄
+  partial_cmp_spec (x y : int) :
+    int.Insts.CoreCmpPartialOrdint.partial_cmp x y = ok (some (compare (equivInt x) (equivInt y)))
   add_spec (x y : int) :
     int.Insts.CoreOpsArithAddRint.add intOperand x y ⦃ z => equivInt z = equivInt x + equivInt y ⦄
   addI32_spec (x : int) (y : Std.I32) :
@@ -69,10 +70,6 @@ namespace Anodized
 @[step] abbrev int_from_u64_step := logic.fromU64_spec
 @[step] abbrev int_from_u128_step := logic.fromU128_spec
 @[step] abbrev int_eq_int_step := logic.eq_spec
-@[step] abbrev int_ne_int_step := logic.ne_spec
-@[step] abbrev int_lt_int_step := logic.lt_spec
-@[step] abbrev int_le_int_step := logic.le_spec
-@[step] abbrev int_ge_int_step := logic.ge_spec
 @[step] abbrev int_add_int_step := logic.add_spec
 @[step] abbrev int_add_i32_step := logic.addI32_spec
 @[step] abbrev int_sub_i32_step := logic.subI32_spec
@@ -80,6 +77,34 @@ namespace Anodized
 @[step] abbrev int_mul_assign_i32_step := logic.mulAssignI32_spec
 @[step] abbrev i32_mul_int_step := logic.i32Mul_spec
 @[step] abbrev int_rem_int_step := logic.rem_spec
+
+-- Derive the comparison rules from Rust's default trait methods.
+@[step] theorem int_ne_int_step (x y : int) :
+    core.cmp.PartialEq.ne.trait_default intEq x y ⦃ b => b = decide (x.toInt ≠ y.toInt) ⦄ := by
+  unfold core.cmp.PartialEq.ne.trait_default core.cmp.PartialEq.ne.default
+  apply Std.WP.spec_bind (logic.eq_spec x y)
+  rintro _ rfl
+  rw [Std.WP.spec_ok]
+  simp [int.toInt]
+
+@[step] theorem int_lt_int_step (x y : int) :
+    core.cmp.PartialOrd.lt.trait_default intOrd x y ⦃ b => b = decide (x.toInt < y.toInt) ⦄ := by
+  simp [core.cmp.PartialOrd.lt.trait_default, core.cmp.PartialOrd.lt.default,
+    core.cmp.PartialOrd.lt_body, logic.partial_cmp_spec, int.toInt, Int.compare_eq_lt]
+
+@[step] theorem int_le_int_step (x y : int) :
+    core.cmp.PartialOrd.le.trait_default intOrd x y ⦃ b => b = decide (x.toInt ≤ y.toInt) ⦄ := by
+  simp [core.cmp.PartialOrd.le.trait_default, core.cmp.PartialOrd.le.default,
+    core.cmp.PartialOrd.le_body, logic.partial_cmp_spec, int.toInt, Int.compare_eq_lt]
+  rw [Bool.eq_iff_iff]
+  simp [_root_.le_iff_lt_or_eq]
+
+@[step] theorem int_ge_int_step (x y : int) :
+    core.cmp.PartialOrd.ge.trait_default intOrd x y ⦃ b => b = decide (x.toInt ≥ y.toInt) ⦄ := by
+  simp [core.cmp.PartialOrd.ge.trait_default, core.cmp.PartialOrd.ge.default,
+    core.cmp.PartialOrd.ge_body, logic.partial_cmp_spec, int.toInt, Int.compare_eq_gt]
+  rw [Bool.eq_iff_iff]
+  simp [_root_.le_iff_lt_or_eq, @eq_comm _ x y]
 
 -- Unfold the generated requires/ensures predicates and their closure calls.
 open Lean Elab Command in
