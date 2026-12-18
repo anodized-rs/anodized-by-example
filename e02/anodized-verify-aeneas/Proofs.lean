@@ -150,19 +150,17 @@ private theorem contains_eq (s : Aeneas.Std.Slice Std.I32) (v : Std.I32) :
     by_cases h : v = a <;> simp [List.anyM, Std.liftFun2, ih, h, pure]
 
 private theorem ensures_eq (s : Aeneas.Std.Slice Std.I32) (v : Std.I32) (r : Option Std.Usize) :
-    __anodized_fn_ensures_bin_search s v r =
-      __anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
+    __anodized_fn_ensures_bin_search s v (s, v) r =
+      __anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
         (r, s, v) () := by
-  simp [__anodized_fn_ensures_bin_search, e02.anodized.__.eval_once,
-    e02.anodized.__.apply_keep, e02.anodized.__.eval,
-    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsize.call_once,
-    __anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call]
+  simp [__anodized_fn_ensures_bin_search, e02.anodized.__.apply_keep, e02.anodized.__.eval,
+    __anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call]
 
 theorem fn_pre_implies_post_bin_search :
     ∀ (seq : Aeneas.Std.Slice Std.I32) (value : Std.I32),
       __anodized_fn_requires_bin_search seq value = ok true →
         bin_search seq value ⦃ result =>
-          __anodized_fn_ensures_bin_search seq value result = ok true ⦄ := by
+          __anodized_fn_ensures_bin_search seq value (seq, value) result = ok true ⦄ := by
   intro s v pre
   have sorted_pre : slice_is_sorted s = ok true := by
     simpa [__anodized_fn_requires_bin_search, e02.anodized.__.eval,
@@ -179,14 +177,14 @@ theorem fn_pre_implies_post_bin_search :
   rw [ensures_eq]
   cases r with
   | some i =>
-    simp only [__anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call]
+    simp only [__anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call]
     change (if i < Aeneas.Std.Slice.len s then (do let x ← s.index_usize i; ok (x = v)) else ok false) = ok true
     have hi : i < Aeneas.Std.Slice.len s := by scalar_tac
     simp only [hi, ↓reduceIte]
     simp [Aeneas.Std.Slice.index_usize] at *
     simp_all
   | none =>
-    simp only [__anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call]
+    simp only [__anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call]
     change (do let b ← core.slice.Slice.contains core.cmp.PartialEqI32 s v; ok (!b)) = ok true
     rw [contains_eq]
     simp

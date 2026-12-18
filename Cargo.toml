@@ -3,7 +3,7 @@ resolver = "2"
 members = ["e01", "e02", "e03", "e04"]
 
 [workspace.dependencies]
-anodized = "0.8.0"
+anodized = "0.11.0"
 
 [workspace.lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(anodized_charon)'] }

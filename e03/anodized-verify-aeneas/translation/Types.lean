@@ -21,6 +21,24 @@ set_option maxRecDepth 2048
 
 namespace e03
 
+/-- [alloc::borrow::Cow]
+    Source: '/rustc/library/alloc/src/borrow.rs', lines 169:0-169:32
+    Name pattern: [alloc::borrow::Cow]
+    Visibility: public -/
+@[discriminant isize, rust_type "alloc::borrow::Cow"]
+inductive alloc.borrow.Cow (B : Type _) (Clause0_Owned : Type _) where
+| Borrowed : B → alloc.borrow.Cow B Clause0_Owned
+| Owned : Clause0_Owned → alloc.borrow.Cow B Clause0_Owned
+
+/-- Trait declaration: [anodized_logic::arithmetic::IntOperand]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs', lines 51:0-51:20
+    Name pattern: [anodized_logic::arithmetic::IntOperand]
+    Visibility: public -/
+@[rust_trait "anodized_logic::arithmetic::IntOperand"]
+structure anodized_logic.arithmetic.IntOperand (Self : Type _) where
+  as_int : Self → Result (alloc.borrow.Cow anodized_logic.arithmetic.int
+    anodized_logic.arithmetic.int)
+
 /-- [e03::FieldElement51]
     Source: 'e03/src/lib.rs', lines 22:0-24:1
     Visibility: public -/
@@ -29,42 +47,31 @@ structure FieldElement51 where
 
 /-- [e03::__anodized_fn_ensures_from_bytes::{closure}]
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
-@[reducible]
-def __anodized_fn_ensures_from_bytes.closure := FieldElement51
+def __anodized_fn_ensures_from_bytes.closure := Bool × Array Std.U8 32#usize
 
 /-- [e03::__anodized_fn_ensures_from_bytes::{closure#1}]
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
-def __anodized_fn_ensures_from_bytes.closure_1 := Bool × Array Std.U8 32#usize
-
-/-- [e03::__anodized_fn_ensures_from_bytes::{closure#2}]
-    Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 @[reducible]
-def __anodized_fn_ensures_from_bytes.closure_2 := Bool
+def __anodized_fn_ensures_from_bytes.closure_1 := Bool
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}]
+/-- [e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}]
     Source: 'e03/src/lib.rs', lines 40:8-40:67 -/
-def __anodized_fn_ensures_from_bytes.closure_1.closure :=
+def __anodized_fn_ensures_from_bytes.closure.closure :=
   FieldElement51 × Array Std.U8 32#usize
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}]
+/-- [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}]
     Source: 'e03/src/lib.rs', lines 42:8-42:39 -/
 @[reducible]
-def __anodized_fn_ensures_from_bytes.closure_2.closure := FieldElement51
+def __anodized_fn_ensures_from_bytes.closure_1.closure := FieldElement51
 
-/-- [e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}]
+/-- [e03::__anodized_fn_ensures_load8_at::{closure}::{closure}]
     Source: 'e03/src/lib.rs', lines 65:22-65:66 -/
-def __anodized_fn_ensures_load8_at.closure_1.closure :=
+def __anodized_fn_ensures_load8_at.closure.closure :=
   Std.U64 × Slice Std.U8 × Std.Usize
-
-/-- [e03::__anodized_fn_ensures_load8_at::{closure#1}]
-    Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
-def __anodized_fn_ensures_load8_at.closure_1 :=
-  Bool × Slice Std.U8 × Std.Usize
 
 /-- [e03::__anodized_fn_ensures_load8_at::{closure}]
     Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
-@[reducible]
-def __anodized_fn_ensures_load8_at.closure := Std.U64
+def __anodized_fn_ensures_load8_at.closure := Bool × Slice Std.U8 × Std.Usize
 
 /-- [e03::__anodized_fn_requires_load8_at::{closure}]
     Source: 'e03/src/lib.rs', lines 64:14-64:33 -/

@@ -26,7 +26,7 @@ noncomputable section
 namespace e03
 
 /-- [anodized::__::apply_keep]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs', lines 6:0-6:74
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.11.0/src/__.rs', lines 6:0-6:74
     Name pattern: [anodized::__::apply_keep]
     Visibility: public -/
 @[rust_fun "anodized::__::apply_keep"]
@@ -38,7 +38,7 @@ def anodized.__.apply_keep
   coreopsfunctionFnT2TupleUPairInst.call closure value
 
 /-- [anodized::__::eval]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs', lines 14:0-14:44
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.11.0/src/__.rs', lines 14:0-14:44
     Name pattern: [anodized::__::eval]
     Visibility: public -/
 @[rust_fun "anodized::__::eval"]
@@ -49,17 +49,25 @@ def anodized.__.eval
   := do
   coreopsfunctionFnT1TupleTInst.call closure ()
 
-/-- [anodized::__::eval_once]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs', lines 21:0-21:53
-    Name pattern: [anodized::__::eval_once]
-    Visibility: public -/
-@[rust_fun "anodized::__::eval_once"]
-def anodized.__.eval_once
-  {T : Type _} {T1 : Type _} (coreopsfunctionFnOnceT1TupleTInst :
-  core.ops.function.FnOnce T1 Unit T) (closure : T1) :
-  Result T
-  := do
-  coreopsfunctionFnOnceT1TupleTInst.call_once closure ()
+/-- Trait implementation: [anodized_logic::arithmetic::int_compat::{impl anodized_logic::arithmetic::IntOperand for anodized_logic::arithmetic::int}]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 6:0-6:23
+    Name pattern: [anodized_logic::arithmetic::IntOperand<anodized_logic::arithmetic::int>] -/
+@[reducible, rust_trait_impl
+  "anodized_logic::arithmetic::IntOperand<anodized_logic::arithmetic::int>"]
+def anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand :
+  anodized_logic.arithmetic.IntOperand anodized_logic.arithmetic.int := {
+  as_int :=
+    anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand.as_int
+}
+
+/-- Trait implementation: [anodized_logic::arithmetic::int_compat::{impl anodized_logic::arithmetic::IntOperand for i32}]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 35:8-35:31; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 75:0-77:1
+    Name pattern: [anodized_logic::arithmetic::IntOperand<i32>] -/
+@[reducible, rust_trait_impl "anodized_logic::arithmetic::IntOperand<i32>"]
+def I32.Insts.Anodized_logicArithmeticIntOperand :
+  anodized_logic.arithmetic.IntOperand Std.I32 := {
+  as_int := I32.Insts.Anodized_logicArithmeticIntOperand.as_int
+}
 
 /-- [e03::{impl core::clone::Clone for e03::FieldElement51}::clone]:
     Source: 'e03/src/lib.rs', lines 21:15-21:20
@@ -82,26 +90,6 @@ def FieldElement51.Insts.CoreMarkerCopy : core.marker.Copy FieldElement51 := {
   cloneInst := FieldElement51.Insts.CoreCloneClone
 }
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(), e03::FieldElement51> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0>}::call_once]:
-    Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
-def
-  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
-  (c : __anodized_fn_ensures_from_bytes.closure) (_ : Unit) :
-  Result FieldElement51
-  := do
-  ok c
-
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(), e03::FieldElement51> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0>}]
-    Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
-@[reducible]
-def
-  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
-  : core.ops.function.FnOnce __anodized_fn_ensures_from_bytes.closure Unit
-  FieldElement51 := {
-  call_once :=
-    __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51.call_once
-}
-
 /-- [e03::pow2]: loop body 0:
     Source: 'e03/src/lib.rs', lines 133:4-135:5 -/
 @[rust_loop_body]
@@ -116,8 +104,8 @@ def pow2_loop.body
   | none => ok (done p)
   | some _ =>
     let p1 ←
-      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssignI32.mul_assign p
-        2#i32
+      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulAssign.mul_assign
+        I32.Insts.Anodized_logicArithmeticIntOperand p 2#i32
     ok (cont (iter1, p1))
 
 /-- [e03::pow2]: loop 0:
@@ -156,9 +144,13 @@ def u8_32_as_nat_loop.body
     let i3 ← Array.index_usize bytes i
     let i4 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i3
     let i5 ←
-      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i2 i4
+      anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+        anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+        i2 i4
     let acc1 ←
-      anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add acc i5
+      anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+        anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+        acc i5
     ok (cont (iter1, acc1))
 
 /-- [e03::u8_32_as_nat]: loop 0:
@@ -192,29 +184,45 @@ def u64_5_as_nat
   let i3 ← Array.index_usize limbs 1#usize
   let i4 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from i3
   let i5 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i2 i4
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i2
+      i4
   let i6 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i1 i5
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i1
+      i5
   let i7 ← pow2 102#usize
   let i8 ← Array.index_usize limbs 2#usize
   let i9 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from i8
   let i10 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i7 i9
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i7
+      i9
   let i11 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i6 i10
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i6
+      i10
   let i12 ← pow2 153#usize
   let i13 ← Array.index_usize limbs 3#usize
   let i14 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from i13
   let i15 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i12 i14
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i12 i14
   let i16 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i11 i15
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i11 i15
   let i17 ← pow2 204#usize
   let i18 ← Array.index_usize limbs 4#usize
   let i19 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from i18
   let i20 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i17 i19
-  anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i16 i20
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i17 i19
+  anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+    anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i16
+    i20
 
 /-- [e03::fe51_as_nat]:
     Source: 'e03/src/lib.rs', lines 95:0-97:1 -/
@@ -222,11 +230,11 @@ def fe51_as_nat
   (fe : FieldElement51) : Result anodized_logic.arithmetic.int := do
   u64_5_as_nat fe.limbs
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}::call]:
     Source: 'e03/src/lib.rs', lines 40:8-40:67 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
-  (c : __anodized_fn_ensures_from_bytes.closure_1.closure) (_ : Unit) :
+  __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
+  (c : __anodized_fn_ensures_from_bytes.closure.closure) (_ : Unit) :
   Result Bool
   := do
   let (fe, a) := c
@@ -234,146 +242,149 @@ def
   let i1 ← u8_32_as_nat a
   let i2 ← pow2 255#usize
   let i3 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithRemintint.rem i1 i2
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithRemRint.rem
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i1
+      i2
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i3
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}::call_mut]:
     Source: 'e03/src/lib.rs', lines 40:8-40:67 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
-  (state : __anodized_fn_ensures_from_bytes.closure_1.closure) (_ : Unit) :
-  Result (Bool × __anodized_fn_ensures_from_bytes.closure_1.closure)
+  __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+  (state : __anodized_fn_ensures_from_bytes.closure.closure) (_ : Unit) :
+  Result (Bool × __anodized_fn_ensures_from_bytes.closure.closure)
   := do
   let b ←
-    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
+    __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
       state ()
   ok (b, state)
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}::call_once]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}::call_once]:
     Source: 'e03/src/lib.rs', lines 40:8-40:67 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
-  (c : __anodized_fn_ensures_from_bytes.closure_1.closure) (_ : Unit) :
+  __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+  (c : __anodized_fn_ensures_from_bytes.closure.closure) (_ : Unit) :
   Result Bool
   := do
   let (b, _) ←
-    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+    __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
       c ()
   ok b
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}]
     Source: 'e03/src/lib.rs', lines 40:8-40:67 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
-  : core.ops.function.FnOnce __anodized_fn_ensures_from_bytes.closure_1.closure
+  __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+  : core.ops.function.FnOnce __anodized_fn_ensures_from_bytes.closure.closure
   Unit Bool := {
   call_once :=
-    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+    __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}]
     Source: 'e03/src/lib.rs', lines 40:8-40:67 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
-  : core.ops.function.FnMut __anodized_fn_ensures_from_bytes.closure_1.closure
+  __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool
+  : core.ops.function.FnMut __anodized_fn_ensures_from_bytes.closure.closure
   Unit Bool := {
   FnOnceInst :=
-    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+    __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool
   call_mut :=
-    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+    __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0, '_1>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure}::{closure}<'_0, '_1>}]
     Source: 'e03/src/lib.rs', lines 40:8-40:67 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
-  : core.ops.function.Fn __anodized_fn_ensures_from_bytes.closure_1.closure
-  Unit Bool := {
+  __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnTupleBool
+  : core.ops.function.Fn __anodized_fn_ensures_from_bytes.closure.closure Unit
+  Bool := {
   FnMutInst :=
-    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
+    __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool
   call :=
-    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
+    __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
 }
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}::call]:
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
-  (c : __anodized_fn_ensures_from_bytes.closure_1)
-  (tupled_args : FieldElement51) :
+  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
+  (c : __anodized_fn_ensures_from_bytes.closure) (tupled_args : FieldElement51)
+  :
   Result (Bool × FieldElement51)
   := do
   let (b, a) := c
-  let b1 ←
-    anodized.__.eval
-      __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
-      (tupled_args, a)
-  ok (b && b1, tupled_args)
+  if b
+  then
+    let b1 ←
+      anodized.__.eval
+        __anodized_fn_ensures_from_bytes.closure.closure.Insts.CoreOpsFunctionFnTupleBool
+        (tupled_args, a)
+    ok (b1, tupled_args)
+  else ok (false, tupled_args)
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call_mut]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}::call_mut]:
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
-  (state : __anodized_fn_ensures_from_bytes.closure_1) (args : FieldElement51)
-  :
-  Result ((Bool × FieldElement51) ×
-    __anodized_fn_ensures_from_bytes.closure_1)
+  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
+  (state : __anodized_fn_ensures_from_bytes.closure) (args : FieldElement51) :
+  Result ((Bool × FieldElement51) × __anodized_fn_ensures_from_bytes.closure)
   := do
   let p ←
-    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
+    __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
       state args
   ok (p, state)
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}::call_once]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}::call_once]:
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
-  (c : __anodized_fn_ensures_from_bytes.closure_1) (fe : FieldElement51) :
+  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
+  (c : __anodized_fn_ensures_from_bytes.closure) (fe : FieldElement51) :
   Result (Bool × FieldElement51)
   := do
   let (p, _) ←
-    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
+    __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
       c fe
   ok p
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}]
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
-  : core.ops.function.FnOnce __anodized_fn_ensures_from_bytes.closure_1
+  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
+  : core.ops.function.FnOnce __anodized_fn_ensures_from_bytes.closure
   FieldElement51 (Bool × FieldElement51) := {
   call_once :=
-    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
+    __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}]
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
-  : core.ops.function.FnMut __anodized_fn_ensures_from_bytes.closure_1
+  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
+  : core.ops.function.FnMut __anodized_fn_ensures_from_bytes.closure
   FieldElement51 (Bool × FieldElement51) := {
   FnOnceInst :=
-    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
+    __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
   call_mut :=
-    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
+    __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0, '_1>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure}<'_0, '_1>}]
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
-  : core.ops.function.Fn __anodized_fn_ensures_from_bytes.closure_1
+  __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
+  : core.ops.function.Fn __anodized_fn_ensures_from_bytes.closure
   FieldElement51 (Bool × FieldElement51) := {
   FnMutInst :=
-    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
+    __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
   call :=
-    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
+    __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
 }
 
 /-- [e03::fe51_limbs_bounded]: loop body 0:
@@ -409,151 +420,154 @@ def fe51_limbs_bounded (fe : FieldElement51) : Result Bool := do
       fe.limbs
   fe51_limbs_bounded_loop iter
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}::call]:
     Source: 'e03/src/lib.rs', lines 42:8-42:39 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
-  (c : __anodized_fn_ensures_from_bytes.closure_2.closure) (_ : Unit) :
+  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
+  (c : __anodized_fn_ensures_from_bytes.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   fe51_limbs_bounded c
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call_mut]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}::call_mut]:
     Source: 'e03/src/lib.rs', lines 42:8-42:39 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
-  (state : __anodized_fn_ensures_from_bytes.closure_2.closure) (_ : Unit) :
-  Result (Bool × __anodized_fn_ensures_from_bytes.closure_2.closure)
+  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+  (state : __anodized_fn_ensures_from_bytes.closure_1.closure) (_ : Unit) :
+  Result (Bool × __anodized_fn_ensures_from_bytes.closure_1.closure)
   := do
   let b ←
-    __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
+    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
       state ()
   ok (b, state)
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}::call_once]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}::call_once]:
     Source: 'e03/src/lib.rs', lines 42:8-42:39 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
-  (c : __anodized_fn_ensures_from_bytes.closure_2.closure) (_ : Unit) :
+  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+  (c : __anodized_fn_ensures_from_bytes.closure_1.closure) (_ : Unit) :
   Result Bool
   := do
   let (b, _) ←
-    __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
       c ()
   ok b
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}]
     Source: 'e03/src/lib.rs', lines 42:8-42:39 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
-  : core.ops.function.FnOnce __anodized_fn_ensures_from_bytes.closure_2.closure
+  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+  : core.ops.function.FnOnce __anodized_fn_ensures_from_bytes.closure_1.closure
   Unit Bool := {
   call_once :=
-    __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}]
     Source: 'e03/src/lib.rs', lines 42:8-42:39 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
-  : core.ops.function.FnMut __anodized_fn_ensures_from_bytes.closure_2.closure
+  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
+  : core.ops.function.FnMut __anodized_fn_ensures_from_bytes.closure_1.closure
   Unit Bool := {
   FnOnceInst :=
-    __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
   call_mut :=
-    __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure#2}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#2}::{closure}<'_0>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}<'_0>}]
     Source: 'e03/src/lib.rs', lines 42:8-42:39 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
-  : core.ops.function.Fn __anodized_fn_ensures_from_bytes.closure_2.closure
+  __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
+  : core.ops.function.Fn __anodized_fn_ensures_from_bytes.closure_1.closure
   Unit Bool := {
   FnMutInst :=
-    __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
+    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
   call :=
-    __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
+    __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
 }
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}::call]:
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
-  (c : __anodized_fn_ensures_from_bytes.closure_2)
+  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
+  (c : __anodized_fn_ensures_from_bytes.closure_1)
   (tupled_args : FieldElement51) :
   Result (Bool × FieldElement51)
   := do
-  let b ←
-    anodized.__.eval
-      __anodized_fn_ensures_from_bytes.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
-      tupled_args
-  ok (c && b, tupled_args)
+  if c
+  then
+    let b ←
+      anodized.__.eval
+        __anodized_fn_ensures_from_bytes.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
+        tupled_args
+    ok (b, tupled_args)
+  else ok (false, tupled_args)
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call_mut]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}::call_mut]:
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
-  (state : __anodized_fn_ensures_from_bytes.closure_2) (args : FieldElement51)
+  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
+  (state : __anodized_fn_ensures_from_bytes.closure_1) (args : FieldElement51)
   :
   Result ((Bool × FieldElement51) ×
-    __anodized_fn_ensures_from_bytes.closure_2)
+    __anodized_fn_ensures_from_bytes.closure_1)
   := do
   let p ←
-    __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
+    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
       state args
   ok (p, state)
 
-/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}::call_once]:
+/-- [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}::call_once]:
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 def
-  __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
-  (c : __anodized_fn_ensures_from_bytes.closure_2) (fe : FieldElement51) :
+  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
+  (c : __anodized_fn_ensures_from_bytes.closure_1) (fe : FieldElement51) :
   Result (Bool × FieldElement51)
   := do
   let (p, _) ←
-    __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
+    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
       c fe
   ok p
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnOnce<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}]
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
-  : core.ops.function.FnOnce __anodized_fn_ensures_from_bytes.closure_2
+  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
+  : core.ops.function.FnOnce __anodized_fn_ensures_from_bytes.closure_1
   FieldElement51 (Bool × FieldElement51) := {
   call_once :=
-    __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
+    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51.call_once
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::FnMut<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}]
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
-  : core.ops.function.FnMut __anodized_fn_ensures_from_bytes.closure_2
+  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
+  : core.ops.function.FnMut __anodized_fn_ensures_from_bytes.closure_1
   FieldElement51 (Bool × FieldElement51) := {
   FnOnceInst :=
-    __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
+    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnOnceTupleFieldElement51PairBoolFieldElement51
   call_mut :=
-    __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
+    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51.call_mut
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#2}<'_0>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_from_bytes::{impl core::ops::function::Fn<(e03::FieldElement51,), (bool, e03::FieldElement51)> for e03::__anodized_fn_ensures_from_bytes::{closure#1}<'_0>}]
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
-  : core.ops.function.Fn __anodized_fn_ensures_from_bytes.closure_2
+  __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
+  : core.ops.function.Fn __anodized_fn_ensures_from_bytes.closure_1
   FieldElement51 (Bool × FieldElement51) := {
   FnMutInst :=
-    __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
+    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnMutTupleFieldElement51PairBoolFieldElement51
   call :=
-    __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
+    __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51.call
 }
 
 /-- [e03::__anodized_fn_requires_from_bytes]:
@@ -565,21 +579,18 @@ def __anodized_fn_requires_from_bytes
 /-- [e03::__anodized_fn_ensures_from_bytes]:
     Source: 'e03/src/lib.rs', lines 37:0-44:2 -/
 def __anodized_fn_ensures_from_bytes
-  (bytes : Array Std.U8 32#usize) (__anodized_output : FieldElement51) :
+  (bytes : Array Std.U8 32#usize) (__anodized_inputs : Array Std.U8 32#usize)
+  (__anodized_output : FieldElement51) :
   Result Bool
   := do
-  let __anodized_output1 ←
-    anodized.__.eval_once
-      __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnOnceTupleFieldElement51
-      __anodized_output
-  let (__anodized_post, __anodized_output2) ←
+  let (__anodized_post, __anodized_output1) ←
     anodized.__.apply_keep
-      __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
-      (true, bytes) __anodized_output1
+      __anodized_fn_ensures_from_bytes.closure.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
+      (true, bytes) __anodized_output
   let (__anodized_post1, _) ←
     anodized.__.apply_keep
-      __anodized_fn_ensures_from_bytes.closure_2.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
-      __anodized_post __anodized_output2
+      __anodized_fn_ensures_from_bytes.closure_1.Insts.CoreOpsFunctionFnTupleFieldElement51PairBoolFieldElement51
+      __anodized_post __anodized_output1
   ok __anodized_post1
 
 /-- [e03::__anodized_fn_qualifiers_from_bytes]
@@ -599,75 +610,105 @@ def spec_load8_at
   let i4 ← Slice.index_usize input i3
   let i5 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i4
   let i6 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i2 i5
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i2
+      i5
   let i7 ← 1#usize * 8#usize
   let i8 ← pow2 i7
   let i9 ← i + 1#usize
   let i10 ← Slice.index_usize input i9
   let i11 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i10
   let i12 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i8 i11
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i8
+      i11
   let i13 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i6 i12
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i6
+      i12
   let i14 ← 2#usize * 8#usize
   let i15 ← pow2 i14
   let i16 ← i + 2#usize
   let i17 ← Slice.index_usize input i16
   let i18 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i17
   let i19 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i15 i18
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i15 i18
   let i20 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i13 i19
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i13 i19
   let i21 ← 3#usize * 8#usize
   let i22 ← pow2 i21
   let i23 ← i + 3#usize
   let i24 ← Slice.index_usize input i23
   let i25 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i24
   let i26 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i22 i25
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i22 i25
   let i27 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i20 i26
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i20 i26
   let i28 ← 4#usize * 8#usize
   let i29 ← pow2 i28
   let i30 ← i + 4#usize
   let i31 ← Slice.index_usize input i30
   let i32 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i31
   let i33 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i29 i32
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i29 i32
   let i34 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i27 i33
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i27 i33
   let i35 ← 5#usize * 8#usize
   let i36 ← pow2 i35
   let i37 ← i + 5#usize
   let i38 ← Slice.index_usize input i37
   let i39 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i38
   let i40 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i36 i39
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i36 i39
   let i41 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i34 i40
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i34 i40
   let i42 ← 6#usize * 8#usize
   let i43 ← pow2 i42
   let i44 ← i + 6#usize
   let i45 ← Slice.index_usize input i44
   let i46 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i45
   let i47 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i43 i46
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i43 i46
   let i48 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i41 i47
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i41 i47
   let i49 ← 7#usize * 8#usize
   let i50 ← pow2 i49
   let i51 ← i + 7#usize
   let i52 ← Slice.index_usize input i51
   let i53 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i52
   let i54 ←
-    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulintint.mul i50 i53
-  anodized_logic.arithmetic.int.Insts.CoreOpsArithAddintint.add i48 i54
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
+      i50 i53
+  anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+    anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i48
+    i54
 
-/-- [e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
+/-- [e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}::call]:
     Source: 'e03/src/lib.rs', lines 65:22-65:66 -/
 def
-  __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
-  (c : __anodized_fn_ensures_load8_at.closure_1.closure) (_ : Unit) :
+  __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
+  (c : __anodized_fn_ensures_load8_at.closure.closure) (_ : Unit) :
   Result Bool
   := do
   let (i, s, i1) := c
@@ -675,175 +716,157 @@ def
   let i3 ← spec_load8_at s i1
   anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i2 i3
 
-/-- [e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
+/-- [e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}::call_mut]:
     Source: 'e03/src/lib.rs', lines 65:22-65:66 -/
 def
-  __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
-  (state : __anodized_fn_ensures_load8_at.closure_1.closure) (_ : Unit) :
-  Result (Bool × __anodized_fn_ensures_load8_at.closure_1.closure)
+  __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+  (state : __anodized_fn_ensures_load8_at.closure.closure) (_ : Unit) :
+  Result (Bool × __anodized_fn_ensures_load8_at.closure.closure)
   := do
   let b ←
-    __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
+    __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
       state ()
   ok (b, state)
 
-/-- [e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
+/-- [e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}::call_once]:
     Source: 'e03/src/lib.rs', lines 65:22-65:66 -/
 def
-  __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
-  (c : __anodized_fn_ensures_load8_at.closure_1.closure) (_ : Unit) :
+  __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+  (c : __anodized_fn_ensures_load8_at.closure.closure) (_ : Unit) :
   Result Bool
   := do
   let (b, _) ←
-    __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+    __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
       c ()
   ok b
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::FnOnce<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}]
     Source: 'e03/src/lib.rs', lines 65:22-65:66 -/
 @[reducible]
 def
-  __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
-  : core.ops.function.FnOnce __anodized_fn_ensures_load8_at.closure_1.closure
+  __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+  : core.ops.function.FnOnce __anodized_fn_ensures_load8_at.closure.closure
   Unit Bool := {
   call_once :=
-    __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+    __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::FnMut<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}]
     Source: 'e03/src/lib.rs', lines 65:22-65:66 -/
 @[reducible]
 def
-  __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
-  : core.ops.function.FnMut __anodized_fn_ensures_load8_at.closure_1.closure
-  Unit Bool := {
+  __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool
+  : core.ops.function.FnMut __anodized_fn_ensures_load8_at.closure.closure Unit
+  Bool := {
   FnOnceInst :=
-    __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+    __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool
   call_mut :=
-    __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+    __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{closure#1}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure#1}::{closure}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{closure}::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_ensures_load8_at::{closure}::{closure}<'_0, '_1, '_2>}]
     Source: 'e03/src/lib.rs', lines 65:22-65:66 -/
 @[reducible]
 def
-  __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
-  : core.ops.function.Fn __anodized_fn_ensures_load8_at.closure_1.closure Unit
+  __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnTupleBool
+  : core.ops.function.Fn __anodized_fn_ensures_load8_at.closure.closure Unit
   Bool := {
   FnMutInst :=
-    __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
+    __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool
   call :=
-    __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
+    __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
 }
 
-/-- [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}::call]:
+/-- [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}::call]:
     Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
 def
-  __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call
-  (c : __anodized_fn_ensures_load8_at.closure_1) (tupled_args : Std.U64) :
+  __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call
+  (c : __anodized_fn_ensures_load8_at.closure) (tupled_args : Std.U64) :
   Result (Bool × Std.U64)
   := do
   let (b, s, i) := c
-  let b1 ←
-    anodized.__.eval
-      __anodized_fn_ensures_load8_at.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
-      (tupled_args, s, i)
-  ok (b && b1, tupled_args)
+  if b
+  then
+    let b1 ←
+      anodized.__.eval
+        __anodized_fn_ensures_load8_at.closure.closure.Insts.CoreOpsFunctionFnTupleBool
+        (tupled_args, s, i)
+    ok (b1, tupled_args)
+  else ok (false, tupled_args)
 
-/-- [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}::call_mut]:
+/-- [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}::call_mut]:
     Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
 def
-  __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64.call_mut
-  (state : __anodized_fn_ensures_load8_at.closure_1) (args : Std.U64) :
-  Result ((Bool × Std.U64) × __anodized_fn_ensures_load8_at.closure_1)
+  __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64.call_mut
+  (state : __anodized_fn_ensures_load8_at.closure) (args : Std.U64) :
+  Result ((Bool × Std.U64) × __anodized_fn_ensures_load8_at.closure)
   := do
   let p ←
-    __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call
+    __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call
       state args
   ok (p, state)
 
-/-- [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}::call_once]:
+/-- [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}::call_once]:
     Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
 def
-  __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64.call_once
-  (c : __anodized_fn_ensures_load8_at.closure_1) (i : Std.U64) :
+  __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64.call_once
+  (c : __anodized_fn_ensures_load8_at.closure) (i : Std.U64) :
   Result (Bool × Std.U64)
   := do
   let (p, _) ←
-    __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64.call_mut
+    __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64.call_mut
       c i
   ok p
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}]
     Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64
-  : core.ops.function.FnOnce __anodized_fn_ensures_load8_at.closure_1 Std.U64
+  __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64
+  : core.ops.function.FnOnce __anodized_fn_ensures_load8_at.closure Std.U64
   (Bool × Std.U64) := {
   call_once :=
-    __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64.call_once
+    __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64.call_once
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnMut<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}]
     Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64
-  : core.ops.function.FnMut __anodized_fn_ensures_load8_at.closure_1 Std.U64
+  __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64
+  : core.ops.function.FnMut __anodized_fn_ensures_load8_at.closure Std.U64
   (Bool × Std.U64) := {
   FnOnceInst :=
-    __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64
+    __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64PairBoolU64
   call_mut :=
-    __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64.call_mut
+    __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64.call_mut
 }
 
-/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure#1}<'_0, '_1, '_2>}]
+/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::Fn<(u64,), (bool, u64)> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0, '_1, '_2>}]
     Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
 @[reducible]
 def
-  __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64
-  : core.ops.function.Fn __anodized_fn_ensures_load8_at.closure_1 Std.U64 (Bool
+  __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnTupleU64PairBoolU64
+  : core.ops.function.Fn __anodized_fn_ensures_load8_at.closure Std.U64 (Bool
   × Std.U64) := {
   FnMutInst :=
-    __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64
+    __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnMutTupleU64PairBoolU64
   call :=
-    __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call
-}
-
-/-- [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(), u64> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0>}::call_once]:
-    Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
-def
-  __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64.call_once
-  (c : __anodized_fn_ensures_load8_at.closure) (_ : Unit) :
-  Result Std.U64
-  := do
-  ok c
-
-/-- Trait implementation: [e03::__anodized_fn_ensures_load8_at::{impl core::ops::function::FnOnce<(), u64> for e03::__anodized_fn_ensures_load8_at::{closure}<'_0>}]
-    Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
-@[reducible]
-def __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64
-  : core.ops.function.FnOnce __anodized_fn_ensures_load8_at.closure Unit
-  Std.U64 := {
-  call_once :=
-    __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64.call_once
+    __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnTupleU64PairBoolU64.call
 }
 
 /-- [e03::__anodized_fn_ensures_load8_at]:
     Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
 def __anodized_fn_ensures_load8_at
-  (input : Slice Std.U8) (i : Std.Usize) (__anodized_output : Std.U64) :
+  (input : Slice Std.U8) (i : Std.Usize)
+  (__anodized_inputs : ((Slice Std.U8) × Std.Usize))
+  (__anodized_output : Std.U64) :
   Result Bool
   := do
-  let __anodized_output1 ←
-    anodized.__.eval_once
-      __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnOnceTupleU64
-      __anodized_output
   let (__anodized_post, _) ←
     anodized.__.apply_keep
-      __anodized_fn_ensures_load8_at.closure_1.Insts.CoreOpsFunctionFnTupleU64PairBoolU64
-      (true, input, i) __anodized_output1
+      __anodized_fn_ensures_load8_at.closure.Insts.CoreOpsFunctionFnTupleU64PairBoolU64
+      (true, input, i) __anodized_output
   ok __anodized_post
 
 /-- [e03::__anodized_fn_requires_load8_at::{impl core::ops::function::Fn<(), bool> for e03::__anodized_fn_requires_load8_at::{closure}<'_0, '_1>}::call]:
@@ -916,11 +939,9 @@ def __anodized_fn_requires_load8_at.closure.Insts.CoreOpsFunctionFnTupleBool :
     Source: 'e03/src/lib.rs', lines 63:0-66:2 -/
 def __anodized_fn_requires_load8_at
   (input : Slice Std.U8) (i : Std.Usize) : Result Bool := do
-  let b ←
-    anodized.__.eval
-      __anodized_fn_requires_load8_at.closure.Insts.CoreOpsFunctionFnTupleBool
-      (i, input)
-  ok (true && b)
+  anodized.__.eval
+    __anodized_fn_requires_load8_at.closure.Insts.CoreOpsFunctionFnTupleBool
+    (i, input)
 
 /-- [e03::load8_at]:
     Source: 'e03/src/lib.rs', lines 67:0-76:1 -/

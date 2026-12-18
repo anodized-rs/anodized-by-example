@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "anodized"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "79933632536403ffb0ac407ff5334b1f5568a07b4585c12b285e8fa1a6e58c6a"
+checksum = "e69a5a3f90a7b5f979ed1647f6ba1304bcf8e274aeded060011ff0d58472058e"
 dependencies = [
  "anodized-logic 0.8.0",
  "anodized-macros 0.8.0",
@@ -24,9 +24,9 @@ dependencies = [
 
 [[package]]
 name = "anodized-core"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "40b3ab9425cb61b9916d45b6b4285899ab1b658f58f58568e40e1ea9c96df34d"
+checksum = "99e5d8e60c92566641755c633db7f4e0b6f454d13565dbd3072100877f2ae7f5"
 dependencies = [
  "bitflags",
  "proc-macro2",
@@ -48,9 +48,9 @@ dependencies = [
 
 [[package]]
 name = "anodized-logic"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eec223e8af98e51e947305771f5977c6a125804f5396ad15406ccc11b0082653"
+checksum = "9ddaf86fbd72ca6cb636895e65550af2a0994242f961c7dc1b1f431ae24da0ab"
 dependencies = [
  "anodized-macros 0.8.0",
  "num-bigint",
@@ -64,13 +64,15 @@ checksum = "880cbad7dff842063e30959c0480014cbdb2a0a29aee79c9eb789acc0f08f6dc"
 dependencies = [
  "anodized-macros 0.9.0",
  "num-bigint",
+ "num-integer",
+ "num-traits",
 ]
 
 [[package]]
 name = "anodized-macros"
-version = "0.8.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6dd17e20e649225fdb73b37f19f5950a869cdba62591bf62794cc6c49af5338e"
+checksum = "38db83e3bc2a45d66c191047a7c33f54d41230c48d8f22f66844d69230a2806c"
 dependencies = [
  "anodized-core 0.8.0",
  "proc-macro2",
