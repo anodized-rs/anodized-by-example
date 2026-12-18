@@ -34,3 +34,10 @@ theorem fn_pre_implies_post_f4 : ∀ x, __anodized_fn_requires_f4 x = ok true �
   step*
   simp
   scalar_tac
+
+theorem fn_pre_implies_post_flip : ∀ x, __anodized_fn_requires_flip x = ok (true, x) →
+    e01.flip x ⦃ x' => __anodized_fn_ensures_flip x' x () = ok (true, x', x) ⦄ := by
+  intro x _
+  cases x <;> simp [e01.flip, __anodized_fn_ensures_flip, anodized.__.eval,
+    __anodized_fn_ensures_flip.closure.Insts.CoreOpsFunctionFnTupleBool.call,
+    __anodized_fn_ensures_flip.closure_1.Insts.CoreOpsFunctionFnTupleBool.call]
