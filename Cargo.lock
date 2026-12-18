@@ -115,7 +115,7 @@ dependencies = [
 name = "e02"
 version = "0.1.0"
 dependencies = [
- "anodized 0.8.0",
+ "anodized 0.11.0",
 ]
 
 [[package]]

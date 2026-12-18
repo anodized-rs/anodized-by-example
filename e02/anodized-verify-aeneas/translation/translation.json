@@ -4,13 +4,13 @@
   "crate": "e02",
   "functions": [
     {
-      "def_id": 27,
+      "def_id": 26,
       "lean_name": "e02.anodized.__.apply_keep",
       "lean_file": "translation/Funs.lean",
       "rust_name": "anodized::__::apply_keep",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs",
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.11.0/src/__.rs",
         "begin_line": 6,
         "end_line": 6
       },
@@ -27,7 +27,7 @@
       "rust_name": "anodized::__::eval",
       "is_local": false,
       "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs",
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.11.0/src/__.rs",
         "begin_line": 14,
         "end_line": 14
       },
@@ -38,40 +38,10 @@
       "reducible": false
     },
     {
-      "def_id": 26,
-      "lean_name": "e02.anodized.__.eval_once",
+      "def_id": 196,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "anodized::__::eval_once",
-      "is_local": false,
-      "source": {
-        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-0.8.0/src/__.rs",
-        "begin_line": 21,
-        "end_line": 21
-      },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 35,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsize.call_once",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(), core::option::Option<usize>> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0>}::call_once",
-      "is_local": true,
-      "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 },
-      "is_opaque": false,
-      "can_fail": true,
-      "can_diverge": false,
-      "is_rec": false,
-      "reducible": false
-    },
-    {
-      "def_id": 198,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::Fn<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}::call",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::Fn<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}::call",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 9, "end_line": 12 },
       "is_opaque": false,
@@ -81,10 +51,10 @@
       "reducible": false
     },
     {
-      "def_id": 205,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
+      "def_id": 203,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}::call_mut",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 9, "end_line": 12 },
       "is_opaque": false,
@@ -94,10 +64,10 @@
       "reducible": false
     },
     {
-      "def_id": 204,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
+      "def_id": 202,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}::call_once",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 9, "end_line": 12 },
       "is_opaque": false,
@@ -107,10 +77,10 @@
       "reducible": false
     },
     {
-      "def_id": 36,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call",
+      "def_id": 34,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize.call",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::Fn<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}::call",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::Fn<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}::call",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 },
       "is_opaque": false,
@@ -120,10 +90,10 @@
       "reducible": false
     },
     {
-      "def_id": 148,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize.call_mut",
+      "def_id": 146,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize.call_mut",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnMut<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}::call_mut",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnMut<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}::call_mut",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 },
       "is_opaque": false,
@@ -133,10 +103,10 @@
       "reducible": false
     },
     {
-      "def_id": 147,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize.call_once",
+      "def_id": 145,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize.call_once",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}::call_once",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}::call_once",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 },
       "is_opaque": false,
@@ -201,7 +171,7 @@
       "reducible": false
     },
     {
-      "def_id": 34,
+      "def_id": 33,
       "lean_name": "e02.__anodized_fn_requires_bin_search.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e02::__anodized_fn_requires_bin_search::{impl core::ops::function::Fn<(), bool> for e02::__anodized_fn_requires_bin_search::{closure}<'_0>}::call",
@@ -214,7 +184,7 @@
       "reducible": false
     },
     {
-      "def_id": 145,
+      "def_id": 143,
       "lean_name": "e02.__anodized_fn_requires_bin_search.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e02::__anodized_fn_requires_bin_search::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_requires_bin_search::{closure}<'_0>}::call_mut",
@@ -227,7 +197,7 @@
       "reducible": false
     },
     {
-      "def_id": 144,
+      "def_id": 142,
       "lean_name": "e02.__anodized_fn_requires_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e02::__anodized_fn_requires_bin_search::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_requires_bin_search::{closure}<'_0>}::call_once",
@@ -266,7 +236,7 @@
       "reducible": false
     },
     {
-      "def_id": 37,
+      "def_id": 35,
       "lean_name": "e02.bin_search.closure.Insts.CoreOpsFunctionFnTupleBool.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e02::bin_search::{impl core::ops::function::Fn<(), bool> for e02::bin_search::{closure}}::call",
@@ -279,7 +249,7 @@
       "reducible": false
     },
     {
-      "def_id": 38,
+      "def_id": 36,
       "lean_name": "e02.bin_search.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e02::bin_search::{impl core::ops::function::Fn<(), ()> for e02::bin_search::{closure#1}}::call",
@@ -350,14 +320,6 @@
     },
     {
       "def_id": 8,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1",
-      "lean_file": "translation/Types.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure#1}",
-      "is_local": true,
-      "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 }
-    },
-    {
-      "def_id": 9,
       "lean_name": "e02.bin_search.closure",
       "lean_file": "translation/Types.lean",
       "rust_name": "e02::bin_search::{closure}",
@@ -365,7 +327,7 @@
       "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 }
     },
     {
-      "def_id": 10,
+      "def_id": 9,
       "lean_name": "e02.bin_search.closure_1",
       "lean_file": "translation/Types.lean",
       "rust_name": "e02::bin_search::{closure#1}",
@@ -373,10 +335,10 @@
       "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 }
     },
     {
-      "def_id": 46,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.closure",
+      "def_id": 45,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.closure",
       "lean_file": "translation/Types.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure}::{closure}",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 9, "end_line": 12 }
     },
@@ -403,32 +365,21 @@
   "trait_decls": [],
   "trait_impls": [
     {
-      "def_id": 8,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsize",
+      "def_id": 38,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(), core::option::Option<usize>> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0>}",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}",
       "is_local": true,
-      "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 },
-      "impl_trait_def_id": 7,
+      "source": { "file": "e02/src/lib.rs", "begin_line": 9, "end_line": 12 },
+      "impl_trait_def_id": 9,
       "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
       "def_id": 39,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}",
-      "is_local": true,
-      "source": { "file": "e02/src/lib.rs", "begin_line": 9, "end_line": 12 },
-      "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 40,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 9, "end_line": 12 },
       "impl_trait_def_id": 10,
@@ -436,32 +387,32 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 35,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool",
+      "def_id": 34,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.closure.Insts.CoreOpsFunctionFnTupleBool",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure#1}::{impl core::ops::function::Fn<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure#1}::{closure}<'_0, '_1, '_2>}",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{closure}::{impl core::ops::function::Fn<(), bool> for e02::__anodized_fn_ensures_bin_search::{closure}::{closure}<'_0, '_1, '_2>}",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 9, "end_line": 12 },
       "impl_trait_def_id": 5,
       "impl_trait_rust_name": "core::ops::function::Fn",
+      "impl_trait_is_builtin": true
+    },
+    {
+      "def_id": 19,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize",
+      "lean_file": "translation/Funs.lean",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}",
+      "is_local": true,
+      "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 },
+      "impl_trait_def_id": 9,
+      "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
       "def_id": 20,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnOnceTupleOptionUsizePairBoolOptionUsize",
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnOnce<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}",
-      "is_local": true,
-      "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 },
-      "impl_trait_def_id": 7,
-      "impl_trait_rust_name": "core::ops::function::FnOnce",
-      "impl_trait_is_builtin": true
-    },
-    {
-      "def_id": 21,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnMutTupleOptionUsizePairBoolOptionUsize",
-      "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnMut<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::FnMut<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 },
       "impl_trait_def_id": 10,
@@ -469,10 +420,10 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 11,
-      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure_1.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize",
+      "def_id": 10,
+      "lean_name": "e02.__anodized_fn_ensures_bin_search.closure.Insts.CoreOpsFunctionFnTupleOptionUsizePairBoolOptionUsize",
       "lean_file": "translation/Funs.lean",
-      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::Fn<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure#1}<'_0, '_1, '_2>}",
+      "rust_name": "e02::__anodized_fn_ensures_bin_search::{impl core::ops::function::Fn<(core::option::Option<usize>,), (bool, core::option::Option<usize>)> for e02::__anodized_fn_ensures_bin_search::{closure}<'_0, '_1, '_2>}",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 6, "end_line": 13 },
       "impl_trait_def_id": 5,
@@ -480,18 +431,18 @@
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 17,
+      "def_id": 16,
       "lean_name": "e02.__anodized_fn_requires_bin_search.closure.Insts.CoreOpsFunctionFnOnceTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e02::__anodized_fn_requires_bin_search::{impl core::ops::function::FnOnce<(), bool> for e02::__anodized_fn_requires_bin_search::{closure}<'_0>}",
       "is_local": true,
       "source": { "file": "e02/src/lib.rs", "begin_line": 8, "end_line": 8 },
-      "impl_trait_def_id": 7,
+      "impl_trait_def_id": 9,
       "impl_trait_rust_name": "core::ops::function::FnOnce",
       "impl_trait_is_builtin": true
     },
     {
-      "def_id": 18,
+      "def_id": 17,
       "lean_name": "e02.__anodized_fn_requires_bin_search.closure.Insts.CoreOpsFunctionFnMutTupleBool",
       "lean_file": "translation/Funs.lean",
       "rust_name": "e02::__anodized_fn_requires_bin_search::{impl core::ops::function::FnMut<(), bool> for e02::__anodized_fn_requires_bin_search::{closure}<'_0>}",
