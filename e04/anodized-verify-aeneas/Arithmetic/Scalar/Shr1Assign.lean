@@ -27,8 +27,6 @@ private theorem shr1_sum_step {S S' P limb v c c' Self T : ℕ} (hset : S' + P *
 
 namespace e04.scalar.Scalar52
 
-open e04.scalar (shr1_assign_loop)
-
 /-- The loop of `shr1_assign` shifts the limbs right by one bit, from the top limb down,
 moving each limb's low bit into the next limb below. -/
 @[local step]
@@ -101,16 +99,10 @@ private theorem shr1_assign_loop_spec (self : Scalar52)
     simp only [Scalar52.asNat_def, Array.asNat_eq_sum]
 
 @[step]
-theorem _root_.e04.scalar.shr1_assign_spec (self : Scalar52) (hself : self.LimbsLt 52) :
-    e04.scalar.shr1_assign self ⦃ (c : U64) (r : Scalar52) =>
-      2 * r.asNat + c.val = self.asNat ∧ c.val < 2 ∧ r.LimbsLt 52 ⦄ := by
-  unfold e04.scalar.shr1_assign
-  step*
-
-@[step]
 theorem shr1_assign_spec (self : Scalar52) (hself : self.LimbsLt 52) :
     e04.scalar.Scalar52.shr1_assign self ⦃ (c : U64) (r : Scalar52) =>
-      2 * r.asNat + c.val = self.asNat ∧ c.val < 2 ∧ r.LimbsLt 52 ⦄ :=
-  e04.scalar.shr1_assign_spec self hself
+      2 * r.asNat + c.val = self.asNat ∧ c.val < 2 ∧ r.LimbsLt 52 ⦄ := by
+  unfold shr1_assign
+  step*
 
 end e04.scalar.Scalar52

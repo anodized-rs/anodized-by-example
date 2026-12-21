@@ -14,14 +14,14 @@ open scoped Helpers.IndexStep in
 @[local step]
 private theorem add_assign_loop_spec (self rhs : FieldElement51)
     (hself : self.LimbsLt 54) (hrhs : rhs.LimbsLt 54) :
-    add_assign_loop { start := 0#usize, «end» := 5#usize } rhs self ⦃ (r : FieldElement51) =>
+    add_assign_loop { start := 0#usize, «end» := 5#usize } self rhs ⦃ (r : FieldElement51) =>
       ∀ i : ℕ, i < 5 → r[i]!.val = self[i]!.val + rhs[i]!.val ⦄ := by
   unfold add_assign_loop
   apply loop.spec_decr_nat (measure := fun (iter, _, _) => 5 - iter.start.val)
-    (inv := fun (iter, b, a) => b = rhs ∧ iter.end = 5#usize ∧ iter.start.val ≤ 5 ∧
+    (inv := fun (iter, a, b) => b = rhs ∧ iter.end = 5#usize ∧ iter.start.val ≤ 5 ∧
       (∀ i < iter.start.val, a[i]!.val = self[i]!.val + rhs[i]!.val) ∧
       ∀ i : ℕ, i < 5 → iter.start.val ≤ i → a[i]! = self[i]!)
-  · rintro ⟨iter, b, a⟩ ⟨hb, hend, hstart, hlo, hhi⟩
+  · rintro ⟨iter, a, b⟩ ⟨hb, hend, hstart, hlo, hhi⟩
     subst hb
     unfold add_assign_loop.body
     by_cases hlt : iter.start.val < 5

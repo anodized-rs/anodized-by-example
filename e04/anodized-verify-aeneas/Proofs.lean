@@ -51,7 +51,7 @@ local macro "contract_arith" : tactic => `(tactic|(
   all_goals first | assumption | (repeat' constructor) <;> assumption | omega | grind))
 
 local macro "read_contract" h:term : tactic => `(tactic|(
-  apply of_requires_true $h
+  apply of_requires_ok $h
   step* <;> contract_arith))
 
 local macro "check_contract" : tactic => `(tactic|(
@@ -134,20 +134,32 @@ theorem fn_pre_implies_post_field_sub (a b) : contract field.sub a b := by
 theorem fn_pre_implies_post_field_mul (a b) : contract field.mul a b := by
   use_backend field.mul_spec
 
-theorem fn_pre_implies_post_field_add_assign (a b) : contract field.add_assign a b := by
+theorem fn_pre_implies_post_field_add_assign (a : field.FieldElement51) (b : field.FieldElement51) :
+    field.__anodized_fn_requires_add_assign a b = ok (true, a) →
+    field.add_assign a b ⦃ a' =>
+      field.__anodized_fn_ensures_add_assign a' b (a, b) () = ok (true, a', a) ⦄ := by
   use_backend field.add_assign_spec
 
-theorem fn_pre_implies_post_field_sub_assign (a b) : contract field.sub_assign a b := by
+theorem fn_pre_implies_post_field_sub_assign (a : field.FieldElement51) (b : field.FieldElement51) :
+    field.__anodized_fn_requires_sub_assign a b = ok (true, a) →
+    field.sub_assign a b ⦃ a' =>
+      field.__anodized_fn_ensures_sub_assign a' b (a, b) () = ok (true, a', a) ⦄ := by
   use_backend field.sub_assign_spec
 
-theorem fn_pre_implies_post_field_mul_assign (a b) : contract field.mul_assign a b := by
+theorem fn_pre_implies_post_field_mul_assign (a : field.FieldElement51) (b : field.FieldElement51) :
+    field.__anodized_fn_requires_mul_assign a b = ok (true, a) →
+    field.mul_assign a b ⦃ a' =>
+      field.__anodized_fn_ensures_mul_assign a' b (a, b) () = ok (true, a', a) ⦄ := by
   use_backend field.mul_assign_spec
 
 theorem fn_pre_implies_post_field_neg (a) : contract field.neg a := by
   use_backend field.neg_spec
 
-theorem fn_pre_implies_post_field_negate (a) : contract field.negate a := by
-  use_backend field.negate_spec
+theorem fn_pre_implies_post_field_FieldElement51_negate (self : field.FieldElement51) :
+    field.FieldElement51.__anodized_fn_requires_negate self = ok (true, self) →
+    field.FieldElement51.negate self ⦃ self' =>
+      field.FieldElement51.__anodized_fn_ensures_negate self' self () = ok (true, self', self) ⦄ := by
+  use_backend field.FieldElement51.negate_spec
 
 theorem fn_pre_implies_post_field_zero : contract field.zero := by
   unfold field.zero
@@ -272,14 +284,44 @@ theorem fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part2 (sum) :
   obtain ⟨carry, word⟩ := result
   check_contract
 
-/-! ### Adapters -/
-
-theorem fn_pre_implies_post_scalar_shr1_assign (a) : contract scalar.shr1_assign a := by
+theorem fn_pre_implies_post_scalar_Scalar52_shr1_assign (self : scalar.Scalar52) :
+    scalar.Scalar52.__anodized_fn_requires_shr1_assign self = ok (true, self) →
+    scalar.Scalar52.shr1_assign self ⦃ (carry : Std.U64) (self' : scalar.Scalar52) =>
+      scalar.Scalar52.__anodized_fn_ensures_shr1_assign self' self carry = ok (true, self', self) ⦄ := by
   intro h
-  have ha_limbs : a.LimbsLt 52 := by read_contract h
-  step with scalar.shr1_assign_spec as ⟨result, hvalue, hcarry, hbound⟩
-  obtain ⟨carry, r⟩ := result
+  have hself : self.LimbsLt 52 := by read_contract h
+  step with scalar.Scalar52.shr1_assign_spec as ⟨carry, r, hvalue, hcarry, hbound⟩
   check_contract
+
+theorem fn_pre_implies_post_scalar_Scalar52_conditional_add_l (self : scalar.Scalar52) (condition : Bool) :
+    scalar.Scalar52.__anodized_fn_requires_conditional_add_l self condition = ok (true, self) →
+    scalar.Scalar52.conditional_add_l self condition ⦃ (carry : Std.U64) (self' : scalar.Scalar52) =>
+      scalar.Scalar52.__anodized_fn_ensures_conditional_add_l self' condition (self, condition) carry =
+        ok (true, self', self) ⦄ := by
+  intro h
+  have hself : self.LimbsLt 52 := by read_contract h
+  step with scalar.Scalar52.conditional_add_l_carry_spec as ⟨carry, r, hsum, htop, hbound⟩
+  rw [eq_ok_iff]
+  step as ⟨bound, hb⟩
+  have hvalid : bound = true := by
+    simpa only [hb, decide_eq_true_eq, scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq] using hbound
+  rw [ite_eq_left hvalid]
+  step as ⟨power, hpower⟩
+  step as ⟨mask, hmask⟩
+  have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
+  step with UScalar.and_two_pow_sub_one_spec carry mask 52 hmask' as ⟨low, hlow⟩
+  step with Array.index_usize_getElem!_spec as ⟨top, hindex⟩
+  have heq : low = top := by
+    apply UScalar.eq_of_val_eq
+    rw [hlow, hindex, htop]
+  simp only [heq, decide_true, ite_true]
+  step*
+  simp only [scalar.Scalar52.asNat_def, asNat_eq_limbValue] at hsum
+  have hflag : condition.toNat = if condition then 1 else 0 := by cases condition <;> rfl
+  simp only [*, decide_eq_true_eq, Nat.shiftRight_eq_div_pow, Array.val_to_slice,
+    Array.length_eq, ← Int.natCast_mul, ← Int.natCast_add]
+
+/-! ### Adapters -/
 
 theorem fn_pre_implies_post_scalar_index (a index) : contract scalar.index a index := by
   unfold scalar.index
@@ -303,29 +345,3 @@ theorem fn_pre_implies_post_scalar_zero : contract scalar.zero := by
   obtain ⟨hv, hb⟩ := scalar.Scalar52.ZERO_spec
   simp only [Std.WP.spec_ok]
   check_contract
-
-theorem fn_pre_implies_post_scalar_conditional_add_l (a condition) :
-    contract scalar.conditional_add_l a condition := by
-  intro h
-  have ha_limbs : a.LimbsLt 52 := by read_contract h
-  step with scalar.conditional_add_l_spec as ⟨result, hsum, htop, hbound⟩
-  obtain ⟨carry, r⟩ := result
-  rw [eq_ok_iff]
-  step as ⟨bound, hb⟩
-  have hvalid : bound = true := by
-    simpa only [hb, decide_eq_true_eq, scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq] using hbound
-  rw [ite_eq_left hvalid]
-  step as ⟨power, hpower⟩
-  step as ⟨mask, hmask⟩
-  have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
-  step with UScalar.and_two_pow_sub_one_spec carry mask 52 hmask' as ⟨low, hlow⟩
-  step with Array.index_usize_getElem!_spec as ⟨top, hindex⟩
-  have heq : low = top := by
-    apply UScalar.eq_of_val_eq
-    rw [hlow, hindex, htop]
-  simp only [heq, decide_true, ite_true]
-  step*
-  simp only [scalar.Scalar52.asNat_def, asNat_eq_limbValue] at hsum
-  have hflag : condition.toNat = if condition then 1 else 0 := by cases condition <;> rfl
-  simp only [*, decide_eq_true_eq, Nat.shiftRight_eq_div_pow, Array.val_to_slice,
-    Array.length_eq, ← Int.natCast_mul, ← Int.natCast_add]

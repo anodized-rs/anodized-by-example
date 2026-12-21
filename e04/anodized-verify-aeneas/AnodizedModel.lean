@@ -160,8 +160,8 @@ scoped macro "contract " f:ident args:term:max* : term => do
     | arg :: rest => `(($arg, $(rest.toArray),*))
   `($pre $args* = ok true → $f $args* ⦃ result => $post $args* $inputs result = ok true ⦄)
 
-theorem of_requires_true {m : Result Bool} {P : Prop} (h : m = ok true)
-    (hs : m ⦃ b => b = true → P ⦄) : P := by
+theorem of_requires_ok {α} {m : Result α} {v : α} {P : Prop} (h : m = ok v)
+    (hs : m ⦃ b => b = v → P ⦄) : P := by
   simp only [h, Std.WP.spec_ok] at hs
   exact hs trivial
 

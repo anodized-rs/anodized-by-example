@@ -16,8 +16,6 @@ open e04.scalar (Scalar52)
 
 namespace e04.scalar.Scalar52
 
-open e04.scalar (conditional_add_l_loop)
-
 open scoped Helpers.MaskStep
 
 /-- One carry step: adding `s + c · l` and the incoming carry `cin` at position `P`. -/
@@ -36,7 +34,7 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : Bool)
     (mask : U64)
     (hself : self.LimbsLt 52)
     (hmask : mask.val = 2 ^ 52 - 1) :
-    conditional_add_l_loop { start := 0#usize, «end» := 5#usize } condition self 0#u64 mask
+    conditional_add_l_loop { start := 0#usize, «end» := 5#usize } self condition 0#u64 mask
     ⦃ (c : U64) (r : Scalar52) =>
       r.asNat + montgomeryRadix * (c.val / 2 ^ 52) =
         self.asNat + (if condition = true then 1 else 0) * Scalar52.asNat constants.L ∧
@@ -110,15 +108,14 @@ private theorem eq_mod_of_add_mul_eq {r q x M : ℕ} (hr : r < M) (h : r + M * q
     r = x % M := by
   rw [← h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
 
-@[step]
-theorem _root_.e04.scalar.conditional_add_l_spec (self : Scalar52) (condition : Bool)
+theorem conditional_add_l_carry_spec (self : Scalar52) (condition : Bool)
     (hself : self.LimbsLt 52) :
-    e04.scalar.conditional_add_l self condition ⦃ (c : U64) (r : Scalar52) =>
+    conditional_add_l self condition ⦃ (c : U64) (r : Scalar52) =>
       r.asNat + (c.val / 2 ^ 52) * montgomeryRadix =
         self.asNat + (if condition then 1 else 0) * L ∧
       c.val % 2 ^ 52 = r[4]!.val ∧
       r.LimbsLt 52 ⦄ := by
-  unfold e04.scalar.conditional_add_l
+  unfold conditional_add_l
   step as ⟨two_pow_52, htwo_pow_52⟩
   step as ⟨mask, hmask⟩
   have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
@@ -134,7 +131,7 @@ theorem conditional_add_l_spec (self : Scalar52) (condition : Bool)
       (condition = false → r.asNat = self.asNat) ∧
       (condition = true → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
       r.LimbsLt 52 ⦄ := by
-  apply spec_mono (e04.scalar.conditional_add_l_spec self condition hself)
+  apply spec_mono (conditional_add_l_carry_spec self condition hself)
   rintro ⟨c, r⟩ ⟨hsum, _, hr⟩
   have hr_lt := Scalar52.asNat_lt r hr
   have hself_lt := Scalar52.asNat_lt self hself
