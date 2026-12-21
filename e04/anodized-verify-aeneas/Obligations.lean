@@ -11,7 +11,7 @@ Each `recall` requires an existing theorem with exactly the stated spec.
 Aeneas declares the external integer operations. `AnodizedIntModel` states their laws.
 
 Operators and in-place methods delegate to the specified field and scalar operations.
-The constant accessors carry their specs next to the constants in `field` and `scalar`.
+The constant accessors carry their specs next to the constants in `field`, `scalar`, and `constants`.
 The constructors and indexing traits have adjacent value-returning adapters.
 -/
 
@@ -43,6 +43,7 @@ recall fn_pre_implies_post_field_mul_m :
  I32.Insts.Anodized_logicArithmeticIntOperand.as_int,
  I32.Insts.CoreOpsArithMulintint.mul,
  U32.Insts.Anodized_logicArithmeticNatOperand.as_nat,
+ U64.Insts.CoreOpsArithMulintint.mul,
  anodized_logic.arithmetic.int_methods.int.pow,
  anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand.as_int,
  anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone,
@@ -297,6 +298,36 @@ recall fn_pre_implies_post_field_negate :
     field.__anodized_fn_requires_negate a = ok true →
     field.negate a ⦃ result =>
       field.__anodized_fn_ensures_negate a a result = ok true ⦄
+
+/-- The extracted precondition implies the postcondition for `e04.field.sixteen_p`. -/
+recall fn_pre_implies_post_field_sixteen_p :
+  field.__anodized_fn_requires_sixteen_p = ok true →
+    field.sixteen_p ⦃ result =>
+      field.__anodized_fn_ensures_sixteen_p () result = ok true ⦄
+
+/-- The extracted precondition implies the postcondition for `e04.constants.order`. -/
+recall fn_pre_implies_post_constants_order :
+  constants.__anodized_fn_requires_order = ok true →
+    constants.order ⦃ result =>
+      constants.__anodized_fn_ensures_order () result = ok true ⦄
+
+/-- The extracted precondition implies the postcondition for `e04.constants.lfactor`. -/
+recall fn_pre_implies_post_constants_lfactor :
+  constants.__anodized_fn_requires_lfactor = ok true →
+    constants.lfactor ⦃ result =>
+      constants.__anodized_fn_ensures_lfactor () result = ok true ⦄
+
+/-- The extracted precondition implies the postcondition for `e04.constants.r`. -/
+recall fn_pre_implies_post_constants_r :
+  constants.__anodized_fn_requires_r = ok true →
+    constants.r ⦃ result =>
+      constants.__anodized_fn_ensures_r () result = ok true ⦄
+
+/-- The extracted precondition implies the postcondition for `e04.constants.rr`. -/
+recall fn_pre_implies_post_constants_rr :
+  constants.__anodized_fn_requires_rr = ok true →
+    constants.rr ⦃ result =>
+      constants.__anodized_fn_ensures_rr () result = ok true ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.zero`. -/
 recall fn_pre_implies_post_field_zero :

@@ -30,6 +30,17 @@ mod test {
     use crate::scalar::{index, index_mut, zero};
 
     #[test]
+    fn montgomery_constants() {
+        assert_eq!(value(&constants::order()), l());
+        assert_eq!(
+            (constants::lfactor() * l() + 1) % int::from(2).pow(52_u32),
+            0
+        );
+        assert_eq!(value(&constants::r()), radix() % l());
+        assert_eq!(value(&constants::rr()), radix().pow(2_u32) % l());
+    }
+
+    #[test]
     fn encoding_boundaries() {
         let order = constants::L.to_bytes();
         let s = Scalar52::from_bytes(&order);

@@ -52,6 +52,8 @@ structure AnodizedIntModel where
     int.Insts.CoreOpsArithMulAssign.mul_assign i32Operand x y ⦃ z => equivInt z = equivInt x * y.val ⦄
   i32Mul_spec (x : Std.I32) (y : int) :
     I32.Insts.CoreOpsArithMulintint.mul x y ⦃ z => equivInt z = x.val * equivInt y ⦄
+  u64Mul_spec (x : Std.U64) (y : int) :
+    U64.Insts.CoreOpsArithMulintint.mul x y ⦃ z => equivInt z = (x.val : Int) * equivInt y ⦄
   pow_spec (x : int) (k : Std.U32) :
     anodized_logic.arithmetic.int_methods.int.pow e04.U32.Insts.Anodized_logicArithmeticNatOperand x k
       ⦃ z => equivInt z = equivInt x ^ k.val ⦄
@@ -79,6 +81,7 @@ namespace Anodized
 @[step] abbrev int_mul_int_step := logic.mul_spec
 @[step] abbrev int_mul_assign_i32_step := logic.mulAssignI32_spec
 @[step] abbrev i32_mul_int_step := logic.i32Mul_spec
+@[step] abbrev u64_mul_int_step := logic.u64Mul_spec
 @[step] abbrev int_pow_u32_step := logic.pow_spec
 @[step] abbrev int_rem_int_step := logic.rem_spec
 

@@ -11,8 +11,10 @@
 
 //! Constants for scalar arithmetic modulo the base point order.
 
-use super::scalar::Scalar52;
-use anodized::arithmetic::int;
+use crate::model::radix;
+use crate::scalar::Scalar52;
+use crate::scalar_model::{limbs_lt, value};
+use anodized::{arithmetic::int, spec};
 
 /// The scalar order represented by [`L`], as an unbounded integer for specs.
 pub fn l() -> int {
@@ -28,8 +30,36 @@ pub const L: Scalar52 = Scalar52([
     0x0000100000000000,
 ]);
 
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
+#[spec(
+    ensures: |r| [
+        limbs_lt(&r, 52),
+        value(&r) == l(),
+    ],
+)]
+pub(crate) fn order() -> Scalar52 {
+    L
+}
+
 /// `L` * `LFACTOR` = -1 (mod 2^52)
 pub const LFACTOR: u64 = 0x51da312547e1b;
+
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
+#[spec(
+    ensures: |r| [
+        r < (1_u64 << 52),
+        (r * l() + 1) % int::from(2).pow(52_u32) == int::from(0),
+    ],
+)]
+pub(crate) fn lfactor() -> u64 {
+    LFACTOR
+}
 
 /// `R` = R % L where R = 2^260
 pub const R: Scalar52 = Scalar52([
@@ -40,6 +70,20 @@ pub const R: Scalar52 = Scalar52([
     0x00000fffffffffff,
 ]);
 
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
+#[spec(
+    ensures: |r| [
+        limbs_lt(&r, 52),
+        value(&r) == radix() % l(),
+    ],
+)]
+pub(crate) fn r() -> Scalar52 {
+    R
+}
+
 /// `RR` = (R^2) % L where R = 2^260
 pub const RR: Scalar52 = Scalar52([
     0x0009d265e952d13b,
@@ -48,3 +92,17 @@ pub const RR: Scalar52 = Scalar52([
     0x0003dceec73d217f,
     0x000009411b7c309a,
 ]);
+
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
+#[spec(
+    ensures: |r| [
+        limbs_lt(&r, 52),
+        value(&r) == radix().pow(2_u32) % l(),
+    ],
+)]
+pub(crate) fn rr() -> Scalar52 {
+    RR
+}

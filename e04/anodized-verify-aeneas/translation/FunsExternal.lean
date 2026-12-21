@@ -151,6 +151,17 @@ axiom I32.Insts.CoreOpsArithMulintint.mul
   Std.I32 → anodized_logic.arithmetic.int → Result
     anodized_logic.arithmetic.int
 
+/-- [anodized_logic::arithmetic::int_ops::{impl core::ops::arith::Mul<anodized_logic::arithmetic::int, anodized_logic::arithmetic::int> for u64}::mul]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/shared_ops.rs', lines 9:12-9:50; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_ops.rs', lines 69:0-70:49
+    Name pattern: [anodized_logic::arithmetic::int_ops::{core::ops::arith::Mul<u64, anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::mul]
+    Visibility: public -/
+@[rust_fun
+  "anodized_logic::arithmetic::int_ops::{core::ops::arith::Mul<u64, anodized_logic::arithmetic::int, anodized_logic::arithmetic::int>}::mul"]
+axiom U64.Insts.CoreOpsArithMulintint.mul
+  :
+  Std.U64 → anodized_logic.arithmetic.int → Result
+    anodized_logic.arithmetic.int
+
 /-- [anodized_logic::arithmetic::nat_compat::{impl anodized_logic::arithmetic::NatOperand for u32}::as_nat]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/nat_compat.rs', lines 60:12-60:44; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/nat_compat.rs', lines 65:0-65:53
     Name pattern: [anodized_logic::arithmetic::nat_compat::{anodized_logic::arithmetic::NatOperand<u32>}::as_nat]

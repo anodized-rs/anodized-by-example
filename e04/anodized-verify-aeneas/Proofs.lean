@@ -161,6 +161,46 @@ theorem fn_pre_implies_post_field_minus_one : contract field.minus_one := by
   unfold field.minus_one
   use_backend field.FieldElement51.MINUS_ONE_spec
 
+/-! ### Constants -/
+
+theorem fn_pre_implies_post_field_sixteen_p : contract field.sixteen_p := by
+  intro _
+  unfold field.sixteen_p
+  obtain ⟨hv, hlo, hb⟩ := field.SIXTEEN_P_spec
+  simp only [Std.WP.spec_ok]
+  check_contract
+
+theorem fn_pre_implies_post_constants_order : contract constants.order := by
+  intro _
+  unfold constants.order
+  obtain ⟨hv, hb⟩ := constants.L_spec
+  simp only [Std.WP.spec_ok]
+  check_contract
+
+theorem fn_pre_implies_post_constants_lfactor : contract constants.lfactor := by
+  intro _
+  unfold constants.lfactor
+  obtain ⟨hb, hv⟩ := constants.LFACTOR_spec
+  simp only [Std.WP.spec_ok, eq_ok_iff]
+  step*
+  simp only [*, decide_eq_true_eq]
+  rw [Int.tmod_eq_emod_of_nonneg (by positivity)]
+  exact_mod_cast hv
+
+theorem fn_pre_implies_post_constants_r : contract constants.r := by
+  intro _
+  unfold constants.r
+  obtain ⟨hv, hb⟩ := constants.R_spec
+  simp only [Std.WP.spec_ok]
+  check_contract
+
+theorem fn_pre_implies_post_constants_rr : contract constants.rr := by
+  intro _
+  unfold constants.rr
+  obtain ⟨hv, hb⟩ := constants.RR_spec
+  simp only [Std.WP.spec_ok]
+  check_contract
+
 /-! ### Scalar operations -/
 
 theorem fn_pre_implies_post_scalar_m (x y) : contract scalar.m x y :=

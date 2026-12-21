@@ -31,6 +31,24 @@ const SIXTEEN_P: [u64; 5] = [
     36028797018963952,
 ];
 
+#[cfg_attr(
+    not(test),
+    allow(dead_code, reason = "used by model tests and proof extraction")
+)]
+#[spec(
+    ensures: |r| [
+        model::limbs(&r, 51) == 16 * p(),
+        model::bounded(&r, 55),
+        {
+            let min = (1_u64 << 55) - 16 * 19;
+            r[0] >= min && r[1] >= min && r[2] >= min && r[3] >= min && r[4] >= min
+        },
+    ],
+)]
+pub(crate) fn sixteen_p() -> [u64; 5] {
+    SIXTEEN_P
+}
+
 /// A `FieldElement51` represents an element of the field
 /// \\( \mathbb Z / (2\^{255} - 19)\\).
 ///

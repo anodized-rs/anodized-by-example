@@ -30,7 +30,7 @@ pub fn limb_sum(r: &FieldElement51, a: &FieldElement51, b: &FieldElement51) -> b
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::field::{from_bytes, from_limbs, load8_at, minus_one, one, p, zero};
+    use crate::field::{from_bytes, from_limbs, load8_at, minus_one, one, p, sixteen_p, zero};
     use crate::model::{self, bytes};
 
     #[test]
@@ -55,6 +55,7 @@ mod test {
         assert_eq!(value(&zero()), int::from(0));
         assert_eq!(value(&one()), int::from(1));
         assert_eq!(value(&minus_one()) + 1, p());
+        assert_eq!(limbs(&sixteen_p(), 51), 16 * p());
     }
 
     #[test]
