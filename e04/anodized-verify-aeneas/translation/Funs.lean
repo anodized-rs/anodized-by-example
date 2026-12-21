@@ -2210,7 +2210,7 @@ def field.FieldElement51.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [e04::field_model::limb_sum]: loop body 0:
-    Source: 'e04/src/field_model.rs', lines 22:4-28:1
+    Source: 'e04/src/field_model.rs', lines 18:4-24:1
     Visibility: public -/
 @[rust_loop_body]
 def field_model.limb_sum_loop.body
@@ -2242,7 +2242,7 @@ def field_model.limb_sum_loop.body
     else ok (cont (iter1, r, a, b))
 
 /-- [e04::field_model::limb_sum]: loop 0:
-    Source: 'e04/src/field_model.rs', lines 22:4-28:1
+    Source: 'e04/src/field_model.rs', lines 18:4-24:1
     Visibility: public -/
 @[rust_loop]
 def field_model.limb_sum_loop
@@ -2255,7 +2255,7 @@ def field_model.limb_sum_loop
     (iter, r, a, b)
 
 /-- [e04::field_model::limb_sum]:
-    Source: 'e04/src/field_model.rs', lines 21:0-28:1
+    Source: 'e04/src/field_model.rs', lines 17:0-24:1
     Visibility: public -/
 @[reducible]
 def field_model.limb_sum
@@ -11402,13 +11402,6 @@ def field.__anodized_fn_qualifiers_square_limbs : Std.U32 := 0#u32
     Source: 'e04/src/field.rs', lines 777:4-777:69 -/
 @[global_simps, irreducible]
 def field.square_limbs.__anodized_fn_qualifiers_m : Std.U32 := 0#u32
-
-/-- [e04::field_model::same]:
-    Source: 'e04/src/field_model.rs', lines 16:0-18:1
-    Visibility: public -/
-def field_model.same
-  (a : field.FieldElement51) (b : field.FieldElement51) : Result Bool := do
-  core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 a b
 
 /-- [e04::model::wide]: loop body 0:
     Source: 'e04/src/model.rs', lines 30:4-33:5
