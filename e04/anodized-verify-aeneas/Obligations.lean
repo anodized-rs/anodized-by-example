@@ -1,5 +1,5 @@
 module
-public import AnodizedModel
+public import AnodizedModels
 public section
 
 open Aeneas Std.Result

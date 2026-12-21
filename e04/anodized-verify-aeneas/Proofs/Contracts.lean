@@ -1,6 +1,6 @@
 module
 public import Lean
-public import AnodizedModel
+public import AnodizedModels
 import all Aeneas.Std.Core.Cmp
 @[expose] public section
 
