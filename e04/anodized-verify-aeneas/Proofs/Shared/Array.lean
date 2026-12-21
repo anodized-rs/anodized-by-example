@@ -13,6 +13,17 @@ properties of the entries carried through `set`. -/
 
 open Aeneas Aeneas.Std
 
+@[step] theorem array_u64_eq_self {n : Usize} (a : Std.Array U64 n) :
+    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 a a ⦃ b => b = true ⦄ := by
+  unfold core.array.equality.PartialEqArray.eq
+  simp only [ite_true]
+  generalize a.val = xs
+  induction xs with
+  | nil => simp [pure]
+  | cons x xs ih =>
+    simpa [List.zip, List.zipWith, core.cmp.PartialEqU64,
+      core.cmp.impls.PartialEqU64.ne] using ih
+
 namespace Aeneas.Std.Array
 
 /-- `index_usize` with the result as `getElem!`, which `simp_lists` and `agrind` handle well on

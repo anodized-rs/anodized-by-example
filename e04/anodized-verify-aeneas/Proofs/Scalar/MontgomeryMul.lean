@@ -1,5 +1,5 @@
 module
-public import Proofs.Contracts
+public import Proofs.Tactics
 public import Proofs.Scalar.MontgomeryReduce
 public import Proofs.Scalar.MulInternal
 public section

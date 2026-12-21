@@ -1,5 +1,5 @@
 module
-public import Proofs.Contracts
+public import Proofs.Tactics
 import Aeneas.Tactic.Solver.ScalarTac.Init
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.ReduceModChar

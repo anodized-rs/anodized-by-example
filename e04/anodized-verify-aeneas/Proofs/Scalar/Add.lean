@@ -1,5 +1,5 @@
 module
-public import Proofs.Contracts
+public import Proofs.Tactics
 public import Proofs.Constants
 public import Proofs.Scalar.Index
 public import Proofs.Scalar.Sub

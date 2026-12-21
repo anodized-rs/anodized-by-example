@@ -1,5 +1,5 @@
 module
-public import Proofs.Contracts
+public import Proofs.Tactics
 public import Mathlib.Tactic.IntervalCases
 public import Proofs.Shared.LimbMul
 public import Proofs.Shared.StepSpecs

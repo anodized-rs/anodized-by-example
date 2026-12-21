@@ -1,5 +1,5 @@
 module
-public import Proofs.Contracts
+public import Proofs.Tactics
 public import Proofs.Shared.StepSpecs
 public import Mathlib.Tactic.ReduceModChar
 public import Proofs.Shared.Array

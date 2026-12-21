@@ -1,5 +1,5 @@
 module
-public import Proofs.Anodized
+public import AnodizedUtils
 public import Proofs.Field.Model
 public import Proofs.Scalar.Model
 @[expose] public section
@@ -115,17 +115,6 @@ set_option exponentiation.threshold 260 in
   unfold model.radix
   step*
   simp [scalar.montgomeryRadix_def, *]
-
-@[step] theorem array_u64_eq_self {n : Usize} (a : Std.Array U64 n) :
-    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 a a ⦃ b => b = true ⦄ := by
-  unfold core.array.equality.PartialEqArray.eq
-  simp only [ite_true]
-  generalize a.val = xs
-  induction xs with
-  | nil => simp [pure]
-  | cons x xs ih =>
-    simpa [List.zip, List.zipWith, core.cmp.PartialEqU64,
-      core.cmp.impls.PartialEqU64.ne] using ih
 
 @[step] theorem limb_sum_spec (r a b : field.FieldElement51)
     (h : ∀ i < 5, r[i]!.val = a[i]!.val + b[i]!.val) :

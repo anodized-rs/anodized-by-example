@@ -1,5 +1,5 @@
 module
-public import Proofs.Contracts
+public import Proofs.Tactics
 public import Proofs.Field.Product
 public import Proofs.Shared.Array
 public import Proofs.Shared.StepSpecs

@@ -1,5 +1,5 @@
 module
-public import Proofs.Contracts
+public import Proofs.Tactics
 public import Mathlib.Tactic.LinearCombination
 public import Proofs.Constants
 public import Proofs.Shared.LimbMul

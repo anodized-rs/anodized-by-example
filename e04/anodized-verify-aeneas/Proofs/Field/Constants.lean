@@ -1,5 +1,5 @@
 module
-public import Proofs.Contracts
+public import Proofs.Tactics
 public section
 
 open Aeneas Std Result e04 Anodized
