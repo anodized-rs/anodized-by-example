@@ -3,15 +3,12 @@ import SpecModels
 import Arithmetic
 import Arithmetic.AddAssign
 import Arithmetic.FromBytes
-import Arithmetic.MinusOne
-import Arithmetic.MulAssign
-import Arithmetic.Neg
-import Arithmetic.One
+import Arithmetic.Mul
+import Arithmetic.Negate
 import Arithmetic.Pow2k
-import Arithmetic.Square
 import Arithmetic.Square2
-import Arithmetic.SubAssign
-import Arithmetic.Zero
+import Arithmetic.SquareLimbs
+import Arithmetic.Sub
 import Arithmetic.Scalar.AsMontgomery
 import Arithmetic.Scalar.ConditionalAddL
 import Arithmetic.Scalar.FromBytes
@@ -64,6 +61,18 @@ local macro "use_backend " spec:term : tactic => `(tactic|(
   intro h
   step with $spec <;> first | check_contract | read_contract h))
 
+private theorem bind_eq_ok_iff {α β} {m : Result α} {k : α → Result β} {v : β} :
+    Std.bind m k = ok v ↔ ∃ x, m = ok x ∧ k x = ok v := by
+  cases m <;> simp
+
+-- Match the extracted pre- and postconditions of a delegating operation and its callee.
+local macro "use_contract " spec:term : tactic => `(tactic|(
+  intro h
+  apply Std.WP.spec_mono ($spec ?_)
+  · intro r hr
+    simpa [step_simps, bind_eq_ok_iff] using hr
+  · simpa [step_simps, bind_eq_ok_iff] using h))
+
 /-! ### Field operations -/
 
 theorem fn_pre_implies_post_field_FieldElement51_reduce (limbs) :
@@ -85,23 +94,28 @@ theorem fn_pre_implies_post_field_FieldElement51_pow2k (self k) :
     contract field.FieldElement51.pow2k self k := by
   use_backend field.FieldElement51.pow2k_spec
 
+theorem fn_pre_implies_post_field_square_limbs (a) : contract field.square_limbs a := by
+  use_backend field.square_limbs_spec
+
+-- The extracted square_limbs contract evaluates the same operand twice.
+private theorem repeated_result {α} {m : Result α} {p : α → α → Prop} :
+    (∃ x, m = ok x ∧ ∃ y, m = ok y ∧ p x y) ↔ ∃ x, m = ok x ∧ p x x := by
+  cases m <;> simp
+
 theorem fn_pre_implies_post_field_FieldElement51_square (self) :
     contract field.FieldElement51.square self := by
-  use_backend field.FieldElement51.square_spec
+  intro h
+  simpa [field.FieldElement51.square, step_simps, Std.lift, bind_eq_ok_iff, repeated_result] using
+    fn_pre_implies_post_field_square_limbs self h
 
 theorem fn_pre_implies_post_field_FieldElement51_square2 (self) :
     contract field.FieldElement51.square2 self := by
   use_backend field.FieldElement51.square2_spec
 
-theorem fn_pre_implies_post_field_square_limbs (a) : contract field.square_limbs a := by
-  use_backend field.square_limbs_spec
-
 theorem fn_pre_implies_post_field_from_limbs (input) : contract field.from_limbs input := by
-  unfold field.from_limbs
   intro _
-  step with field.FieldElement51.from_limbs_spec as ⟨r, hr⟩
-  subst r
-  check_contract
+  simp only [field.from_limbs, field.FieldElement51.from_limbs, Std.WP.spec_ok, eq_ok_iff]
+  step*
 
 theorem fn_pre_implies_post_field_load8_at (input i) : contract field.load8_at input i := by
   intro h
@@ -137,32 +151,20 @@ theorem fn_pre_implies_post_field_add_assign (a : field.FieldElement51) (b : fie
       field.__anodized_fn_ensures_add_assign a' b (a, b) () = ok (true, a', a) ⦄ := by
   use_backend field.add_assign_spec
 
-private theorem bind_eq_ok_iff {α β} {m : Result α} {k : α → Result β} {v : β} :
-    Std.bind m k = ok v ↔ ∃ x, m = ok x ∧ k x = ok v := by
-  cases m <;> simp
-
 theorem fn_pre_implies_post_field_add (a b) : contract field.add a b := by
-  intro h
-  unfold field.add
-  apply Std.WP.spec_mono (fn_pre_implies_post_field_add_assign a b ?_)
-  · intro r hr
-    simpa [step_simps, bind_eq_ok_iff] using hr
-  · simpa [step_simps, bind_eq_ok_iff] using h
+  use_contract fn_pre_implies_post_field_add_assign a b
 
 theorem fn_pre_implies_post_field_sub_assign (a : field.FieldElement51) (b : field.FieldElement51) :
     field.__anodized_fn_requires_sub_assign a b = ok (true, a) →
     field.sub_assign a b ⦃ a' =>
       field.__anodized_fn_ensures_sub_assign a' b (a, b) () = ok (true, a', a) ⦄ := by
-  use_backend field.sub_assign_spec
+  use_contract fn_pre_implies_post_field_sub a b
 
 theorem fn_pre_implies_post_field_mul_assign (a : field.FieldElement51) (b : field.FieldElement51) :
     field.__anodized_fn_requires_mul_assign a b = ok (true, a) →
     field.mul_assign a b ⦃ a' =>
       field.__anodized_fn_ensures_mul_assign a' b (a, b) () = ok (true, a', a) ⦄ := by
-  use_backend field.mul_assign_spec
-
-theorem fn_pre_implies_post_field_neg (a) : contract field.neg a := by
-  use_backend field.neg_spec
+  use_contract fn_pre_implies_post_field_mul a b
 
 theorem fn_pre_implies_post_field_FieldElement51_negate (self : field.FieldElement51) :
     field.FieldElement51.__anodized_fn_requires_negate self = ok (true, self) →
@@ -170,19 +172,30 @@ theorem fn_pre_implies_post_field_FieldElement51_negate (self : field.FieldEleme
       field.FieldElement51.__anodized_fn_ensures_negate self' self () = ok (true, self', self) ⦄ := by
   use_backend field.FieldElement51.negate_spec
 
-theorem fn_pre_implies_post_field_zero : contract field.zero := by
-  unfold field.zero
-  use_backend field.FieldElement51.ZERO_spec
-
-theorem fn_pre_implies_post_field_one : contract field.one := by
-  unfold field.one
-  use_backend field.FieldElement51.ONE_spec
-
-theorem fn_pre_implies_post_field_minus_one : contract field.minus_one := by
-  unfold field.minus_one
-  use_backend field.FieldElement51.MINUS_ONE_spec
+theorem fn_pre_implies_post_field_neg (a) : contract field.neg a := by
+  use_contract fn_pre_implies_post_field_FieldElement51_negate a
 
 /-! ### Constants -/
+
+local macro "check_field_constant " f:ident c:ident : tactic => `(tactic|(
+  intro _
+  unfold $f $c field.FieldElement51.from_limbs
+  simp only [Std.WP.spec_ok, eq_ok_iff]
+  step as ⟨bound, hb⟩
+  have hvalid : bound = true := by rw [hb]; decide
+  rw [ite_eq_left hvalid]
+  step*
+  simp_all [limbValue]
+  decide))
+
+theorem fn_pre_implies_post_field_zero : contract field.zero := by
+  check_field_constant field.zero field.FieldElement51.ZERO
+
+theorem fn_pre_implies_post_field_one : contract field.one := by
+  check_field_constant field.one field.FieldElement51.ONE
+
+theorem fn_pre_implies_post_field_minus_one : contract field.minus_one := by
+  check_field_constant field.minus_one field.FieldElement51.MINUS_ONE
 
 theorem fn_pre_implies_post_field_sixteen_p : contract field.sixteen_p := by
   intro _
