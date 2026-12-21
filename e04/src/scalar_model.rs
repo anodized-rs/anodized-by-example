@@ -48,7 +48,9 @@ mod test {
         for flag in [false, true] {
             let s = Scalar52([(1 << 52) - 1; 5]);
             let mut r = s;
-            r.conditional_add_l(flag);
+            let carry = r.conditional_add_l(flag);
+            assert_eq!(carry & ((1_u64 << 52) - 1), r.0[4]);
+            assert_eq!(carry >> 52, u64::from(flag));
             assert_eq!(
                 value(&r),
                 (value(&s) + int::from(u8::from(flag)) * l()) % radix()

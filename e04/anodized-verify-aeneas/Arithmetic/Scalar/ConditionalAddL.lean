@@ -40,18 +40,20 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : Bool)
     ⦃ (c : U64) (r : Scalar52) =>
       r.asNat + montgomeryRadix * (c.val / 2 ^ 52) =
         self.asNat + (if condition = true then 1 else 0) * Scalar52.asNat constants.L ∧
+      c.val % 2 ^ 52 = r[4]!.val ∧
       r.LimbsLt 52 ⦄ := by
   unfold conditional_add_l_loop
   apply loop.spec_decr_nat (measure := fun (iter, _, _) => 5 - iter.start.val)
     (inv := fun (iter, a, carry) => iter.end = 5#usize ∧ iter.start.val ≤ 5 ∧
       carry.val < 2 ^ 53 ∧ a.LimbsLt 52 ∧
+      (iter.start.val = 5 → carry.val % 2 ^ 52 = a[4]!.val) ∧
       (∀ i : ℕ, i < 5 → iter.start.val ≤ i → a[i]! = self[i]!) ∧
       ∑ j ∈ Finset.range iter.start.val, 2 ^ (52 * j) * a[j]!.val
         + 2 ^ (52 * iter.start.val) * (carry.val / 2 ^ 52) =
         ∑ j ∈ Finset.range iter.start.val, 2 ^ (52 * j) * self[j]!.val
         + (if condition = true then 1 else 0) *
           ∑ j ∈ Finset.range iter.start.val, 2 ^ (52 * j) * constants.L[j]!.val)
-  · rintro ⟨iter, a, carry⟩ ⟨hend, hstart, hcarry, ha, hrest, hsum⟩
+  · rintro ⟨iter, a, carry⟩ ⟨hend, hstart, hcarry, ha, htop, hrest, hsum⟩
     unfold conditional_add_l_loop.body
     by_cases hlt : iter.start.val < 5
     · step with core.iter.range.IteratorRange.next_Usize_some_spec as ⟨o, iter1, ho, hstart1, hend1⟩
@@ -79,14 +81,15 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : Bool)
       step as ⟨_, back, _, hback⟩
       step as ⟨i5, hi5⟩
       have hsk : s.val < 2 ^ 52 := hs ▸ ha _ hlt
-      refine ⟨by rw [hend1, hend], by scalar_tac, by scalar_tac, fun i hi => ?_, fun i hi hki => ?_,
-        ?_, by scalar_tac⟩
+      refine ⟨by rw [hend1, hend], by scalar_tac, by scalar_tac, fun i hi => ?_, fun hlast => ?_,
+        fun i hi hki => ?_, ?_, by scalar_tac⟩
       · rw [hback]
         by_cases hik : iter.start.val = i
         · rw [Array.getElem!_Nat_set_eq _ _ _ _ ⟨hik, by scalar_tac⟩, hi5]
           exact Nat.mod_lt _ (by norm_num)
         · rw [Array.getElem!_Nat_set_ne _ _ _ _ hik]
           exact ha i hi
+      · rw [hback, Array.getElem!_Nat_set_eq _ _ _ _ ⟨by scalar_tac, by scalar_tac⟩, hi5]
       · rw [hback, Array.getElem!_Nat_set_ne _ _ _ _ (by scalar_tac)]
         exact hrest i hi (by scalar_tac)
       · rw [hback, hstart1, Array.sum_range_succ_set _ _ _ _ (by scalar_tac), Finset.sum_range_succ,
@@ -97,10 +100,10 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : Bool)
       have hk : iter.start.val = 5 := by scalar_tac
       rw [hk, show 52 * 5 = 260 by rfl, ← montgomeryRadix_def] at hsum
       simp only [WP.spec_ok]
-      refine ⟨?_, ha⟩
+      refine ⟨?_, htop hk, ha⟩
       simp only [Scalar52.asNat_def, Array.asNat_eq_sum]
       exact hsum
-  · exact ⟨rfl, by simp, by simp, hself, fun _ _ _ => rfl, by simp⟩
+  · exact ⟨rfl, by simp, by simp, hself, by simp, fun _ _ _ => rfl, by simp⟩
 
 /-- A number below `M` that differs from `x` by a multiple of `M` is `x % M`. -/
 private theorem eq_mod_of_add_mul_eq {r q x M : ℕ} (hr : r < M) (h : r + M * q = x) :
@@ -110,23 +113,19 @@ private theorem eq_mod_of_add_mul_eq {r q x M : ℕ} (hr : r < M) (h : r + M * q
 @[step]
 theorem _root_.e04.scalar.conditional_add_l_spec (self : Scalar52) (condition : Bool)
     (hself : self.LimbsLt 52) :
-    e04.scalar.conditional_add_l self condition ⦃ (_ : U64) (r : Scalar52) =>
-      (condition = false → r.asNat = self.asNat) ∧
-      (condition = true → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
+    e04.scalar.conditional_add_l self condition ⦃ (c : U64) (r : Scalar52) =>
+      r.asNat + (c.val / 2 ^ 52) * montgomeryRadix =
+        self.asNat + (if condition then 1 else 0) * L ∧
+      c.val % 2 ^ 52 = r[4]!.val ∧
       r.LimbsLt 52 ⦄ := by
   unfold e04.scalar.conditional_add_l
   step as ⟨two_pow_52, htwo_pow_52⟩
   step as ⟨mask, hmask⟩
   have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
   apply spec_mono (conditional_add_l_loop_spec self condition mask hself hmask')
-  rintro ⟨c, r⟩ ⟨hsum, hr⟩
-  have hr_lt := Scalar52.asNat_lt r hr
-  have hself_lt := Scalar52.asNat_lt self hself
-  rw [constants.L_spec.1] at hsum
-  refine ⟨fun h => ?_, fun h => ?_, hr⟩
-  · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_right (by decide), zero_mul, add_zero,
-      Nat.mod_eq_of_lt hself_lt]
-  · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_left rfl, one_mul]
+  rintro ⟨c, r⟩ ⟨hsum, htop, hr⟩
+  rw [constants.L_spec.1, Nat.mul_comm montgomeryRadix] at hsum
+  exact ⟨hsum, htop, hr⟩
 
 @[step]
 theorem conditional_add_l_spec (self : Scalar52) (condition : Bool)
@@ -134,7 +133,15 @@ theorem conditional_add_l_spec (self : Scalar52) (condition : Bool)
     e04.scalar.Scalar52.conditional_add_l self condition ⦃ (_ : U64) (r : Scalar52) =>
       (condition = false → r.asNat = self.asNat) ∧
       (condition = true → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
-      r.LimbsLt 52 ⦄ :=
-  e04.scalar.conditional_add_l_spec self condition hself
+      r.LimbsLt 52 ⦄ := by
+  apply spec_mono (e04.scalar.conditional_add_l_spec self condition hself)
+  rintro ⟨c, r⟩ ⟨hsum, _, hr⟩
+  have hr_lt := Scalar52.asNat_lt r hr
+  have hself_lt := Scalar52.asNat_lt self hself
+  rw [Nat.mul_comm _ montgomeryRadix] at hsum
+  refine ⟨fun h => ?_, fun h => ?_, hr⟩
+  · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_right (by decide), zero_mul, add_zero,
+      Nat.mod_eq_of_lt hself_lt]
+  · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_left rfl, one_mul]
 
 end e04.scalar.Scalar52

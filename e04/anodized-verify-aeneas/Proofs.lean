@@ -250,20 +250,24 @@ theorem fn_pre_implies_post_scalar_conditional_add_l (a condition) :
     contract scalar.conditional_add_l a condition := by
   intro h
   have ha_limbs : a.LimbsLt 52 := by read_contract h
-  step with scalar.conditional_add_l_spec as ⟨result, hzero, hone, hbound⟩
+  step with scalar.conditional_add_l_spec as ⟨result, hsum, htop, hbound⟩
   obtain ⟨carry, r⟩ := result
-  cases condition
-  · specialize hzero rfl
-    check_contract
-  · specialize hone rfl
-    rw [eq_ok_iff]
-    step as ⟨bound, hb⟩
-    have hvalid : bound = true := by
-      simpa only [hb, decide_eq_true_eq, scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq] using hbound
-    rw [ite_eq_left hvalid]
-    step*
-    dsimp only at hone
-    simp only [scalar.Scalar52.asNat_def, asNat_eq_limbValue] at hone
-    simp only [*, decide_eq_true_eq]
-    rw [← Int.natCast_add, ← Int.ofNat_tmod]
-    simpa only [Array.val_to_slice, Array.length_eq, Int.natCast_inj] using hone
+  rw [eq_ok_iff]
+  step as ⟨bound, hb⟩
+  have hvalid : bound = true := by
+    simpa only [hb, decide_eq_true_eq, scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq] using hbound
+  rw [ite_eq_left hvalid]
+  step as ⟨power, hpower⟩
+  step as ⟨mask, hmask⟩
+  have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
+  step with UScalar.and_two_pow_sub_one_spec carry mask 52 hmask' as ⟨low, hlow⟩
+  step with Array.index_usize_getElem!_spec as ⟨top, hindex⟩
+  have heq : low = top := by
+    apply UScalar.eq_of_val_eq
+    rw [hlow, hindex, htop]
+  simp only [heq, decide_true, ite_true]
+  step*
+  simp only [scalar.Scalar52.asNat_def, asNat_eq_limbValue] at hsum
+  have hflag : condition.toNat = if condition then 1 else 0 := by cases condition <;> rfl
+  simp only [*, decide_eq_true_eq, Nat.shiftRight_eq_div_pow, Array.val_to_slice,
+    Array.length_eq, ← Int.natCast_mul, ← Int.natCast_add]

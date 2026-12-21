@@ -998,39 +998,49 @@ def scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure_1 :=
 def scalar.Scalar52.__anodized_fn_requires_montgomery_reduce.closure :=
   Array Std.U128 9#usize
 
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}]
+    Source: 'e04/src/scalar.rs', lines 289:8-290:70 -/
+def scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure :=
+  scalar.Scalar52 × Std.U64 × scalar.Scalar52 × Bool
+
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}]
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
+def scalar.__anodized_fn_ensures_conditional_add_l.closure_2 :=
+  Bool × scalar.Scalar52 × Bool
+
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 286:8-290:9 -/
+    Source: 'e04/src/scalar.rs', lines 288:8-288:45 -/
 def scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure :=
-  Bool × scalar.Scalar52 × scalar.Scalar52
+  Std.U64 × Array Std.U64 5#usize
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
-def scalar.__anodized_fn_ensures_conditional_add_l.closure_1 :=
-  Bool × Bool × scalar.Scalar52
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
+@[reducible]
+def scalar.__anodized_fn_ensures_conditional_add_l.closure_1 := Bool
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 285:8-285:24 -/
+    Source: 'e04/src/scalar.rs', lines 287:8-287:24 -/
 @[reducible]
 def scalar.__anodized_fn_ensures_conditional_add_l.closure.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[reducible]
 def scalar.__anodized_fn_ensures_conditional_add_l.closure := Bool
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}]
-    Source: 'e04/src/scalar.rs', lines 283:14-283:30 -/
+    Source: 'e04/src/scalar.rs', lines 285:14-285:30 -/
 @[reducible]
 def scalar.__anodized_fn_requires_conditional_add_l.closure := scalar.Scalar52
 
 /-- [e04::scalar::conditional_add_l::{closure#1}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[reducible]
 def scalar.conditional_add_l.closure_1 := Unit
 
 /-- [e04::scalar::conditional_add_l::{closure}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[reducible]
 def scalar.conditional_add_l.closure := Unit
 

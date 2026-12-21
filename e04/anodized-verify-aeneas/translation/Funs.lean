@@ -15114,37 +15114,211 @@ def scalar.Scalar52.__anodized_fn_requires_montgomery_reduce
       limbs
   else ok false
 
-/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 286:8-290:9 -/
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0, '_1, '_2, '_3>}::call]:
+    Source: 'e04/src/scalar.rs', lines 289:8-290:70 -/
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
+  (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure)
+  (_ : Unit) :
+  Result Bool
+  := do
+  let (s, i, s1, b) := c
+  let i1 ← scalar_model.value s
+  let i2 ← i >>> 52#i32
+  let i3 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU64.from i2
+  let i4 ← model.radix
+  let i5 ←
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i3
+      i4
+  let i6 ←
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i1
+      i5
+  let i7 ← scalar_model.value s1
+  let i8 ← lift (UScalar.cast_fromBool .U8 b)
+  let i9 ← anodized_logic.arithmetic.int.Insts.CoreConvertFromU8.from i8
+  let i10 ← constants.l
+  let i11 ←
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithMulRint.mul
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i9
+      i10
+  let i12 ←
+    anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
+      anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i7
+      i11
+  anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i6 i12
+
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0, '_1, '_2, '_3>}::call_mut]:
+    Source: 'e04/src/scalar.rs', lines 289:8-290:70 -/
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+  (state : scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure)
+  (_ : Unit) :
+  Result (Bool ×
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure)
+  := do
+  let b ←
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
+      state ()
+  ok (b, state)
+
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0, '_1, '_2, '_3>}::call_once]:
+    Source: 'e04/src/scalar.rs', lines 289:8-290:70 -/
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+  (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure)
+  (_ : Unit) :
+  Result Bool
+  := do
+  let (b, _) ←
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+      c ()
+  ok b
+
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0, '_1, '_2, '_3>}]
+    Source: 'e04/src/scalar.rs', lines 289:8-290:70 -/
+@[reducible]
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+  : core.ops.function.FnOnce
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure Unit Bool
+  := {
+  call_once :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
+}
+
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0, '_1, '_2, '_3>}]
+    Source: 'e04/src/scalar.rs', lines 289:8-290:70 -/
+@[reducible]
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
+  : core.ops.function.FnMut
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure Unit Bool
+  := {
+  FnOnceInst :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnOnceTupleBool
+  call_mut :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
+}
+
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}::{closure}<'_0, '_1, '_2, '_3>}]
+    Source: 'e04/src/scalar.rs', lines 289:8-290:70 -/
+@[reducible]
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
+  : core.ops.function.Fn
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure Unit Bool
+  := {
+  FnMutInst :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnMutTupleBool
+  call :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool.call
+}
+
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0, '_1, '_2>}::call]:
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
+  (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_2)
+  (tupled_args : (Std.U64 × scalar.Scalar52)) :
+  Result (Bool × (Std.U64 × scalar.Scalar52))
+  := do
+  let (b, s, b1) := c
+  let (carry, r) := tupled_args
+  if b
+  then
+    let b2 ←
+      anodized.__.eval
+        scalar.__anodized_fn_ensures_conditional_add_l.closure_2.closure.Insts.CoreOpsFunctionFnTupleBool
+        (r, carry, s, b1)
+    ok (b2, tupled_args)
+  else ok (false, tupled_args)
+
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0, '_1, '_2>}::call_mut]:
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
+  (state : scalar.__anodized_fn_ensures_conditional_add_l.closure_2)
+  (args : (Std.U64 × scalar.Scalar52)) :
+  Result ((Bool × (Std.U64 × scalar.Scalar52)) ×
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2)
+  := do
+  let p ←
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
+      state args
+  ok (p, state)
+
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0, '_1, '_2>}::call_once]:
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
+  (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_2)
+  (p : (Std.U64 × scalar.Scalar52)) :
+  Result (Bool × (Std.U64 × scalar.Scalar52))
+  := do
+  let (p1, _) ←
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
+      c p
+  ok p1
+
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0, '_1, '_2>}]
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
+@[reducible]
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52
+  : core.ops.function.FnOnce
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2 (Std.U64 ×
+  scalar.Scalar52) (Bool × (Std.U64 × scalar.Scalar52)) := {
+  call_once :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
+}
+
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0, '_1, '_2>}]
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
+@[reducible]
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52
+  : core.ops.function.FnMut
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2 (Std.U64 ×
+  scalar.Scalar52) (Bool × (Std.U64 × scalar.Scalar52)) := {
+  FnOnceInst :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52
+  call_mut :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
+}
+
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#2}<'_0, '_1, '_2>}]
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
+@[reducible]
+def
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
+  : core.ops.function.Fn
+  scalar.__anodized_fn_ensures_conditional_add_l.closure_2 (Std.U64 ×
+  scalar.Scalar52) (Bool × (Std.U64 × scalar.Scalar52)) := {
+  FnMutInst :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52
+  call :=
+    scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
+}
+
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1>}::call]:
+    Source: 'e04/src/scalar.rs', lines 288:8-288:45 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure)
   (_ : Unit) :
   Result Bool
   := do
-  let (b, s, s1) := c
-  if b
-  then
-    let i ← scalar_model.value s
-    let i1 ← scalar_model.value s1
-    let i2 ← constants.l
-    let i3 ←
-      anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
-        anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
-        i1 i2
-    let i4 ← model.radix
-    let i5 ←
-      anodized_logic.arithmetic.int.Insts.CoreOpsArithRemRint.rem
-        anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand
-        i3 i4
-    anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i5
-  else
-    let i ← scalar_model.value s
-    let i1 ← scalar_model.value s1
-    anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq i i1
+  let (i, a) := c
+  let i1 ← 1#u64 <<< 52#i32
+  let i2 ← i1 - 1#u64
+  let i3 ← lift (i &&& i2)
+  let i4 ← Array.index_usize a 4#usize
+  ok (i3 = i4)
 
-/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 286:8-290:9 -/
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1>}::call_mut]:
+    Source: 'e04/src/scalar.rs', lines 288:8-288:45 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure)
@@ -15157,8 +15331,8 @@ def
       state ()
   ok (b, state)
 
-/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 286:8-290:9 -/
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1>}::call_once]:
+    Source: 'e04/src/scalar.rs', lines 288:8-288:45 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure)
@@ -15170,8 +15344,8 @@ def
       c ()
   ok b
 
-/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 286:8-290:9 -/
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1>}]
+    Source: 'e04/src/scalar.rs', lines 288:8-288:45 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -15182,8 +15356,8 @@ def
     scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
 }
 
-/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 286:8-290:9 -/
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1>}]
+    Source: 'e04/src/scalar.rs', lines 288:8-288:45 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -15196,8 +15370,8 @@ def
     scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
 }
 
-/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 286:8-290:9 -/
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}::{closure}<'_0, '_1>}]
+    Source: 'e04/src/scalar.rs', lines 288:8-288:45 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -15210,27 +15384,26 @@ def
     scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool.call
 }
 
-/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}::call]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0>}::call]:
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_1)
   (tupled_args : (Std.U64 × scalar.Scalar52)) :
   Result (Bool × (Std.U64 × scalar.Scalar52))
   := do
-  let (b, b1, s) := c
-  let (_, r) := tupled_args
-  if b
+  let (carry, r) := tupled_args
+  if c
   then
-    let b2 ←
+    let b ←
       anodized.__.eval
         scalar.__anodized_fn_ensures_conditional_add_l.closure_1.closure.Insts.CoreOpsFunctionFnTupleBool
-        (b1, r, s)
-    ok (b2, tupled_args)
+        (carry, r)
+    ok (b, (carry, r))
   else ok (false, tupled_args)
 
-/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0>}::call_mut]:
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
   (state : scalar.__anodized_fn_ensures_conditional_add_l.closure_1)
@@ -15243,8 +15416,8 @@ def
       state args
   ok (p, state)
 
-/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+/-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0>}::call_once]:
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure_1)
@@ -15256,8 +15429,8 @@ def
       c p
   ok p1
 
-/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0>}]
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -15268,8 +15441,8 @@ def
     scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
 }
 
-/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0>}]
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -15282,8 +15455,8 @@ def
     scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
 }
 
-/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+/-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure#1}<'_0>}]
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -15297,7 +15470,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 285:8-285:24 -/
+    Source: 'e04/src/scalar.rs', lines 287:8-287:24 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure.closure)
@@ -15307,7 +15480,7 @@ def
   scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 285:8-285:24 -/
+    Source: 'e04/src/scalar.rs', lines 287:8-287:24 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_ensures_conditional_add_l.closure.closure)
@@ -15321,7 +15494,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 285:8-285:24 -/
+    Source: 'e04/src/scalar.rs', lines 287:8-287:24 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure.closure)
@@ -15334,7 +15507,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 285:8-285:24 -/
+    Source: 'e04/src/scalar.rs', lines 287:8-287:24 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -15345,7 +15518,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 285:8-285:24 -/
+    Source: 'e04/src/scalar.rs', lines 287:8-287:24 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -15358,7 +15531,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 285:8-285:24 -/
+    Source: 'e04/src/scalar.rs', lines 287:8-287:24 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -15371,7 +15544,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52.call
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure)
@@ -15389,7 +15562,7 @@ def
   else ok (false, tupled_args)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52.call_mut
   (state : scalar.__anodized_fn_ensures_conditional_add_l.closure)
@@ -15403,7 +15576,7 @@ def
   ok (p, state)
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52.call_once
   (c : scalar.__anodized_fn_ensures_conditional_add_l.closure)
@@ -15416,7 +15589,7 @@ def
   ok p1
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnOnce<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -15428,7 +15601,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::FnMut<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnMutTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -15442,7 +15615,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_ensures_conditional_add_l::{impl core::ops::function::Fn<((u64, e04::scalar::Scalar52),), (bool, (u64, e04::scalar::Scalar52))> for e04::scalar::__anodized_fn_ensures_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[reducible]
 def
   scalar.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
@@ -15455,7 +15628,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_ensures_conditional_add_l]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def scalar.__anodized_fn_ensures_conditional_add_l
   (a : scalar.Scalar52) (condition : Bool)
   (__anodized_inputs : (scalar.Scalar52 × Bool))
@@ -15466,14 +15639,18 @@ def scalar.__anodized_fn_ensures_conditional_add_l
     anodized.__.apply_keep
       scalar.__anodized_fn_ensures_conditional_add_l.closure.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
       true __anodized_output
-  let (__anodized_post1, _) ←
+  let (__anodized_post1, __anodized_output2) ←
     anodized.__.apply_keep
       scalar.__anodized_fn_ensures_conditional_add_l.closure_1.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
-      (__anodized_post, condition, a) __anodized_output1
-  ok __anodized_post1
+      __anodized_post __anodized_output1
+  let (__anodized_post2, _) ←
+    anodized.__.apply_keep
+      scalar.__anodized_fn_ensures_conditional_add_l.closure_2.Insts.CoreOpsFunctionFnTuplePairU64Scalar52PairBoolPairU64Scalar52
+      (__anodized_post1, a, condition) __anodized_output2
+  ok __anodized_post2
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}::call]:
-    Source: 'e04/src/scalar.rs', lines 283:14-283:30 -/
+    Source: 'e04/src/scalar.rs', lines 285:14-285:30 -/
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.__anodized_fn_requires_conditional_add_l.closure) (_ : Unit) :
@@ -15482,7 +15659,7 @@ def
   scalar_model.limbs_lt c 52#u32
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}::call_mut]:
-    Source: 'e04/src/scalar.rs', lines 283:14-283:30 -/
+    Source: 'e04/src/scalar.rs', lines 285:14-285:30 -/
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : scalar.__anodized_fn_requires_conditional_add_l.closure) (_ : Unit)
@@ -15495,7 +15672,7 @@ def
   ok (b, state)
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}::call_once]:
-    Source: 'e04/src/scalar.rs', lines 283:14-283:30 -/
+    Source: 'e04/src/scalar.rs', lines 285:14-285:30 -/
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : scalar.__anodized_fn_requires_conditional_add_l.closure) (_ : Unit) :
@@ -15507,7 +15684,7 @@ def
   ok b
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnOnce<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 283:14-283:30 -/
+    Source: 'e04/src/scalar.rs', lines 285:14-285:30 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -15518,7 +15695,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::FnMut<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 283:14-283:30 -/
+    Source: 'e04/src/scalar.rs', lines 285:14-285:30 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -15531,7 +15708,7 @@ def
 }
 
 /-- Trait implementation: [e04::scalar::__anodized_fn_requires_conditional_add_l::{impl core::ops::function::Fn<(), bool> for e04::scalar::__anodized_fn_requires_conditional_add_l::{closure}<'_0>}]
-    Source: 'e04/src/scalar.rs', lines 283:14-283:30 -/
+    Source: 'e04/src/scalar.rs', lines 285:14-285:30 -/
 @[reducible]
 def
   scalar.__anodized_fn_requires_conditional_add_l.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -15544,7 +15721,7 @@ def
 }
 
 /-- [e04::scalar::__anodized_fn_requires_conditional_add_l]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def scalar.__anodized_fn_requires_conditional_add_l
   (a : scalar.Scalar52) (condition : Bool) : Result Bool := do
   anodized.__.eval
@@ -15552,7 +15729,7 @@ def scalar.__anodized_fn_requires_conditional_add_l
     a
 
 /-- [e04::scalar::conditional_add_l]: loop body 0:
-    Source: 'e04/src/scalar.rs', lines 282:0-302:5 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-302:5 -/
 @[rust_loop_body]
 def scalar.conditional_add_l_loop.body
   (condition : Bool) (mask : Std.U64) (iter : core.ops.range.Range Std.Usize)
@@ -15580,7 +15757,7 @@ def scalar.conditional_add_l_loop.body
     ok (cont (iter1, r1, carry1))
 
 /-- [e04::scalar::conditional_add_l]: loop 0:
-    Source: 'e04/src/scalar.rs', lines 282:0-302:5 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-302:5 -/
 @[rust_loop]
 def scalar.conditional_add_l_loop
   (iter : core.ops.range.Range Std.Usize) (condition : Bool)
@@ -18072,19 +18249,19 @@ def scalar.Scalar52.shr1_assign
   scalar.shr1_assign self
 
 /-- [e04::scalar::conditional_add_l::{impl core::ops::function::Fn<(), bool> for e04::scalar::conditional_add_l::{closure}}::call]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def scalar.conditional_add_l.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : scalar.conditional_add_l.closure) (_ : Unit) : Result Bool := do
   ok true
 
 /-- [e04::scalar::conditional_add_l::{impl core::ops::function::Fn<(), ()> for e04::scalar::conditional_add_l::{closure#1}}::call]:
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 def scalar.conditional_add_l.closure_1.Insts.CoreOpsFunctionFnTupleTuple.call
   (c : scalar.conditional_add_l.closure_1) (_ : Unit) : Result Unit := do
   ok ()
 
 /-- [e04::scalar::__anodized_fn_qualifiers_conditional_add_l]
-    Source: 'e04/src/scalar.rs', lines 282:0-292:2 -/
+    Source: 'e04/src/scalar.rs', lines 284:0-292:2 -/
 @[global_simps, irreducible]
 def scalar.__anodized_fn_qualifiers_conditional_add_l : Std.U32 := 0#u32
 

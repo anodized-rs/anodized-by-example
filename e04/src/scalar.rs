@@ -278,16 +278,16 @@ impl Scalar52 {
     }
 }
 
-/// Adds the group order when `condition` is true and returns the carry and updated scalar.
+/// Adds the group order when `condition` is true.
+///
+/// Returns the full sum in the top limb (before masking to 52 bits), and the updated scalar.
 #[spec(
     requires: limbs_lt(&a, 52),
-    ensures: |(_, r)| [
+    ensures: |(carry, r)| [
         limbs_lt(&r, 52),
-        if condition {
-            value(&r) == (value(&a) + constants::l()) % radix()
-        } else {
-            value(&r) == value(&a)
-        },
+        carry & ((1_u64 << 52) - 1) == r.0[4],
+        value(&r) + int::from(carry >> 52) * radix()
+            == value(&a) + int::from(condition as u8) * constants::l(),
     ],
 )]
 fn conditional_add_l(a: Scalar52, condition: bool) -> (u64, Scalar52) {
