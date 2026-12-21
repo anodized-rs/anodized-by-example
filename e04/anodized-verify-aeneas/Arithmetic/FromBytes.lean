@@ -91,10 +91,9 @@ private theorem Nat.or_bytes_eq {b0 b1 b2 b3 b4 b5 b6 b7 : ℕ} (h0 : b0 < 2 ^ 8
     Nat.or_byte_shiftLeft_eq_add (by omega) h6 (by norm_num),
     Nat.or_byte_shiftLeft_eq_add (by omega) h7 (by norm_num)]
 
-namespace e04.field.FieldElement51.from_bytes
+namespace e04.field.FieldElement51
 
-open scoped Helpers.IndexStep Helpers.UpdateStep
-
+open scoped Helpers.IndexStep Helpers.UpdateStep in
 @[step]
 theorem load8_at_spec (input : Slice U8) (i : Usize) (hi : i.val + 8 ≤ input.length) :
     load8_at input i ⦃ (r : U64) =>
@@ -107,9 +106,6 @@ theorem load8_at_spec (input : Slice U8) (i : Usize) (hi : i.val + 8 ≤ input.l
     (UScalar.hBounds _) (UScalar.hBounds _) (UScalar.hBounds _) (UScalar.hBounds _)
     (UScalar.hBounds _)]
   ring
-end e04.field.FieldElement51.from_bytes
-
-namespace e04.field.FieldElement51
 
 open scoped Helpers.MaskStep
 

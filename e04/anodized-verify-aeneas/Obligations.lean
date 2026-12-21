@@ -228,6 +228,13 @@ recall fn_pre_implies_post_field_from_limbs :
     field.from_limbs input ⦃ result =>
       field.__anodized_fn_ensures_from_limbs input input result = ok true ⦄
 
+/-- The extracted precondition implies the postcondition for `e04.field.load8_at`. -/
+recall fn_pre_implies_post_field_load8_at :
+  ∀ (input : Aeneas.Std.Slice Std.U8) (i : Std.Usize),
+    field.__anodized_fn_requires_load8_at input i = ok true →
+    field.load8_at input i ⦃ result =>
+      field.__anodized_fn_ensures_load8_at input i (input, i) result = ok true ⦄
+
 /-- The extracted precondition implies the postcondition for `e04.field.from_bytes`. -/
 recall fn_pre_implies_post_field_from_bytes :
   ∀ (input : Aeneas.Std.Array Std.U8 32#usize),

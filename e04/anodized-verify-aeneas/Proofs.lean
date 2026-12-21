@@ -103,6 +103,24 @@ theorem fn_pre_implies_post_field_from_limbs (input) : contract field.from_limbs
   subst r
   check_contract
 
+theorem fn_pre_implies_post_field_load8_at (input i) : contract field.load8_at input i := by
+  intro h
+  have hi : i.val + 8 ≤ input.length := by read_contract h
+  unfold field.load8_at
+  step with field.FieldElement51.load8_at_spec input i hi as ⟨r, hr⟩
+  rw [eq_ok_iff]
+  step as ⟨x, hx⟩
+  step as ⟨stop, hstop⟩
+  step as ⟨window, hwindow, hlen⟩
+  have hvalue : limbValue window.val 8 window.val.length = r.val := by
+    have hw : window.val.length = 8 := by scalar_tac
+    rw [hw, limbValue, hr]
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [Finset.mem_range] at hj
+    rw [hwindow, List.getElem!_slice _ _ _ _ (by scalar_tac), Slice.getElem!_Nat_eq]
+  step*
+
 theorem fn_pre_implies_post_field_from_bytes (input) : contract field.from_bytes input := by
   unfold field.from_bytes
   use_backend field.FieldElement51.from_bytes_spec
