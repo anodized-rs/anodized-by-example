@@ -1,7 +1,7 @@
 import AnodizedModel
 import SpecModels
 import Arithmetic
-import Arithmetic.Add
+import Arithmetic.AddAssign
 import Arithmetic.FromBytes
 import Arithmetic.MinusOne
 import Arithmetic.MulAssign
@@ -125,9 +125,6 @@ theorem fn_pre_implies_post_field_from_bytes (input) : contract field.from_bytes
   unfold field.from_bytes
   use_backend field.FieldElement51.from_bytes_spec
 
-theorem fn_pre_implies_post_field_add (a b) : contract field.add a b := by
-  use_backend field.add_spec
-
 theorem fn_pre_implies_post_field_sub (a b) : contract field.sub a b := by
   use_backend field.sub_spec
 
@@ -139,6 +136,18 @@ theorem fn_pre_implies_post_field_add_assign (a : field.FieldElement51) (b : fie
     field.add_assign a b ⦃ a' =>
       field.__anodized_fn_ensures_add_assign a' b (a, b) () = ok (true, a', a) ⦄ := by
   use_backend field.add_assign_spec
+
+private theorem bind_eq_ok_iff {α β} {m : Result α} {k : α → Result β} {v : β} :
+    Std.bind m k = ok v ↔ ∃ x, m = ok x ∧ k x = ok v := by
+  cases m <;> simp
+
+theorem fn_pre_implies_post_field_add (a b) : contract field.add a b := by
+  intro h
+  unfold field.add
+  apply Std.WP.spec_mono (fn_pre_implies_post_field_add_assign a b ?_)
+  · intro r hr
+    simpa [step_simps, bind_eq_ok_iff] using hr
+  · simpa [step_simps, bind_eq_ok_iff] using h
 
 theorem fn_pre_implies_post_field_sub_assign (a : field.FieldElement51) (b : field.FieldElement51) :
     field.__anodized_fn_requires_sub_assign a b = ok (true, a) →
