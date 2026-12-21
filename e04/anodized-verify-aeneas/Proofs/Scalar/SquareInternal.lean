@@ -1,0 +1,56 @@
+module
+public import Proofs.SpecModels
+public import Proofs.Model
+public import Proofs.Scalar.Model
+public import Mathlib.Tactic.IntervalCases
+public import Proofs.Scalar.M
+public import Proofs.Helpers.AsNat
+public import Proofs.Helpers.StepSpecs
+public import Mathlib.Tactic.Linarith
+public import Proofs.Helpers.Array
+public section
+
+open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
+open e04.scalar (Scalar52)
+
+namespace e04.scalar.Scalar52
+
+attribute [local step_post_simps] List.getElem!_cons_succ List.getElem!_cons_zero
+
+open scoped Helpers.IndexStep Helpers.MakeStep
+
+open scoped Helpers.MLtStep
+
+private theorem square_coeffs_lt {a0 a1 a2 a3 a4 : ℕ} (ha0 : a0 < 2 ^ 52) (ha1 : a1 < 2 ^ 52)
+    (ha2 : a2 < 2 ^ 52) (ha3 : a3 < 2 ^ 52) (ha4 : a4 < 2 ^ 52) :
+    a0 * a0 < 2 ^ 107 ∧ a0 * 2 * a1 < 2 ^ 107 ∧ a0 * 2 * a2 + a1 * a1 < 2 ^ 107 ∧
+    a0 * 2 * a3 + a1 * 2 * a2 < 2 ^ 107 ∧ a0 * 2 * a4 + a1 * 2 * a3 + a2 * a2 < 2 ^ 107 ∧
+    a1 * 2 * a4 + a2 * 2 * a3 < 2 ^ 107 ∧ a2 * 2 * a4 + a3 * a3 < 2 ^ 107 ∧
+    a3 * 2 * a4 < 2 ^ 107 ∧ a4 * a4 < 2 ^ 107 := by
+  have h {x y : ℕ} (hx : x < 2 ^ 52) (hy : y < 2 ^ 52) : x * y < 2 ^ 104 :=
+    (Nat.mul_lt_mul'' hx hy).trans_eq (by norm_num)
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    linarith [h ha0 ha0, h ha0 ha1, h ha0 ha2, h ha0 ha3, h ha0 ha4, h ha1 ha1, h ha1 ha2,
+      h ha1 ha3, h ha1 ha4, h ha2 ha2, h ha2 ha3, h ha2 ha4, h ha3 ha3, h ha3 ha4, h ha4 ha4]
+
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_square_internal (a) :
+    contract scalar.Scalar52.square_internal a := by
+  simp_contract
+  intro ha
+  unfold square_internal
+  obtain ⟨ha0, ha1, ha2, ha3, ha4⟩ := Nat.forall_lt_five.mp ha
+  clear ha
+  have hc := square_coeffs_lt ha0 ha1 ha2 ha3 ha4
+  step*
+  apply And.symm
+  refine ⟨?_, fun k hk => ?_⟩
+  · rw [Array.asNat_nine, Scalar52.asNat_def, Array.asNat_five]
+    simp only [Array.getElem!_make, List.getElem!_cons_succ, List.getElem!_cons_zero, *]
+    simp only [pow_mul']
+    ring
+  · interval_cases k <;>
+      simp only [Array.getElem!_make, List.getElem!_cons_succ, List.getElem!_cons_zero, *]
+
+end e04.scalar.Scalar52

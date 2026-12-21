@@ -12,5 +12,5 @@ rev = "nightly-2026.11.09-5a392f4"
 
 [[lean_lib]]
 name = "anodized_verify_aeneas"
-roots = ["Obligations", "Proofs", "AnodizedModel", "SpecModels", "Arithmetic", "translation"]
-globs = ["Obligations", "Proofs", "AnodizedModel", "SpecModels", "Arithmetic", "translation.+"]
+roots = ["AnodizedModel", "translation", "Obligations", "Proofs"]
+globs = ["AnodizedModel", "translation.+", "Obligations", "Proofs", "Proofs.+"]
