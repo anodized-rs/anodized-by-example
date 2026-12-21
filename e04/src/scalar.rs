@@ -248,73 +248,54 @@ impl Scalar52 {
         difference
     }
 
-    /// Forwards to the free-standing `conditional_add_l`, whose spec describes the updated scalar
-    /// returned alongside the carry.
+    /// Adds the group order when `condition` is true.
+    ///
+    /// Returns the full sum in the top limb before masking to 52 bits.
+    #[spec(
+        requires: limbs_lt(self, 52),
+        captures: old_self = *self,
+        ensures: |carry| [
+            limbs_lt(self, 52),
+            carry & ((1_u64 << 52) - 1) == self.0[4],
+            value(self) + int::from(carry >> 52) * radix()
+                == value(&old_self) + int::from(condition as u8) * constants::l(),
+        ],
+    )]
     pub(crate) fn conditional_add_l(&mut self, condition: bool) -> u64 {
-        let (carry, result) = conditional_add_l(*self, condition);
-        *self = result;
+        let mut carry: u64 = 0;
+        let mask = (1_u64 << 52) - 1;
+
+        for i in 0..5 {
+            let addend = if condition { constants::L[i] } else { 0 };
+            carry = (carry >> 52) + self[i] + addend;
+            self[i] = carry & mask;
+        }
+
         carry
     }
 
-    /// Forwards to the free-standing `shr1_assign`, whose spec relates the input scalar
-    /// to the returned carry and shifted scalar.
+    /// Shifts the scalar right by one bit and returns the shifted-out bit.
     #[inline(always)]
+    #[spec(
+        requires: limbs_lt(self, 52),
+        captures: old_self = *self,
+        ensures: |carry| [
+            carry < 2,
+            limbs_lt(self, 52),
+            2 * value(self) + int::from(carry) == value(&old_self),
+        ],
+    )]
     pub fn shr1_assign(&mut self) -> u64 {
-        let (carry, result) = shr1_assign(*self);
-        *self = result;
+        let mut carry: u64 = 0;
+        for i in (0..5).rev() {
+            let limb = self[i];
+            let next_carry = limb & 1;
+            self[i] = (limb >> 1) | (carry << 51);
+            carry = next_carry;
+        }
         carry
     }
-}
 
-/// Adds the group order when `condition` is true.
-///
-/// Returns the full sum in the top limb (before masking to 52 bits), and the updated scalar.
-#[spec(
-    requires: limbs_lt(&a, 52),
-    ensures: |(carry, r)| [
-        limbs_lt(&r, 52),
-        carry & ((1_u64 << 52) - 1) == r.0[4],
-        value(&r) + int::from(carry >> 52) * radix()
-            == value(&a) + int::from(condition as u8) * constants::l(),
-    ],
-)]
-fn conditional_add_l(a: Scalar52, condition: bool) -> (u64, Scalar52) {
-    let mut r = a;
-    let mut carry: u64 = 0;
-    let mask = (1_u64 << 52) - 1;
-
-    for i in 0..5 {
-        let addend = if condition { constants::L[i] } else { 0 };
-        carry = (carry >> 52) + r[i] + addend;
-        r[i] = carry & mask;
-    }
-
-    (carry, r)
-}
-
-/// Computes a carrying right shift over the limbs and returns the shifted-out bit and scalar.
-#[spec(
-    requires: limbs_lt(&a, 52),
-    ensures: |(carry, r)| [
-        carry < 2,
-        limbs_lt(&r, 52),
-        2 * value(&r) + int::from(carry) == value(&a),
-    ],
-)]
-fn shr1_assign(a: Scalar52) -> (u64, Scalar52) {
-    let mut r = a;
-    let mut carry: u64 = 0;
-    for i in (0..5).rev() {
-        let limb = r[i];
-        let next_carry = limb & 1;
-        r[i] = (limb >> 1) | (carry << 51);
-        carry = next_carry;
-    }
-    (carry, r)
-}
-
-#[spec]
-impl Scalar52 {
     /// Compute `a * b`
     #[inline(always)]
     #[spec(

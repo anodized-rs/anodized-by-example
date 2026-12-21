@@ -67,31 +67,30 @@ impl<'a> AddAssign<&'a FieldElement51> for FieldElement51 {
     /// Forwards to the free-standing `add_assign` which holds the spec, because
     /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn add_assign(&mut self, rhs: &'a FieldElement51) {
-        *self = add_assign(*self, rhs);
+        add_assign(self, rhs);
     }
 }
 
-/// Given `self` and `rhs`, set `self` to `self + rhs`
+/// Adds `b` to `a` in place.
 ///
 /// # Requires
 /// The verified domain requires every input limb to be below `2^54`.
 /// Each limb sum then fits in a `u64`.
 ///
 /// # Postcondition
-/// `out.0[i] == self.0[i] + rhs.0[i]` for all `i`
+/// Each limb of `a` is the sum of the corresponding input limbs.
 #[spec(
     requires: [
-        limbs_lt(&a, 54),
+        limbs_lt(a, 54),
         limbs_lt(b, 54),
     ],
-    ensures: |r| limb_sum(&r, &a, b),
+    captures: old_a = *a,
+    ensures: limb_sum(a, &old_a, b),
 )]
-fn add_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    let mut r = a;
+fn add_assign(a: &mut FieldElement51, b: &FieldElement51) {
     for i in 0..5 {
-        r.0[i] += b.0[i];
+        a.0[i] += b.0[i];
     }
-    r
 }
 
 impl<'a> Add<&'a FieldElement51> for &FieldElement51 {
@@ -117,18 +116,20 @@ impl<'a> Add<&'a FieldElement51> for &FieldElement51 {
     ensures: |r| limb_sum(&r, a, b),
 )]
 fn add(a: &FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    add_assign(*a, b)
+    let mut r = *a;
+    add_assign(&mut r, b);
+    r
 }
 
 impl<'a> SubAssign<&'a FieldElement51> for FieldElement51 {
     /// Forwards to the free-standing `sub_assign` which holds the spec, because
     /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn sub_assign(&mut self, rhs: &'a FieldElement51) {
-        *self = sub_assign(*self, rhs);
+        sub_assign(self, rhs);
     }
 }
 
-/// Given \\(x,y\\), return \\(x - y\\).
+/// Subtracts `b` from `a` in place.
 ///
 /// # Requires
 /// The verified domain requires every input limb to be below `2^54`.
@@ -137,16 +138,17 @@ impl<'a> SubAssign<&'a FieldElement51> for FieldElement51 {
 /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
 #[spec(
     requires: [
-        limbs_lt(&a, 54),
+        limbs_lt(a, 54),
         limbs_lt(b, 54),
     ],
-    ensures: |r| [
-        limbs_lt(&r, 52),
-        (value(&r) + value(b)) % p() == value(&a) % p(),
+    captures: old_a = *a,
+    ensures: [
+        limbs_lt(a, 52),
+        (value(a) + value(b)) % p() == value(&old_a) % p(),
     ],
 )]
-fn sub_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    sub(&a, b)
+fn sub_assign(a: &mut FieldElement51, b: &FieldElement51) {
+    *a = sub(a, b);
 }
 
 impl<'a> Sub<&'a FieldElement51> for &FieldElement51 {
@@ -196,11 +198,11 @@ impl<'a> MulAssign<&'a FieldElement51> for FieldElement51 {
     /// Forwards to the free-standing `mul_assign` which holds the spec, because
     /// Anodized doesn't yet support specs on an impl of a trait with no spec.
     fn mul_assign(&mut self, rhs: &'a FieldElement51) {
-        *self = mul_assign(*self, rhs);
+        mul_assign(self, rhs);
     }
 }
 
-/// Returns the updated field element `a * b`.
+/// Multiplies `a` by `b` in place.
 ///
 /// # Requires
 /// Each limb in `a` and `b` MUST be < 2^54
@@ -209,16 +211,17 @@ impl<'a> MulAssign<&'a FieldElement51> for FieldElement51 {
 /// The limbs of the output are all < 2^(51 + epsilon) where epsilon is 1e-11
 #[spec(
     requires: [
-        limbs_lt(&a, 54),
+        limbs_lt(a, 54),
         limbs_lt(b, 54),
     ],
-    ensures: |r| [
-        limbs_lt(&r, 52),
-        value(&r) % p() == value(&a) * value(b) % p(),
+    captures: old_a = *a,
+    ensures: [
+        limbs_lt(a, 52),
+        value(a) % p() == value(&old_a) * value(b) % p(),
     ],
 )]
-fn mul_assign(a: FieldElement51, b: &FieldElement51) -> FieldElement51 {
-    mul(&a, b)
+fn mul_assign(a: &mut FieldElement51, b: &FieldElement51) {
+    *a = mul(a, b);
 }
 
 impl<'a> Mul<&'a FieldElement51> for &FieldElement51 {
@@ -375,7 +378,9 @@ impl Neg for &FieldElement51 {
     ],
 )]
 fn neg(a: &FieldElement51) -> FieldElement51 {
-    negate(*a)
+    let mut r = *a;
+    r.negate();
+    r
 }
 
 // Keep const constructors outside the impl instrumented by Anodized.
@@ -442,30 +447,25 @@ pub(crate) fn minus_one() -> FieldElement51 {
     FieldElement51::MINUS_ONE
 }
 
-/// Invert the sign of this field element
-///
-/// # Requires
-/// The verified domain requires every input limb to be below `2^54`.
-///
-/// # Postcondition
-/// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
-#[spec(
-    requires: limbs_lt(&a, 54),
-    ensures: |r| [
-        limbs_lt(&r, 52),
-        (value(&r) + value(&a)) % p() == int::from(0),
-    ],
-)]
-pub(crate) fn negate(a: FieldElement51) -> FieldElement51 {
-    FieldElement51::reduce(core::array::from_fn(|i| SIXTEEN_P[i] - a.0[i]))
-}
-
 #[spec]
 impl FieldElement51 {
-    /// Forwards to the free-standing `negate`, whose spec compares the input
-    /// with the returned field element before this method writes it back.
+    /// Invert the sign of this field element.
+    ///
+    /// # Requires
+    /// The verified domain requires every input limb to be below `2^54`.
+    ///
+    /// # Postcondition
+    /// Each limb of the output is < 2^(51 + epsilon) where epsilon = 1e-10
+    #[spec(
+        requires: limbs_lt(self, 54),
+        captures: old_self = *self,
+        ensures: [
+            limbs_lt(self, 52),
+            (value(self) + value(&old_self)) % p() == int::from(0),
+        ],
+    )]
     pub fn negate(&mut self) {
-        *self = negate(*self);
+        *self = Self::reduce(core::array::from_fn(|i| SIXTEEN_P[i] - self.0[i]));
     }
 
     /// Given 64-bit input limbs, reduce to enforce the bound 2^(51 + epsilon) for all
