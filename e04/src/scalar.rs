@@ -31,10 +31,6 @@ impl Index<usize> for Scalar52 {
     }
 }
 
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(requires: index < 5, ensures: |r| r == a.0[index])]
 pub(crate) fn index(a: &Scalar52, index: usize) -> u64 {
     a[index]
@@ -48,10 +44,6 @@ impl IndexMut<usize> for Scalar52 {
 }
 
 /// Writes `new` to the indexed limb and returns the updated scalar.
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(requires: index < 5, ensures: |r| updated_limb(&r, &a, index, new))]
 pub(crate) fn index_mut(a: Scalar52, index: usize, new: u64) -> Scalar52 {
     let mut r = a;
@@ -67,10 +59,6 @@ fn m(x: u64, y: u64) -> u128 {
 }
 
 /// Returns [`Scalar52::ZERO`] with its arithmetic spec.
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         limbs_lt(&r, 52),

@@ -30,10 +30,6 @@ pub const L: Scalar52 = Scalar52([
     0x0000100000000000,
 ]);
 
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         limbs_lt(&r, 52),
@@ -47,10 +43,6 @@ pub(crate) fn order() -> Scalar52 {
 /// `L` * `LFACTOR` = -1 (mod 2^52)
 pub const LFACTOR: u64 = 0x51da312547e1b;
 
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         r < (1_u64 << 52),
@@ -70,10 +62,6 @@ pub const R: Scalar52 = Scalar52([
     0x00000fffffffffff,
 ]);
 
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         limbs_lt(&r, 52),
@@ -93,10 +81,6 @@ pub const RR: Scalar52 = Scalar52([
     0x000009411b7c309a,
 ]);
 
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         limbs_lt(&r, 52),

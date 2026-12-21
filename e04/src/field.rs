@@ -31,10 +31,6 @@ const SIXTEEN_P: [u64; 5] = [
     36028797018963952,
 ];
 
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         model::limbs(&r, 51) == 16 * p(),
@@ -392,9 +388,11 @@ impl FieldElement51 {
     /// The field element \\( 0 \\).
     /// Its arithmetic spec is on the free-standing `zero` accessor.
     pub const ZERO: FieldElement51 = FieldElement51::from_limbs([0, 0, 0, 0, 0]);
+
     /// The field element \\( 1 \\).
     /// Its arithmetic spec is on the free-standing `one` accessor.
     pub const ONE: FieldElement51 = FieldElement51::from_limbs([1, 0, 0, 0, 0]);
+
     /// The field element \\( -1 \\).
     /// Its arithmetic spec is on the free-standing `minus_one` accessor.
     pub const MINUS_ONE: FieldElement51 = FieldElement51::from_limbs([
@@ -406,20 +404,12 @@ impl FieldElement51 {
     ]);
 }
 
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(ensures: |r| r.0 == input)]
 pub(crate) fn from_limbs(input: [u64; 5]) -> FieldElement51 {
     FieldElement51::from_limbs(input)
 }
 
 /// Returns [`FieldElement51::ZERO`] with its arithmetic spec.
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         limbs_lt(&r, 51),
@@ -431,10 +421,6 @@ pub(crate) fn zero() -> FieldElement51 {
 }
 
 /// Returns [`FieldElement51::ONE`] with its arithmetic spec.
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         limbs_lt(&r, 51),
@@ -446,10 +432,6 @@ pub(crate) fn one() -> FieldElement51 {
 }
 
 /// Returns [`FieldElement51::MINUS_ONE`] with its arithmetic spec.
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         limbs_lt(&r, 51),
@@ -580,10 +562,6 @@ impl FieldElement51 {
     }
 }
 
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     requires: [
         input.len() >= 8,
@@ -595,10 +573,6 @@ pub(crate) fn load8_at(input: &[u8], i: usize) -> u64 {
     FieldElement51::load8_at(input, i)
 }
 
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
 #[spec(
     ensures: |r| [
         limbs_lt(&r, 51),
