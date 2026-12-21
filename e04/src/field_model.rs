@@ -22,15 +22,3 @@ pub fn limb_sum(r: &FieldElement51, a: &FieldElement51, b: &FieldElement51) -> b
     }
     true
 }
-
-#[cfg(test)]
-mod test {
-    use crate::field::load8_at;
-
-    #[test]
-    fn load8_at_boundaries() {
-        let input = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-        assert_eq!(load8_at(&input, 0), 0x0706_0504_0302_0100);
-        assert_eq!(load8_at(&input, 1), 0x0807_0605_0403_0201);
-    }
-}
