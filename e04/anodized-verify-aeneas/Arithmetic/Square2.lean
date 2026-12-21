@@ -69,7 +69,9 @@ theorem _root_.fn_pre_implies_post_field_FieldElement51_square2 (self) :
   intro hpre
   have hself : self.LimbsLt 54 := by read_contract hpre
   unfold square2
-  step as ⟨sq, hsq, hsq_lt⟩
+  have_contract square := fn_pre_implies_post_field_square_limbs self
+  step with square hself as ⟨sq, hsq_lt, hsq⟩
+  rw [← _root_.sq] at hsq
   step as ⟨it, back, hit, hi0, hback⟩
   have hlen5 : it.slice.length = 5 := by simp [Slice.length, hit]
   have hsq' : ∀ j : ℕ, j < 5 → 2 * (it.slice.val[j]!).val < 2 ^ 53 := fun j hj => by

@@ -19,9 +19,12 @@ theorem _root_.fn_pre_implies_post_scalar_Scalar52_montgomery_square (self) :
   have hself : self.LimbsLt 52 := by read_contract hpre
   have hself' : self.asNat ^ 2 < montgomeryRadix * L := by read_contract hpre
   unfold montgomery_square
-  step with square_internal_spec self hself as ⟨aa, haa_eq, haa_lt⟩
-  step with montgomery_reduce_spec aa (fun i hi => (haa_lt i hi).trans (by decide))
-    (haa_eq ▸ hself') as ⟨r, hr, hrL, hr_lt⟩
+  have_contract square := fn_pre_implies_post_scalar_Scalar52_square_internal
+  step with square self hself as ⟨aa, haa_lt, haa_eq⟩
+  rw [← sq] at haa_eq
+  have_contract reduce := fn_pre_implies_post_scalar_Scalar52_montgomery_reduce
+  step with reduce aa ⟨fun i hi => (haa_lt i hi).trans (by decide),
+    haa_eq ▸ hself'⟩ as ⟨r, hr_lt, hrL, hr⟩
   rw [haa_eq] at hr
   clear * - hr hrL hr_lt
   check_contract

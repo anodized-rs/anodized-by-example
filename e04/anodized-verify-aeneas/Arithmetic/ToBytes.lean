@@ -260,7 +260,8 @@ theorem _root_.fn_pre_implies_post_field_FieldElement51_to_bytes (self) :
     contract field.FieldElement51.to_bytes self := by
   intro _
   rw [to_bytes_eq]
-  step as ⟨fe, hfe_mod, hfe, hfe_lt⟩
+  have_contract reduce := fn_pre_implies_post_field_FieldElement51_reduce self
+  step with reduce as ⟨fe, hfe, hfe_lt, hfe_mod⟩
   step as ⟨i, hi⟩
   step as ⟨q, hq⟩
   have hq1 : q.val ≤ 1 := by

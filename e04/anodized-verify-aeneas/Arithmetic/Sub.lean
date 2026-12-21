@@ -20,8 +20,9 @@ private theorem sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut_spe
       ⦃ (r : U64) (c' : sub.closure) =>
         r.val + rhs[i.val]!.val = self[i.val]!.val + SIXTEEN_P[i.val]!.val ∧
           c' = (self, rhs) ⦄ := by
-  have h16 := SIXTEEN_P_spec.2.1 i.val hi
-  have h16' := SIXTEEN_P_spec.2.2 i.val hi
+  have h16 : 2 ^ 55 ≤ SIXTEEN_P[i.val]!.val + 304 :=
+    (show ∀ j < 5, 2 ^ 55 ≤ SIXTEEN_P[j]!.val + 304 by unfold SIXTEEN_P; decide) i.val hi
+  have h16' := (show FieldElement51.LimbsLt 55 SIXTEEN_P by unfold SIXTEEN_P; decide) i.val hi
   simp (disch := scalar_tac) only [Array.getElem!_Nat_eq, getElem!_pos] at hself hrhs h16 h16' ⊢
   unfold sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
   step*
@@ -42,12 +43,14 @@ theorem _root_.fn_pre_implies_post_field_sub (self rhs) :
       fun i hi => by
         rw [Array.getElem!_Nat_eq, getElem!_pos a.val i (by simpa using hi)]
         exact ha i (by simpa using hi)
-    step as ⟨r, hr, hr_lt, hr_2p⟩
+    have_contract reduce := fn_pre_implies_post_field_FieldElement51_reduce a
+    step with reduce as ⟨r, hr_lt, hr_2p, hr⟩
     have hsum : FieldElement51.asNat a + rhs.asNat = self.asNat + FieldElement51.asNat SIXTEEN_P :=
       by simpa only [e04.field.FieldElement51.asNat_def] using
         Array.asNat_add_eq_add 51 a rhs self SIXTEEN_P hlimbs
     have hvalue : (r.asNat + rhs.asNat) % curve25519.p = self.asNat % curve25519.p := by
-      rw [Nat.add_mod, hr, ← Nat.add_mod, hsum, SIXTEEN_P_spec.1, Nat.add_mul_mod_self_right]
+      have_contract h16 := fn_pre_implies_post_field_sixteen_p
+      rw [Nat.add_mod, hr, ← Nat.add_mod, hsum, h16.1, Nat.add_mul_mod_self_right]
     clear ha hlimbs hsum
     check_contract
   · subst hc

@@ -1,16 +1,15 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.LinearCombination
 public import Arithmetic.Constants.L
-public import Arithmetic.Constants.Lfactor
 public import Arithmetic.Scalar.M
 public import Arithmetic.Scalar.Sub
 public import Arithmetic.Helpers.Limbs
 public import Arithmetic.Helpers.StepSpecs
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.ReduceModChar
-public import Arithmetic.Scalar.Index
 public import Arithmetic.Helpers.Array
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.Bitwise
@@ -22,7 +21,9 @@ open e04.scalar (Scalar52)
 
 namespace e04.scalar.Scalar52
 
-open scoped Helpers.IndexStep Helpers.UpdateStep Helpers.MaskStep
+open Anodized e04
+
+open scoped Helpers.IndexStep Helpers.UpdateStep Helpers.MaskStep Helpers.MLtStep
 
 namespace montgomery_reduce
 
@@ -39,8 +40,6 @@ private theorem L_mod_two_pow_52_eq : curve25519.L % 2 ^ 52 = constants.L[0]!.va
   unfold constants.L
   decide
 
-open scoped Helpers.MLtStep
-
 /-- `part1` under the weaker bound on `sum` met inside `montgomery_reduce`, with the bounds on
 its outputs. -/
 theorem part1_lt_spec (sum : U128) (hsum : sum.val + 2 ^ 104 ≤ 2 ^ 128) :
@@ -49,7 +48,7 @@ theorem part1_lt_spec (sum : U128) (hsum : sum.val + 2 ^ 104 ≤ 2 ^ 128) :
       c.val * 2 ^ 52 = sum.val + p.val * constants.L[0]!.val ∧ p.val < 2 ^ 52 ∧
       c.val < 2 ^ 76 ⦄ := by
   unfold part1
-  have hL0 : constants.L[0]!.val < 2 ^ 52 := constants.L_spec.2 0 (by decide)
+  have hL0 : constants.L[0]!.val < 2 ^ 52 := by unfold constants.L; decide
   step as ⟨i, hi⟩
   step as ⟨i1, hi1⟩
   step as ⟨two_pow_52, h_two_pow_52⟩
@@ -69,12 +68,11 @@ theorem part1_lt_spec (sum : U128) (hsum : sum.val + 2 ^ 104 ≤ 2 ^ 128) :
   rw [hc, ht, hpl0, hl0]
   refine Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero ?_)
   rw [hp']
-  exact add_mul_lfactor_mod constants.LFACTOR_spec.2 L_mod_two_pow_52_eq
+  exact add_mul_lfactor_mod (by unfold constants.LFACTOR; decide) L_mod_two_pow_52_eq
 
-@[step]
-theorem part2_spec (sum : U128) :
-    part2 sum ⦃ (c : U128) (w : U64) =>
-      c.val * 2 ^ 52 + w.val = sum.val ∧ w.val < 2 ^ 52 ⦄ := by
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part2 (sum) :
+    contract scalar.Scalar52.montgomery_reduce.part2 sum := by
+  intro _
   unfold part2
   step as ⟨i, hi⟩
   step as ⟨two_pow_52, h_two_pow_52⟩
@@ -85,8 +83,11 @@ theorem part2_spec (sum : U128) :
   have hw' : w.val = sum.val % 2 ^ 52 := by
     rw [hw, hi, UScalar.cast_val_eq, UScalarTy.U64_numBits_eq,
       Nat.mod_mod_of_dvd _ (by norm_num)]
-  refine ⟨?_, hw' ▸ Nat.mod_lt _ (by norm_num)⟩
-  rw [hc, hw', Nat.shiftRight_eq_div_pow, Nat.div_add_mod']
+  have hword : w.val < 2 ^ 52 := hw' ▸ Nat.mod_lt _ (by norm_num)
+  have hcarry : c.val * 2 ^ 52 + w.val = sum.val := by
+    rw [hc, hw', Nat.shiftRight_eq_div_pow, Nat.div_add_mod']
+  clear * - hword hcarry
+  check_contract
 
 end montgomery_reduce
 
@@ -142,9 +143,9 @@ private theorem low_spec (limbs : Array U128 9#usize)
   have hl2 := hlimbs 2 (by decide)
   have hl3 := hlimbs 3 (by decide)
   have hl4 := hlimbs 4 (by decide)
-  have hL1 : constants.L[1]!.val < 2 ^ 52 := constants.L_spec.2 1 (by decide)
-  have hL2 : constants.L[2]!.val < 2 ^ 52 := constants.L_spec.2 2 (by decide)
-  have hL4 : constants.L[4]!.val < 2 ^ 52 := constants.L_spec.2 4 (by decide)
+  have hL1 : constants.L[1]!.val < 2 ^ 52 := by unfold constants.L; decide
+  have hL2 : constants.L[2]!.val < 2 ^ 52 := by unfold constants.L; decide
+  have hL4 : constants.L[4]!.val < 2 ^ 52 := by unfold constants.L; decide
   step*
   refine ⟨by assumption, by assumption, by assumption, by assumption, by assumption,
     by assumption, by assumption, by assumption, n0, by assumption, ?_⟩
@@ -200,6 +201,9 @@ private theorem reduce_mod {N n R T r : ℕ} (h : N + n * L = R * T)
     _ = (N + n * L) % L := by rw [h, mul_comm]
     _ = N % L := Nat.add_mul_mod_self_right _ _ _
 
+private theorem pair_post {α β} {m : Result (α × β)} {p : α × β → Prop} (h : m ⦃ p ⦄) :
+    m ⦃ a b => p (a, b) ⦄ := h
+
 private theorem high_spec (limbs : Array U128 9#usize) (L1 n1 L2 n2 n3 L4 : U64) (c4 : U128)
     (n4 : U64) (hlimbs : ∀ i : ℕ, i < 9 → limbs[i]!.val < 2 ^ 127) (hL1 : L1.val < 2 ^ 52)
     (hL2 : L2.val < 2 ^ 52) (hL4 : L4.val < 2 ^ 52) (hn1 : n1.val < 2 ^ 52)
@@ -219,23 +223,25 @@ private theorem high_spec (limbs : Array U128 9#usize) (L1 n1 L2 n2 n3 L4 : U64)
   have hl6 := hlimbs 6 (by decide)
   have hl7 := hlimbs 7 (by decide)
   have hl8 := hlimbs 8 (by decide)
+  have splitWord := fun sum =>
+    pair_post (fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part2 sum rfl)
+  simp only [step_simps, show (1#u64 <<< 52#i32) = ok ((2 ^ 52)#u64) by rw [eq_ok_iff]; step*,
+    UScalar.lt_equiv] at splitWord
+  simp_contract at splitWord
   step*
 
-@[step]
-theorem montgomery_reduce_spec (limbs : Array U128 9#usize)
-    (hlimbs : ∀ i : ℕ, i < 9 → limbs[i]!.val < 2 ^ 127)
-    (hlimbs' : limbs.asNat 52 < montgomeryRadix * L) :
-    montgomery_reduce limbs ⦃ (r : Scalar52) =>
-      r.asNat * montgomeryRadix % L = limbs.asNat 52 % L ∧ r.asNat < L ∧
-      r.LimbsLt 52 ⦄ := by
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_montgomery_reduce (limbs) :
+    contract scalar.Scalar52.montgomery_reduce limbs := by
+  simp_contract
+  rintro ⟨hlimbs, hlimbs'⟩
   rw [montgomery_reduce_eq]
   have hl5 := hlimbs 5 (by decide)
   have hl6 := hlimbs 6 (by decide)
   have hl7 := hlimbs 7 (by decide)
   have hl8 := hlimbs 8 (by decide)
-  have hL1 : constants.L[1]!.val < 2 ^ 52 := constants.L_spec.2 1 (by decide)
-  have hL2 : constants.L[2]!.val < 2 ^ 52 := constants.L_spec.2 2 (by decide)
-  have hL4 : constants.L[4]!.val < 2 ^ 52 := constants.L_spec.2 4 (by decide)
+  have hL1 : constants.L[1]!.val < 2 ^ 52 := by unfold constants.L; decide
+  have hL2 : constants.L[2]!.val < 2 ^ 52 := by unfold constants.L; decide
+  have hL4 : constants.L[4]!.val < 2 ^ 52 := by unfold constants.L; decide
   step with low_spec as ⟨L1, n1, L2, n2, n3, L4, c4, n4, hL1', hL2', hL4', hn1, hn2, hn3, hn4,
     hc4, n0, hn0, hlow⟩
   subst hL1' hL2' hL4'
@@ -258,11 +264,13 @@ theorem montgomery_reduce_spec (limbs : Array U128 9#usize)
     rw [Scalar52.LimbsLt, Nat.forall_lt_five]
     simp only [Array.getElem!_make, List.getElem!_cons_succ, List.getElem!_cons_zero, hr4']
     exact ⟨hr0, hr1, hr2, hr3, hc8⟩
+  have_contract order := fn_pre_implies_post_constants_order
   have ha' : Scalar52.asNat (Array.make 5#usize [r0, r1, r2, r3, r4]) < constants.L.asNat + L := by
-    rw [hmake, constants.L_spec.1]
+    rw [hmake, order.2]
     scalar_tac
-  step with sub_spec _ _ ha constants.L_spec.2 ha' constants.L_spec.1.le as ⟨r, hr, hrL, hrlimbs⟩
-  rw [hmake, constants.L_spec.1] at hr
-  exact ⟨reduce_mod hT hr, hrL, hrlimbs⟩
+  have_contract sub := fn_pre_implies_post_scalar_Scalar52_sub
+  step with sub _ _ ⟨ha, order.1, order.2.le, ha'⟩ as ⟨r, hrlimbs, hrL, hr⟩
+  rw [hmake, order.2] at hr
+  exact ⟨hrlimbs, hrL, reduce_mod hT hr⟩
 
 end e04.scalar.Scalar52

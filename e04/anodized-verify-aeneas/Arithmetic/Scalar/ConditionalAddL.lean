@@ -1,8 +1,8 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Arithmetic.Constants.L
-public import Arithmetic.Scalar.Index
 public import Arithmetic.Scalar.IndexMut
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.Scalar52
@@ -16,7 +16,7 @@ open e04.scalar (Scalar52)
 
 namespace e04.scalar.Scalar52
 
-open scoped Helpers.MaskStep
+open scoped Helpers.IndexStep Helpers.MaskStep
 
 /-- One carry step: adding `s + c · l` and the incoming carry `cin` at position `P`. -/
 private theorem carry_step {Sa Ss SL P cin s l c carry1 : ℕ} (hIH : Sa + P * cin = Ss + c * SL)
@@ -69,7 +69,7 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : Bool)
         rw [haddend]
         cases condition
         · simp
-        · simpa using constants.L_spec.2 _ hlt
+        · simpa using (show constants.L.LimbsLt 52 by unfold constants.L; decide) _ hlt
       step as ⟨cin, hcin, _⟩
       have hcin' : cin.val = carry.val / 2 ^ 52 := by rw [hcin, Nat.shiftRight_eq_div_pow]
       have hcin_le : cin.val ≤ 1 := by rw [hcin']; scalar_tac
@@ -108,21 +108,42 @@ private theorem eq_mod_of_add_mul_eq {r q x M : ℕ} (hr : r < M) (h : r + M * q
     r = x % M := by
   rw [← h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
 
-theorem conditional_add_l_carry_spec (self : Scalar52) (condition : Bool)
-    (hself : self.LimbsLt 52) :
-    conditional_add_l self condition ⦃ (c : U64) (r : Scalar52) =>
-      r.asNat + (c.val / 2 ^ 52) * montgomeryRadix =
-        self.asNat + (if condition then 1 else 0) * L ∧
-      c.val % 2 ^ 52 = r[4]!.val ∧
-      r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_conditional_add_l
+    (self : scalar.Scalar52) (condition : Bool) :
+    scalar.Scalar52.__anodized_fn_requires_conditional_add_l self condition = ok (true, self) →
+    scalar.Scalar52.conditional_add_l self condition ⦃ (carry : Std.U64) (self' : scalar.Scalar52) =>
+      scalar.Scalar52.__anodized_fn_ensures_conditional_add_l self' condition (self, condition) carry =
+        ok (true, self', self) ⦄ := by
+  intro h
+  have hself : self.LimbsLt 52 := by read_contract h
   unfold conditional_add_l
   step as ⟨two_pow_52, htwo_pow_52⟩
   step as ⟨mask, hmask⟩
   have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
-  apply spec_mono (conditional_add_l_loop_spec self condition mask hself hmask')
-  rintro ⟨c, r⟩ ⟨hsum, htop, hr⟩
-  rw [constants.L_spec.1, Nat.mul_comm montgomeryRadix] at hsum
-  exact ⟨hsum, htop, hr⟩
+  step with conditional_add_l_loop_spec as ⟨carry, r, hsum, htop, hbound⟩
+  have_contract order := fn_pre_implies_post_constants_order
+  rw [order.2, Nat.mul_comm montgomeryRadix] at hsum
+  rw [eq_ok_iff]
+  step as ⟨bound, hb⟩
+  have hvalid : bound = true := by
+    simpa only [hb, decide_eq_true_eq, scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq] using hbound
+  rw [ite_eq_left hvalid]
+  step as ⟨power, hpower⟩
+  step as ⟨mask, hmask⟩
+  have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
+  step with UScalar.and_two_pow_sub_one_spec carry mask 52 hmask' as ⟨low, hlow⟩
+  step with Array.index_usize_getElem!_spec as ⟨top, hindex⟩
+  have heq : low = top := by
+    apply UScalar.eq_of_val_eq
+    rw [hlow, hindex, htop]
+  simp only [heq, decide_true, ite_true]
+  step*
+  simp only [scalar.Scalar52.asNat_def, asNat_eq_limbValue] at hsum
+  have hflag : condition.toNat = if condition then 1 else 0 := by cases condition <;> rfl
+  simp only [*, decide_eq_true_eq, Nat.shiftRight_eq_div_pow, Array.val_to_slice,
+    Array.length_eq, ← Int.natCast_mul, ← Int.natCast_add]
 
 @[step]
 theorem conditional_add_l_spec (self : Scalar52) (condition : Bool)
@@ -131,11 +152,15 @@ theorem conditional_add_l_spec (self : Scalar52) (condition : Bool)
       (condition = false → r.asNat = self.asNat) ∧
       (condition = true → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
       r.LimbsLt 52 ⦄ := by
-  apply spec_mono (conditional_add_l_carry_spec self condition hself)
-  rintro ⟨c, r⟩ ⟨hsum, _, hr⟩
+  unfold conditional_add_l
+  step as ⟨two_pow_52, htwo_pow_52⟩
+  step as ⟨mask, hmask⟩
+  have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
+  step with conditional_add_l_loop_spec as ⟨c, r, hsum, _, hr⟩
+  have_contract order := fn_pre_implies_post_constants_order
+  rw [order.2] at hsum
   have hr_lt := Scalar52.asNat_lt r hr
   have hself_lt := Scalar52.asNat_lt self hself
-  rw [Nat.mul_comm _ montgomeryRadix] at hsum
   refine ⟨fun h => ?_, fun h => ?_, hr⟩
   · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_right (by decide), zero_mul, add_zero,
       Nat.mod_eq_of_lt hself_lt]

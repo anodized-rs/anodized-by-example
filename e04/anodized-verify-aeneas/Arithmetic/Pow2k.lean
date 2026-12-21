@@ -8,6 +8,8 @@ open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.field (FieldElement51)
 
 namespace e04.field.FieldElement51
+open Anodized e04
+
 @[local step]
 private theorem pow2k_loop_spec (k : U32) (a : Array U64 5#usize) (hk : 0 < k.val)
     (ha : FieldElement51.LimbsLt 54 a) :
@@ -20,7 +22,9 @@ private theorem pow2k_loop_spec (k : U32) (a : Array U64 5#usize) (hk : 0 < k.va
       FieldElement51.asNat s.2 % curve25519.p = FieldElement51.asNat a ^ 2 ^ (k.val - s.1.val) % curve25519.p)
   · rintro ⟨k', a'⟩ ⟨hk0, hkk, ha', hmod⟩
     unfold pow2k_loop.body
-    step as ⟨a1, hsq, ha1⟩
+    have_contract square := fn_pre_implies_post_field_square_limbs a'
+    step with square ha' as ⟨a1, ha1, hsq⟩
+    rw [← sq] at hsq
     step as ⟨k1, hk1⟩
     have hpow : FieldElement51.asNat a1 % curve25519.p =
         FieldElement51.asNat a ^ 2 ^ (k.val - k1.val) % curve25519.p := by
@@ -35,8 +39,6 @@ private theorem pow2k_loop_spec (k : U32) (a : Array U64 5#usize) (hk : 0 < k.va
       exact ⟨by scalar_tac, by scalar_tac, fun i hi => (ha1 i hi).trans (by norm_num), hpow,
         by scalar_tac⟩
   · exact ⟨hk, le_refl _, ha, by simp⟩
-
-open Anodized e04
 
 theorem _root_.fn_pre_implies_post_field_FieldElement51_pow2k (self k) :
     contract field.FieldElement51.pow2k self k := by

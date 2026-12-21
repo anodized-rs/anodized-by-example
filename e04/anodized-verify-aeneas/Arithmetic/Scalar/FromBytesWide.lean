@@ -19,6 +19,8 @@ open e04.scalar (Scalar52)
 
 namespace e04.scalar.Scalar52
 
+open Anodized e04
+
 open scoped Helpers.IndexStep Helpers.UpdateStep Helpers.MaskStep
 
 /-- The inner loop of `from_bytes_wide` packs the 8 bytes of word `i` little-endian. -/
@@ -208,11 +210,12 @@ private theorem from_bytes_wide.limbs_eq (w0 w1 w2 w3 w4 w5 w6 w7 : U64) :
 private theorem montgomery_mul_R_spec (a : Scalar52) (ha : a.LimbsLt 52) :
     montgomery_mul a constants.R ⦃ (r : Scalar52) =>
       r.asNat % L = a.asNat % L ∧ r.asNat < L ∧ r.LimbsLt 52 ⦄ := by
-  obtain ⟨hR, hR_limbs⟩ := constants.R_spec
+  have_contract h := fn_pre_implies_post_constants_r
+  obtain ⟨hR_limbs, hR⟩ := h
   have hR_lt : constants.R.asNat < L := hR ▸ Nat.mod_lt _ L_pos
-  apply spec_mono (montgomery_mul_spec a _ ha hR_limbs
-    (Nat.mul_lt_mul'' (Scalar52.asNat_lt a ha) hR_lt))
-  rintro r ⟨hr, hr_lt, hr_limbs⟩
+  have_contract mul := fn_pre_implies_post_scalar_Scalar52_montgomery_mul a constants.R
+  apply spec_mono (mul ⟨ha, hR_limbs, Nat.mul_lt_mul'' (Scalar52.asNat_lt a ha) hR_lt⟩)
+  rintro r ⟨hr_limbs, hr_lt, hr⟩
   refine ⟨mod_L_of_mul_montgomeryRadix ?_, hr_lt, hr_limbs⟩
   rw [hr, hR, Nat.mul_mod_mod]
 
@@ -221,23 +224,24 @@ modulo `L`. -/
 @[local step]
 private theorem montgomery_mul_RR_spec (a : Scalar52) (ha : a.LimbsLt 52) :
     montgomery_mul a constants.RR ⦃ (r : Scalar52) =>
-      r.asNat % L = a.asNat * constants.R.asNat % L ∧ r.asNat < L ∧
+      r.asNat % L = a.asNat * montgomeryRadix % L ∧ r.asNat < L ∧
       r.LimbsLt 52 ⦄ := by
-  obtain ⟨hRR, hRR_limbs⟩ := constants.RR_spec
+  have_contract h := fn_pre_implies_post_constants_rr
+  obtain ⟨hRR_limbs, hRR⟩ := h
   have hRR_lt : constants.RR.asNat < L := hRR ▸ Nat.mod_lt _ L_pos
-  apply spec_mono (montgomery_mul_spec a _ ha hRR_limbs
-    (Nat.mul_lt_mul'' (Scalar52.asNat_lt a ha) hRR_lt))
-  rintro r ⟨hr, hr_lt, hr_limbs⟩
+  have_contract mul := fn_pre_implies_post_scalar_Scalar52_montgomery_mul a constants.RR
+  apply spec_mono (mul ⟨ha, hRR_limbs, Nat.mul_lt_mul'' (Scalar52.asNat_lt a ha) hRR_lt⟩)
+  rintro r ⟨hr_limbs, hr_lt, hr⟩
   refine ⟨?_, hr_lt, hr_limbs⟩
   rw [hRR] at hr
-  rw [mod_L_of_mul_montgomeryRadix_eq_mul_RR hr, constants.R_spec.1, Nat.mul_mod_mod]
+  exact mod_L_of_mul_montgomeryRadix_eq_mul_RR hr
 
 /-- The result of `from_bytes_wide` modulo `L`: `hi · R + lo`, with the Montgomery factors of
 the two products cancelled. -/
 private theorem from_bytes_wide.mod_L_eq {r hi lo H Lo x : ℕ} (hr : r = (hi + lo) % L)
-    (hhi : hi % L = H * constants.R.asNat % L) (hlo : lo % L = Lo % L)
+    (hhi : hi % L = H * montgomeryRadix % L) (hlo : lo % L = Lo % L)
     (hx : H * montgomeryRadix + Lo = x) : r = x % L := by
-  rw [hr, Nat.add_mod, hhi, hlo, constants.R_spec.1, Nat.mul_mod_mod, ← Nat.add_mod, hx]
+  rw [hr, Nat.add_mod, hhi, hlo, ← Nat.add_mod, hx]
 
 /-- The 64 bytes as eight little-endian words, in Horner form. -/
 private theorem from_bytes_wide.bytes_eq (bytes : Array U8 64#usize) (w : Array U64 8#usize)
@@ -255,8 +259,6 @@ private theorem from_bytes_wide.bytes_eq (bytes : Array U8 64#usize) (w : Array 
     ← hw 4 (by norm_num), ← hw 5 (by norm_num), ← hw 6 (by norm_num), ← hw 7 (by norm_num)]
   generalize (2 : ℕ) ^ 64 = B
   ring
-
-open Anodized e04
 
 theorem _root_.fn_pre_implies_post_scalar_Scalar52_from_bytes_wide (bytes) :
     contract scalar.Scalar52.from_bytes_wide bytes := by
@@ -285,7 +287,8 @@ theorem _root_.fn_pre_implies_post_scalar_Scalar52_from_bytes_wide (bytes) :
     iterate 4 exact Nat.mod_lt _ (by norm_num)
     rw [Nat.shiftRight_eq_div_pow]
     exact Nat.div_lt_of_lt_mul (hw7_lt.trans (by norm_num))
-  rename_i r hr hb
+  have_contract add := fn_pre_implies_post_scalar_Scalar52_add
+  step with add hi5 lo5 ⟨hi5_post1, lo5_post1, by assumption, by assumption⟩ as ⟨r, hb, hr⟩
   have hv : r.asNat = bytes.asNat 8 % L := by
     refine from_bytes_wide.mod_L_eq hr (by assumption) (by assumption) ?_
     rw [hbytes, Scalar52.asNat_set_five _ _ _ _ _ _ (by simp only [*]; rfl),

@@ -23,17 +23,22 @@ theorem _root_.fn_pre_implies_post_scalar_Scalar52_square (self) :
   have hself : self.LimbsLt 52 := by read_contract hpre
   have hself' : self.asNat ^ 2 < montgomeryRadix * L := by read_contract hpre
   unfold square
-  obtain ⟨hRR, hRR_lt⟩ := constants.RR_spec
+  have_contract hrr := fn_pre_implies_post_constants_rr
+  obtain ⟨hRR_lt, hRR⟩ := hrr
   generalize hR2 : montgomeryRadix ^ 2 % L = R2 at hRR
   have hR2L : R2 < L := hR2 ▸ Nat.mod_lt _ L_pos
-  step with square_internal_spec self hself as ⟨aa, haa_eq, haa_lt⟩
-  step with montgomery_reduce_spec aa (fun i hi => (haa_lt i hi).trans (by decide))
-    (haa_eq ▸ hself') as ⟨t, ht, htL, ht_lt⟩
+  have_contract square := fn_pre_implies_post_scalar_Scalar52_square_internal
+  step with square self hself as ⟨aa, haa_lt, haa_eq⟩
+  rw [← sq] at haa_eq
+  have_contract reduce := fn_pre_implies_post_scalar_Scalar52_montgomery_reduce
+  step with reduce aa ⟨fun i hi => (haa_lt i hi).trans (by decide),
+    haa_eq ▸ hself'⟩ as ⟨t, ht_lt, htL, ht⟩
   have htRR : t.asNat * constants.RR.asNat < montgomeryRadix * L :=
     Nat.mul_lt_mul'' (htL.trans L_lt_montgomeryRadix) (hRR ▸ hR2L)
-  step with mul_internal_spec t constants.RR ht_lt hRR_lt as ⟨tRR, htRR_eq, htRR_lt⟩
-  step with montgomery_reduce_spec tRR (fun i hi => (htRR_lt i hi).trans (by decide))
-    (htRR_eq ▸ htRR) as ⟨r, hr, hrL, hr_lt⟩
+  have_contract prod := fn_pre_implies_post_scalar_Scalar52_mul_internal
+  step with prod t constants.RR ⟨ht_lt, hRR_lt⟩ as ⟨tRR, htRR_lt, htRR_eq⟩
+  step with reduce tRR ⟨fun i hi => (htRR_lt i hi).trans (by decide),
+    htRR_eq ▸ htRR⟩ as ⟨r, hr_lt, hrL, hr⟩
   rw [htRR_eq, hRR, ← hR2] at hr
   have h := mod_L_of_mul_montgomeryRadix_eq_mul_RR hr
   rw [Nat.mod_eq_of_lt hrL] at h

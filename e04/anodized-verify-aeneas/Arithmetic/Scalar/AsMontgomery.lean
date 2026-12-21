@@ -19,12 +19,14 @@ theorem _root_.fn_pre_implies_post_scalar_Scalar52_as_montgomery (self) :
   intro hpre
   have hself : self.LimbsLt 52 := by read_contract hpre
   unfold as_montgomery
-  obtain ⟨hRR, hRR_lt⟩ := constants.RR_spec
+  have_contract hrr := fn_pre_implies_post_constants_rr
+  obtain ⟨hRR_lt, hRR⟩ := hrr
   generalize hR2 : montgomeryRadix ^ 2 % L = R2 at hRR
   have hR2L : R2 < L := hR2 ▸ Nat.mod_lt _ L_pos
   have hself_lt : self.asNat < montgomeryRadix := Scalar52.asNat_lt self hself
-  step with montgomery_mul_spec self constants.RR hself hRR_lt
-    (Nat.mul_lt_mul'' hself_lt (hRR ▸ hR2L)) as ⟨r, hr, hrL, hr_lt⟩
+  have_contract mul := fn_pre_implies_post_scalar_Scalar52_montgomery_mul
+  step with mul self constants.RR ⟨hself, hRR_lt,
+    Nat.mul_lt_mul'' hself_lt (hRR ▸ hR2L)⟩ as ⟨r, hr_lt, hrL, hr⟩
   rw [hRR, ← hR2] at hr
   have h := mod_L_of_mul_montgomeryRadix_eq_mul_RR hr
   rw [Nat.mod_eq_of_lt hrL] at h

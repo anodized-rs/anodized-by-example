@@ -1,19 +1,13 @@
 module
-public import Arithmetic.Model
+public import SpecModels
 public section
 
-open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
-open e04.field (FieldElement51)
+open Aeneas Std Anodized e04
 
-namespace e04.field
-theorem SIXTEEN_P_spec :
-    FieldElement51.asNat SIXTEEN_P = 16 * curve25519.p ∧
-      (∀ i : ℕ, i < 5 → 2 ^ 55 ≤ SIXTEEN_P[i]!.val + 304) ∧
-        FieldElement51.LimbsLt 55 SIXTEEN_P := by
-  unfold SIXTEEN_P
+theorem fn_pre_implies_post_field_sixteen_p : contract field.sixteen_p := by
+  simp_contract
+  unfold field.SIXTEEN_P
   simp only [field.FieldElement51.asNat_def, Array.asNat_def]
-  refine ⟨?_, by decide⟩
-  apply Nat.add_right_cancel (m := 16 * 19)
-  rw [← Nat.mul_add, p_add_nineteen]
-  decide
-end e04.field
+  refine ⟨by decide, by decide, ?_⟩
+  rw [eq_ok_iff]
+  step* <;> simp_all [U64.size_eq]

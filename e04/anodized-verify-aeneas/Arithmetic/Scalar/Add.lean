@@ -1,11 +1,10 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Arithmetic.Constants.L
-public import Arithmetic.Scalar.Index
 public import Arithmetic.Scalar.IndexMut
 public import Arithmetic.Scalar.Sub
-public import Arithmetic.Scalar.Zero
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.Montgomery
 public import Arithmetic.Helpers.Scalar52
@@ -21,7 +20,9 @@ open e04.scalar.Scalar52 (ZERO)
 
 namespace e04.scalar.Scalar52
 
-open scoped Helpers.MaskStep
+open Anodized e04
+
+open scoped Helpers.IndexStep Helpers.MaskStep
 
 /-- One carry step of the addition loop at position `P`. -/
 private theorem add_carry_step {Ss Sa Sb P cin x y carry1 : ℕ} (hIH : Ss + P * cin = Sa + Sb)
@@ -82,24 +83,24 @@ private theorem add_loop_spec (a b : Scalar52) (mask : U64) (ha : a.LimbsLt 52)
         exact hsum
       refine ⟨?_, hs⟩
       rw [← hs_eq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (Scalar52.asNat_lt s hs)]
-  · refine ⟨rfl, by simp, by simp, fun i hi => ZERO_spec.2 i hi, by simp⟩
+  · refine ⟨rfl, by simp, by simp, by unfold ZERO; decide, by simp⟩
 
-@[step]
-theorem add_spec (a b : Scalar52) (ha : a.LimbsLt 52)
-    (hb : b.LimbsLt 52) (ha' : a.asNat < L) (hb' : b.asNat < L) :
-    add a b ⦃ (r : Scalar52) =>
-      r.asNat = (a.asNat + b.asNat) % L ∧ r.LimbsLt 52 ⦄ := by
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_add (a b) : contract scalar.Scalar52.add a b := by
+  simp_contract
+  rintro ⟨ha, hb, ha', hb'⟩
   unfold add
   step as ⟨two_pow_52, htwo_pow_52⟩
   step as ⟨mask, hmask⟩
   have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
   step as ⟨s, hs, hs_lt⟩
-  obtain ⟨hLc, hLl⟩ := constants.L_spec
+  have_contract order := fn_pre_implies_post_constants_order
+  obtain ⟨hLl, hLc⟩ := order
   have hab : a.asNat + b.asNat < montgomeryRadix :=
     (Nat.add_lt_add ha' hb').trans_eq (Nat.two_mul L).symm |>.trans two_mul_L_lt_montgomeryRadix
   have hs' : s.asNat = a.asNat + b.asNat := by rw [hs, Nat.mod_eq_of_lt hab]
-  step as ⟨r, hr_mod, hr_lt, hr⟩
-  refine ⟨?_, hr⟩
+  have_contract sub := fn_pre_implies_post_scalar_Scalar52_sub s constants.L
+  step with sub ⟨hs_lt, hLl, hLc.le, by rw [hs', hLc]; omega⟩ as ⟨r, hr, hr_lt, hr_mod⟩
+  refine ⟨hr, ?_⟩
   rw [← hs', ← hr_mod, hLc, Nat.add_mod_right, Nat.mod_eq_of_lt hr_lt]
 
 end e04.scalar.Scalar52

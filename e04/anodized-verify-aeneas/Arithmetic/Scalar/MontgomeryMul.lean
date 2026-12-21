@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Arithmetic.Scalar.MontgomeryReduce
@@ -10,16 +11,18 @@ open e04.scalar (Scalar52)
 
 namespace e04.scalar.Scalar52
 
-@[step]
-theorem montgomery_mul_spec (a b : Scalar52) (ha : a.LimbsLt 52)
-    (hb : b.LimbsLt 52) (hab : a.asNat * b.asNat < montgomeryRadix * L) :
-    montgomery_mul a b ⦃ (r : Scalar52) =>
-      r.asNat * montgomeryRadix % L = a.asNat * b.asNat % L ∧ r.asNat < L ∧
-      r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_montgomery_mul (a b) :
+    contract scalar.Scalar52.montgomery_mul a b := by
+  simp_contract
+  rintro ⟨ha, hb, hab⟩
   unfold montgomery_mul
-  step with mul_internal_spec a b ha hb as ⟨ab, hab_eq, hab_lt⟩
-  step with montgomery_reduce_spec ab (fun i hi => (hab_lt i hi).trans (by decide))
-    (hab_eq ▸ hab) as ⟨r, hr, hrL, hr_lt⟩
-  exact ⟨hab_eq ▸ hr, hrL, hr_lt⟩
+  have_contract prod := fn_pre_implies_post_scalar_Scalar52_mul_internal
+  step with prod a b ⟨ha, hb⟩ as ⟨ab, hab_lt, hab_eq⟩
+  have_contract reduce := fn_pre_implies_post_scalar_Scalar52_montgomery_reduce
+  step with reduce ab ⟨fun i hi => (hab_lt i hi).trans (by decide),
+    hab_eq ▸ hab⟩ as ⟨r, hr_lt, hrL, hr⟩
+  exact ⟨hr_lt, hrL, hab_eq ▸ hr⟩
 
 end e04.scalar.Scalar52

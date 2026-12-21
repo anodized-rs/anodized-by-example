@@ -94,13 +94,44 @@ private theorem Nat.or_bytes_eq {b0 b1 b2 b3 b4 b5 b6 b7 : ℕ} (h0 : b0 < 2 ^ 8
 
 namespace e04.field.FieldElement51
 
+open Anodized e04
+
+/-- Evaluate the Rust byte model on a slice starting at `i`. -/
+private theorem bytes_window {α : Type} (input : Slice U8) (i n : Usize)
+    (hi : i.val + n.val ≤ input.length) (k : anodized_logic.arithmetic.int → Result α) :
+    (do
+      let stop ← i + n
+      let window ← core.slice.index.SliceIndexRangeUsizeSlice.index
+        { start := i, «end» := stop } input
+      let x ← model.bytes window
+      k x) =
+      k (logic.equivInt.symm (↑(∑ j ∈ Finset.range n.val, 2 ^ (8 * j) * input[i.val + j]!.val))) := by
+  have h : (do
+      let stop ← i + n
+      let window ← core.slice.index.SliceIndexRangeUsizeSlice.index
+        { start := i, «end» := stop } input
+      model.bytes window) ⦃ x =>
+        x.toInt = ↑(∑ j ∈ Finset.range n.val, 2 ^ (8 * j) * input[i.val + j]!.val) ⦄ := by
+    step as ⟨stop, hstop⟩
+    step as ⟨window, hwindow, hlen⟩
+    step as ⟨x, hx⟩
+    have hw : window.val.length = n.val := by scalar_tac
+    rw [hx, hw, limbValue]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [Finset.mem_range] at hj
+    rw [hwindow, List.getElem!_slice _ _ _ _ (by scalar_tac), Slice.getElem!_Nat_eq]
+  simpa only [Std.bind_assoc, Std.bind_ok] using congrArg (fun m => Std.bind m k) (int_ok h)
+
 open scoped Helpers.IndexStep Helpers.UpdateStep in
-@[step]
-theorem load8_at_spec (input : Slice U8) (i : Usize) (hi : i.val + 8 ≤ input.length) :
-    load8_at input i ⦃ (r : U64) =>
-      r.val = ∑ j ∈ Finset.range 8, 2 ^ (8 * j) * input[i.val + j]!.val ⦄ := by
-  unfold load8_at
+theorem _root_.fn_pre_implies_post_field_load8_at (input i) : contract field.load8_at input i := by
+  intro h
+  have hi : i.val + 8 ≤ input.length := by read_contract h
+  unfold field.load8_at load8_at
   step*
+  simp (disch := scalar_tac) only [bytes_window]
+  simp_contract
   simp only [*, UScalar.val_or, UScalar.cast_val_eq, UScalarTy.U64_numBits_eq,
     Finset.sum_range_succ, Finset.sum_range_zero, Nat.add_zero]
   rw [Nat.or_bytes_eq (UScalar.hBounds _) (UScalar.hBounds _) (UScalar.hBounds _)
@@ -110,8 +141,6 @@ theorem load8_at_spec (input : Slice U8) (i : Usize) (hi : i.val + 8 ≤ input.l
 
 open scoped Helpers.MaskStep
 
-open Anodized e04
-
 theorem _root_.fn_pre_implies_post_field_from_bytes (bytes) :
     contract field.from_bytes bytes := by
   intro _
@@ -120,6 +149,10 @@ theorem _root_.fn_pre_implies_post_field_from_bytes (bytes) :
   step as ⟨two_pow_51, h_two_pow_51⟩
   step as ⟨mask, h_mask⟩
   have h_mask' : mask.val = 2 ^ 51 - 1 := by scalar_tac
+  have load := fun (s : Slice U8) (i : Usize) (hi : i.val + 8 ≤ s.length) =>
+    fn_pre_implies_post_field_load8_at s i (by check_contract)
+  simp +contextual (disch := scalar_tac) only [step_simps, field.load8_at, bytes_window] at load
+  simp_contract at load
   step*
   let r : FieldElement51 := Array.make 5#usize [i2, i5, i8, i11, i14] (by simp)
   have hv : r.asNat = bytes.asNat 8 % 2 ^ 255 ∧ r.LimbsLt 51 := by

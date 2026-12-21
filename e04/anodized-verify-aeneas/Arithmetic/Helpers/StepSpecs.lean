@@ -14,6 +14,7 @@ open Aeneas Aeneas.Std
 
 /- Array and slice reads described with `getElem!`. -/
 namespace Helpers.IndexStep
+attribute [scoped step_simps] e04.scalar.Scalar52.Insts.CoreOpsIndexIndexUsizeU64.index
 attribute [scoped step] Array.index_usize_getElem!_spec Slice.index_usize_getElem!_spec
 end Helpers.IndexStep
 

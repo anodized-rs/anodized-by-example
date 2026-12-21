@@ -3,7 +3,7 @@ public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.LinearCombination
-public import Arithmetic.Scalar.Index
+public import Arithmetic.Helpers.StepSpecs
 public import Arithmetic.Scalar.IndexMut
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.Iterator
@@ -27,6 +27,8 @@ private theorem shr1_sum_step {S S' P limb v c c' Self T : ℕ} (hset : S' + P *
   linear_combination 2 * hset + hIH + (P : ℤ) * hv
 
 namespace e04.scalar.Scalar52
+
+open scoped Helpers.IndexStep
 
 /-- The loop of `shr1_assign` shifts the limbs right by one bit, from the top limb down,
 moving each limb's low bit into the next limb below. -/

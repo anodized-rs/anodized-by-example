@@ -1,8 +1,8 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.IntervalCases
-public import Arithmetic.Scalar.Index
 public import Arithmetic.Scalar.M
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.StepSpecs
@@ -17,7 +17,7 @@ namespace e04.scalar.Scalar52
 
 attribute [local step_post_simps] List.getElem!_cons_succ List.getElem!_cons_zero
 
-open scoped Helpers.MakeStep
+open scoped Helpers.IndexStep Helpers.MakeStep
 
 open scoped Helpers.MLtStep
 
@@ -33,15 +33,18 @@ private theorem square_coeffs_lt {a0 a1 a2 a3 a4 : ℕ} (ha0 : a0 < 2 ^ 52) (ha1
     linarith [h ha0 ha0, h ha0 ha1, h ha0 ha2, h ha0 ha3, h ha0 ha4, h ha1 ha1, h ha1 ha2,
       h ha1 ha3, h ha1 ha4, h ha2 ha2, h ha2 ha3, h ha2 ha4, h ha3 ha3, h ha3 ha4, h ha4 ha4]
 
-@[step]
-theorem square_internal_spec (a : Scalar52) (ha : a.LimbsLt 52) :
-    square_internal a ⦃ (r : Array U128 9#usize) =>
-      r.asNat 52 = a.asNat ^ 2 ∧ ∀ i : ℕ, i < 9 → r[i]!.val < 2 ^ 107 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_square_internal (a) :
+    contract scalar.Scalar52.square_internal a := by
+  simp_contract
+  intro ha
   unfold square_internal
   obtain ⟨ha0, ha1, ha2, ha3, ha4⟩ := Nat.forall_lt_five.mp ha
   clear ha
   have hc := square_coeffs_lt ha0 ha1 ha2 ha3 ha4
   step*
+  apply And.symm
   refine ⟨?_, fun k hk => ?_⟩
   · rw [Array.asNat_nine, Scalar52.asNat_def, Array.asNat_five]
     simp only [Array.getElem!_make, List.getElem!_cons_succ, List.getElem!_cons_zero, *]

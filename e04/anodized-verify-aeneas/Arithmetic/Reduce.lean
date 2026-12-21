@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Mathlib.Tactic.LinearCombination
 import Arithmetic.Helpers.Limbs
@@ -82,7 +83,7 @@ private theorem reduce.carry_spec (c0 c1 c2 c3 c4 : U64) (limbs5 : Array U64 5#u
   agrind
 
 /-- `reduce` exactly: `p` is subtracted `limbs[4] / 2^51` times, and the limbs are below
-`2^51 + 2^18`. `reduce_spec` follows from this. -/
+`2^51 + 2^18`. -/
 private theorem reduce_exact_spec (limbs : Array U64 5#usize) :
     reduce limbs ⦃ (r : FieldElement51) =>
       r.asNat + curve25519.p * (limbs[4]!.val / 2 ^ 51) = FieldElement51.asNat limbs ∧
@@ -93,13 +94,13 @@ private theorem reduce_exact_spec (limbs : Array U64 5#usize) :
   simp only [*, Nat.shiftRight_eq_div_pow]
   refine ⟨reduce_asNat_add _ _ _ _ _, ?_, ?_, ?_, ?_, ?_⟩ <;> scalar_tac
 
-@[step]
-theorem reduce_spec (limbs : Array U64 5#usize) :
-    reduce limbs ⦃ (r : FieldElement51) =>
-      r.asNat % curve25519.p = FieldElement51.asNat limbs % curve25519.p ∧ r.LimbsLt 52 ∧
-      r.asNat < 2 * curve25519.p ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_field_FieldElement51_reduce (limbs) :
+    contract field.FieldElement51.reduce limbs := by
+  simp_contract
   step with reduce_exact_spec
-  refine ⟨by grind [Nat.add_mul_mod_self_left], by grind, ?_⟩
+  refine ⟨by grind, ?_, by grind [Nat.add_mul_mod_self_left]⟩
   rw [asNat_eq]
   apply asNat_lt_two_mul_p <;> grind
 

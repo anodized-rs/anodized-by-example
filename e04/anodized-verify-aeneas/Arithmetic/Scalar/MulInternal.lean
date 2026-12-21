@@ -1,8 +1,8 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.IntervalCases
-public import Arithmetic.Scalar.Index
 public import Arithmetic.Scalar.M
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.StepSpecs
@@ -31,17 +31,19 @@ private theorem mul_coeffs_lt {a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : ℕ} (ha0 : a0 < 
     a4 * b4 < 2 ^ 107 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> scalar_tac +nonLin
 
-@[step]
-theorem mul_internal_spec (a b : Scalar52) (ha : a.LimbsLt 52)
-    (hb : b.LimbsLt 52) :
-    mul_internal a b ⦃ (r : Array U128 9#usize) =>
-      r.asNat 52 = a.asNat * b.asNat ∧ ∀ i : ℕ, i < 9 → r[i]!.val < 2 ^ 107 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_mul_internal (a b) :
+    contract scalar.Scalar52.mul_internal a b := by
+  simp_contract
+  rintro ⟨ha, hb⟩
   unfold mul_internal
   obtain ⟨ha0, ha1, ha2, ha3, ha4⟩ := Nat.forall_lt_five.mp ha
   obtain ⟨hb0, hb1, hb2, hb3, hb4⟩ := Nat.forall_lt_five.mp hb
   clear ha hb
   have hc := mul_coeffs_lt ha0 ha1 ha2 ha3 ha4 hb0 hb1 hb2 hb3 hb4
   step*
+  apply And.symm
   refine ⟨?_, fun k hk => ?_⟩
   · rw [Array.asNat_nine, Scalar52.asNat_def, Scalar52.asNat_def, Array.asNat_five,
       Array.asNat_five]

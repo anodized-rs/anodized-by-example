@@ -5,7 +5,6 @@ public import Arithmetic.Helpers.FieldMul
 public import Arithmetic.Helpers.Limbs
 public import Arithmetic.Helpers.Array
 public import Arithmetic.Helpers.StepSpecs
-public import Arithmetic.MulHelper
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
@@ -46,6 +45,7 @@ private theorem mul.carry_spec (c0 c1 c2 c3 c4 : U128) (out : Array U64 5#usize)
 @[local step]
 private theorem mul.m_lt_spec (x y : U64) (hx : x.val < 2 ^ 54) (hy : y.val < 19 * 2 ^ 54) :
     mul.m x y ⦃ (r : U128) => r.val = x.val * y.val ∧ r.val < 19 * 2 ^ 108 ⦄ := by
+  unfold mul.m
   step*
 
 private theorem mul_coeffs_lt {a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : ℕ} (ha0 : a0 < 2 ^ 54)

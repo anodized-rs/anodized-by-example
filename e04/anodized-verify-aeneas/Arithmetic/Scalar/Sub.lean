@@ -1,12 +1,11 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.ReduceModChar
 public import Arithmetic.Scalar.ConditionalAddL
-public import Arithmetic.Scalar.Index
 public import Arithmetic.Scalar.IndexMut
 public import Arithmetic.Helpers.Scalar52
-public import Arithmetic.Scalar.Zero
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.StepSpecs
 public import Arithmetic.Helpers.Montgomery
@@ -19,7 +18,7 @@ open e04.scalar.Scalar52 (ZERO)
 
 namespace e04.scalar.Scalar52
 
-open scoped Helpers.MaskStep
+open scoped Helpers.IndexStep Helpers.MaskStep
 
 /-- One borrow step of the subtraction loop, on a limb `x` and subtrahend `y = b_k + borrow`. -/
 private theorem borrow_step {x y w : ℕ} (hx : x < 2 ^ 52) (hy : y ≤ 2 ^ 52)
@@ -90,8 +89,7 @@ private theorem sub_loop_spec (a b : Scalar52) (mask : U64) (ha : a.LimbsLt 52)
       refine ⟨?_, hd⟩
       simp only [Scalar52.asNat_def, Array.asNat_eq_sum]
       exact hsum
-  · refine ⟨rfl, by simp, fun i hi => ?_, by simp⟩
-    exact ZERO_spec.2 i hi
+  · exact ⟨rfl, by simp, by unfold ZERO; decide, by simp⟩
 
 /-- The arithmetic of `sub`: the loop result `d` with borrow bit `beta`, corrected by
 `conditional_add_l`. -/
@@ -115,11 +113,11 @@ private def SubCorrection (a b d : Scalar52) (beta : ℕ) : Prop :=
     (beta = 1 → r.asNat = (d.asNat + L) % montgomeryRadix) →
     (r.asNat + b.asNat) % L = a.asNat % L ∧ r.asNat < L
 
-@[step]
-theorem sub_spec (a b : Scalar52) (ha : a.LimbsLt 52)
-    (hb : b.LimbsLt 52) (ha' : a.asNat < b.asNat + L) (hb' : b.asNat ≤ L) :
-    sub a b ⦃ (r : Scalar52) =>
-      (r.asNat + b.asNat) % L = a.asNat % L ∧ r.asNat < L ∧ r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_sub (a b) : contract scalar.Scalar52.sub a b := by
+  simp_contract
+  rintro ⟨ha, hb, hb', ha'⟩
   unfold sub
   step as ⟨two_pow_52, htwo_pow_52⟩
   step as ⟨mask, hmask⟩
@@ -139,6 +137,6 @@ theorem sub_spec (a b : Scalar52) (ha : a.LimbsLt 52)
   obtain ⟨hmod, hlt⟩ := key r
     (fun h => hr0 (by simp [show beta = 0#u64 by scalar_tac]))
     (fun h => hr1 (by simp [show beta ≠ 0#u64 by scalar_tac]))
-  exact ⟨hmod, hlt, hr⟩
+  exact ⟨hr, hlt, hmod⟩
 
 end e04.scalar.Scalar52

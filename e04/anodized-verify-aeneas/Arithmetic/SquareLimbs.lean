@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Helpers.FieldMul
 import Arithmetic.Helpers.Limbs
 public section
@@ -7,12 +8,6 @@ open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.field (FieldElement51)
 
 namespace e04.field.square_limbs
-@[step]
-theorem m_spec (x y : U64) :
-    m x y ⦃ (r : U128) =>
-      r.val = x.val * y.val ⦄ := by
-  unfold m
-  step*
 
 @[local step]
 private theorem LOW_51_BIT_MASK_spec : LOW_51_BIT_MASK ⦃ (r : U64) => r.val = 2 ^ 51 - 1 ⦄ := by
@@ -50,6 +45,7 @@ private theorem square_limbs.carry_spec (a : Array U64 5#usize) (c0 c1 c2 c3 c4 
 private theorem square_limbs.m_lt_spec (x y : U64) (hx : x.val < 2 ^ 54)
     (hy : y.val < 19 * 2 ^ 54) :
     square_limbs.m x y ⦃ (r : U128) => r.val = x.val * y.val ∧ r.val < 19 * 2 ^ 108 ⦄ := by
+  unfold square_limbs.m
   step*
 
 private theorem square_coeffs_lt {a0 a1 a2 a3 a4 : ℕ} (h0 : a0 < 2 ^ 54) (h1 : a1 < 2 ^ 54)
@@ -97,15 +93,15 @@ private theorem square_limbs.prod_spec (a : Array U64 5#usize)
   step*
   simpa [*] using hc
 
-@[step]
-theorem square_limbs_spec (a : Array U64 5#usize) (ha : FieldElement51.LimbsLt 54 a) :
-    square_limbs a ⦃ (r : Array U64 5#usize) =>
-      FieldElement51.asNat r % curve25519.p = FieldElement51.asNat a ^ 2 % curve25519.p ∧
-      FieldElement51.LimbsLt 52 r ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_field_square_limbs (a) : contract field.square_limbs a := by
+  simp_contract
+  intro ha
   rw [square_limbs_eq]
   step*
-  refine ⟨?_, by assumption⟩
-  rw [FieldElement51.asNat_eq a]
+  refine ⟨by assumption, ?_⟩
+  rw [← sq, FieldElement51.asNat_eq a]
   simp only [*]
   exact square_coeffs_mod_p rfl rfl rfl rfl rfl
 end e04.field

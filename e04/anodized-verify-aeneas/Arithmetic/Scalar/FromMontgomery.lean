@@ -4,7 +4,7 @@ public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.ReduceModChar
 public import Arithmetic.Helpers.Limbs
-public import Arithmetic.Scalar.Index
+public import Arithmetic.Helpers.StepSpecs
 public import Arithmetic.Helpers.Scalar52
 public import Arithmetic.Scalar.MontgomeryReduce
 public import Arithmetic.Helpers.AsNat
@@ -14,6 +14,8 @@ open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
 open e04.scalar (Scalar52)
 
 namespace e04.scalar.Scalar52
+
+open scoped Helpers.IndexStep
 
 /-- The loop of `from_montgomery` copies the five limbs of `self` into the low limbs. -/
 @[local step]
@@ -81,7 +83,8 @@ theorem _root_.fn_pre_implies_post_scalar_Scalar52_from_montgomery (self) :
       decide
   have hlt : limbs.asNat 52 < montgomeryRadix * L :=
     hval ▸ (Scalar52.asNat_lt self hself).trans_le (Nat.le_mul_of_pos_right _ L_pos)
-  step with montgomery_reduce_spec limbs hbound hlt as ⟨r, hr, hrL, hr_lt⟩
+  have_contract reduce := fn_pre_implies_post_scalar_Scalar52_montgomery_reduce
+  step with reduce limbs ⟨hbound, hlt⟩ as ⟨r, hr_lt, hrL, hr⟩
   rw [hval] at hr
   clear * - hr hrL hr_lt
   check_contract
