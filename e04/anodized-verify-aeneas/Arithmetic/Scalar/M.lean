@@ -1,7 +1,6 @@
 module
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
-public import Arithmetic.External
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

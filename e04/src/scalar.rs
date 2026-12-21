@@ -13,7 +13,6 @@
 
 use core::ops::{Index, IndexMut};
 
-use crate::conditional::{Choice, ConditionallySelectable};
 use crate::constants;
 use crate::model::{self, radix};
 use crate::scalar_model::{limbs_lt, updated_limb, value};
@@ -257,13 +256,13 @@ impl Scalar52 {
         }
 
         // conditionally add l if the difference is negative
-        difference.conditional_add_l(Choice::from((borrow >> 63) != 0));
+        difference.conditional_add_l((borrow >> 63) != 0);
         difference
     }
 
     /// Forwards to the free-standing `conditional_add_l`, whose spec describes the updated scalar
     /// returned alongside the carry.
-    pub(crate) fn conditional_add_l(&mut self, condition: Choice) -> u64 {
+    pub(crate) fn conditional_add_l(&mut self, condition: bool) -> u64 {
         let (carry, result) = conditional_add_l(*self, condition);
         *self = result;
         carry
@@ -279,28 +278,25 @@ impl Scalar52 {
     }
 }
 
-/// Adds the group order when `condition` is one and returns the carry and updated scalar.
+/// Adds the group order when `condition` is true and returns the carry and updated scalar.
 #[spec(
-    requires: [
-        limbs_lt(&a, 52),
-        condition.unwrap_u8() <= 1,
-    ],
+    requires: limbs_lt(&a, 52),
     ensures: |(_, r)| [
         limbs_lt(&r, 52),
-        if condition.unwrap_u8() == 0 {
-            value(&r) == value(&a)
-        } else {
+        if condition {
             value(&r) == (value(&a) + constants::l()) % radix()
+        } else {
+            value(&r) == value(&a)
         },
     ],
 )]
-fn conditional_add_l(a: Scalar52, condition: Choice) -> (u64, Scalar52) {
+fn conditional_add_l(a: Scalar52, condition: bool) -> (u64, Scalar52) {
     let mut r = a;
     let mut carry: u64 = 0;
     let mask = (1_u64 << 52) - 1;
 
     for i in 0..5 {
-        let addend = u64::conditional_select(&0, &constants::L[i], condition);
+        let addend = if condition { constants::L[i] } else { 0 };
         carry = (carry >> 52) + r[i] + addend;
         r[i] = carry & mask;
     }

@@ -25,7 +25,6 @@ pub fn updated_limb(r: &Scalar52, a: &Scalar52, index: usize, new: u64) -> bool 
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::conditional::Choice;
     use crate::constants::{self, l};
     use crate::model::{self, radix};
     use crate::scalar::{index, index_mut, zero};
@@ -47,10 +46,9 @@ mod test {
     #[test]
     fn conditional_add_shift_and_index() {
         for flag in [false, true] {
-            let choice = Choice::from(flag);
             let s = Scalar52([(1 << 52) - 1; 5]);
             let mut r = s;
-            r.conditional_add_l(choice);
+            r.conditional_add_l(flag);
             assert_eq!(
                 value(&r),
                 (value(&s) + int::from(u8::from(flag)) * l()) % radix()

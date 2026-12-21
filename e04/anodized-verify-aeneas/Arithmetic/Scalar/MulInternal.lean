@@ -5,7 +5,6 @@ public import Mathlib.Tactic.IntervalCases
 public import Arithmetic.Scalar.Index
 public import Arithmetic.Scalar.M
 public import Arithmetic.Helpers.AsNat
-public import Arithmetic.External
 public import Arithmetic.Helpers.StepSpecs
 public import Arithmetic.Helpers.Array
 public section

@@ -135,15 +135,10 @@ theorem sub_spec (a b : Scalar52) (ha : a.LimbsLt 52)
   clear hsum
   step as ⟨beta, hbeta, _⟩
   have hbeta' : beta.val = borrow.val / 2 ^ 63 := by rw [hbeta, Nat.shiftRight_eq_div_pow]
-  step as ⟨c, hc⟩
-  have hc0 : borrow.val / 2 ^ 63 = 0 → c.flag = false := by
-    intro h
-    simp [hc, show beta = 0#u64 by scalar_tac]
-  have hc1 : borrow.val / 2 ^ 63 = 1 → c.flag = true := by
-    intro h
-    simp [hc, show beta ≠ 0#u64 by scalar_tac]
   step with conditional_add_l_spec as ⟨carry, r, hr0, hr1, hr⟩
-  obtain ⟨hmod, hlt⟩ := key r (fun h => hr0 (hc0 h)) (fun h => hr1 (hc1 h))
+  obtain ⟨hmod, hlt⟩ := key r
+    (fun h => hr0 (by simp [show beta = 0#u64 by scalar_tac]))
+    (fun h => hr1 (by simp [show beta ≠ 0#u64 by scalar_tac]))
   exact ⟨hmod, hlt, hr⟩
 
 end e04.scalar.Scalar52

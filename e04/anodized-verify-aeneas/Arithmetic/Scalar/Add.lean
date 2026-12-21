@@ -9,7 +9,6 @@ public import Arithmetic.Scalar.Zero
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.Montgomery
 public import Arithmetic.Helpers.Scalar52
-public import Arithmetic.External
 public import Arithmetic.Helpers.StepSpecs
 public import Mathlib.Tactic.ReduceModChar
 public import Arithmetic.Helpers.Bitwise

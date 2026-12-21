@@ -12,8 +12,7 @@
 //! Field arithmetic modulo \\(p = 2\^{255} - 19\\), using \\(64\\)-bit
 //! limbs with \\(128\\)-bit products.
 
-use crate::conditional::{Choice, ConditionallyNegatable, ConditionallySelectable};
-use crate::field_model::{limb_sum, limbs_lt, same, value};
+use crate::field_model::{limb_sum, limbs_lt, value};
 use crate::model::{self, bytes};
 use anodized::{arithmetic::int, spec};
 use core::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
@@ -363,109 +362,6 @@ impl Neg for &FieldElement51 {
 )]
 fn neg(a: &FieldElement51) -> FieldElement51 {
     negate(*a)
-}
-
-impl ConditionallySelectable for FieldElement51 {
-    /// Forwards to the free-standing `conditional_select` which holds the spec, because
-    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
-    fn conditional_select(
-        a: &FieldElement51,
-        b: &FieldElement51,
-        choice: Choice,
-    ) -> FieldElement51 {
-        conditional_select(a, b, choice)
-    }
-
-    /// Forwards to the free-standing `conditional_swap` which holds the spec, because
-    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
-    fn conditional_swap(a: &mut FieldElement51, b: &mut FieldElement51, choice: Choice) {
-        (*a, *b) = conditional_swap(*a, *b, choice);
-    }
-
-    /// Forwards to the free-standing `conditional_assign` which holds the spec, because
-    /// Anodized doesn't yet support specs on an impl of a trait with no spec.
-    fn conditional_assign(&mut self, other: &FieldElement51, choice: Choice) {
-        *self = conditional_assign(*self, other, choice);
-    }
-}
-
-/// Selects `a` when `choice` is zero and `b` when it is one.
-#[spec(
-    requires: choice.unwrap_u8() <= 1,
-    ensures: |r| if choice.unwrap_u8() == 0 { same(&r, a) } else { same(&r, b) },
-)]
-fn conditional_select(a: &FieldElement51, b: &FieldElement51, choice: Choice) -> FieldElement51 {
-    FieldElement51([
-        u64::conditional_select(&a.0[0], &b.0[0], choice),
-        u64::conditional_select(&a.0[1], &b.0[1], choice),
-        u64::conditional_select(&a.0[2], &b.0[2], choice),
-        u64::conditional_select(&a.0[3], &b.0[3], choice),
-        u64::conditional_select(&a.0[4], &b.0[4], choice),
-    ])
-}
-
-/// Returns the pair in its original order when `choice` is zero and swapped when it is one.
-#[spec(
-    requires: choice.unwrap_u8() <= 1,
-    ensures: |(ra, rb)| {
-        if choice.unwrap_u8() == 0 {
-            same(&ra, &a) && same(&rb, &b)
-        } else {
-            same(&ra, &b) && same(&rb, &a)
-        }
-    },
-)]
-fn conditional_swap(
-    a: FieldElement51,
-    b: FieldElement51,
-    choice: Choice,
-) -> (FieldElement51, FieldElement51) {
-    let (mut ra, mut rb) = (a, b);
-    u64::conditional_swap(&mut ra.0[0], &mut rb.0[0], choice);
-    u64::conditional_swap(&mut ra.0[1], &mut rb.0[1], choice);
-    u64::conditional_swap(&mut ra.0[2], &mut rb.0[2], choice);
-    u64::conditional_swap(&mut ra.0[3], &mut rb.0[3], choice);
-    u64::conditional_swap(&mut ra.0[4], &mut rb.0[4], choice);
-    (ra, rb)
-}
-
-/// Returns `a` when `choice` is zero and the replacement `b` when it is one.
-#[spec(
-    requires: choice.unwrap_u8() <= 1,
-    ensures: |r| if choice.unwrap_u8() == 0 { same(&r, &a) } else { same(&r, b) },
-)]
-fn conditional_assign(a: FieldElement51, b: &FieldElement51, choice: Choice) -> FieldElement51 {
-    let mut r = a;
-    r.0[0].conditional_assign(&b.0[0], choice);
-    r.0[1].conditional_assign(&b.0[1], choice);
-    r.0[2].conditional_assign(&b.0[2], choice);
-    r.0[3].conditional_assign(&b.0[3], choice);
-    r.0[4].conditional_assign(&b.0[4], choice);
-    r
-}
-
-/// Value-returning spec for the blanket `ConditionallyNegatable` implementation.
-#[cfg_attr(
-    not(test),
-    allow(dead_code, reason = "used by model tests and proof extraction")
-)]
-#[spec(
-    requires: [
-        limbs_lt(&a, 54),
-        choice.unwrap_u8() <= 1,
-    ],
-    ensures: |r| {
-        if choice.unwrap_u8() == 0 {
-            same(&r, &a)
-        } else {
-            limbs_lt(&r, 52) && (value(&r) + value(&a)) % p() == int::from(0)
-        }
-    },
-)]
-pub(crate) fn conditional_negate(a: FieldElement51, choice: Choice) -> FieldElement51 {
-    let mut r = a;
-    r.conditional_negate(choice);
-    r
 }
 
 // Keep const constructors outside the impl instrumented by Anodized.

@@ -6,7 +6,6 @@ public import Arithmetic.Scalar.Index
 public import Arithmetic.Scalar.IndexMut
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.Iterator
-public import Arithmetic.External
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

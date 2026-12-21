@@ -52,6 +52,9 @@ structure AnodizedIntModel where
     int.Insts.CoreOpsArithMulAssign.mul_assign i32Operand x y ⦃ z => equivInt z = equivInt x * y.val ⦄
   i32Mul_spec (x : Std.I32) (y : int) :
     I32.Insts.CoreOpsArithMulintint.mul x y ⦃ z => equivInt z = x.val * equivInt y ⦄
+  pow_spec (x : int) (k : Std.U32) :
+    anodized_logic.arithmetic.int_methods.int.pow e04.U32.Insts.Anodized_logicArithmeticNatOperand x k
+      ⦃ z => equivInt z = equivInt x ^ k.val ⦄
   rem_spec (x y : int) (h : equivInt y ≠ 0) :
     int.Insts.CoreOpsArithRemRint.rem intOperand x y ⦃ z => equivInt z = Int.tmod (equivInt x) (equivInt y) ⦄
 
@@ -76,6 +79,7 @@ namespace Anodized
 @[step] abbrev int_mul_int_step := logic.mul_spec
 @[step] abbrev int_mul_assign_i32_step := logic.mulAssignI32_spec
 @[step] abbrev i32_mul_int_step := logic.i32Mul_spec
+@[step] abbrev int_pow_u32_step := logic.pow_spec
 @[step] abbrev int_rem_int_step := logic.rem_spec
 
 -- Derive the comparison rules from Rust's default trait methods.

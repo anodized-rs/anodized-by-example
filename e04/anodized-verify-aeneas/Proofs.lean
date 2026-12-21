@@ -1,11 +1,7 @@
-import Lean
+import AnodizedModel
 import SpecModels
 import Arithmetic
 import Arithmetic.Add
-import Arithmetic.ConditionalAssign
-import Arithmetic.ConditionalNegate
-import Arithmetic.ConditionalSelect
-import Arithmetic.ConditionalSwap
 import Arithmetic.FromBytes
 import Arithmetic.MinusOne
 import Arithmetic.MulAssign
@@ -28,51 +24,13 @@ import Arithmetic.Scalar.Square
 import Arithmetic.Scalar.ToBytes
 import Arithmetic.Scalar.Zero
 
-open Aeneas Std Result e04
+open Aeneas Std Result e04 Anodized
 
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 4096
 set_option exponentiation.threshold 520
 
--- Unfold the generated requires/ensures predicates and their closure calls.
-open Lean Elab Command in
-run_cmd
-  let env ← getEnv
-  let some idx := env.getModuleIdx? `translation.Funs | throwError "expected translation.Funs"
-  let names := env.header.moduleData[idx.toNat]!.constNames.filter fun
-    | n@(.str _ last) => last.startsWith "__anodized_fn_" ||
-        ((last == "call" || last == "call_once") && n.toString.contains ".__anodized_fn_")
-    | _ => false
-  let ids := names.map mkIdent
-  elabCommand (← `(attribute [local step_simps] $ids:ident*))
-
-attribute [local step_simps] e04.anodized.__.eval e04.anodized.__.eval_once e04.anodized.__.apply_keep
-  field_model.value scalar_model.value field_model.limbs_lt scalar_model.limbs_lt
-
--- Anodized 0.9 short-circuits successive checks. Expose each branch to `step`.
-private theorem bind_if_result {α β : Type} (c : Prop) [Decidable c]
-    (x y : Result α) (k : α → Result β) :
-    Std.bind (if c then x else y) k = (if c then Std.bind x k else Std.bind y k) := by
-  split <;> rfl
-
-attribute [local step_simps] ite_true ite_false bind_if_result
-
--- The complete, independently stated types are checked in Obligations.lean.
-open Lean in
-local macro "contract " f:ident args:term:max* : term => do
-  let .str ns fn := f.getId | Macro.throwError "expected a function name"
-  let pre := mkIdent (ns.str ("__anodized_fn_requires_" ++ fn))
-  let post := mkIdent (ns.str ("__anodized_fn_ensures_" ++ fn))
-  `($pre $args* = ok true → $f $args* ⦃ result => $post $args* result = ok true ⦄)
-
-private theorem of_requires_true {m : Result Bool} {P : Prop} (h : m = ok true)
-    (hs : m ⦃ b => b = true → P ⦄) : P := by
-  simp only [h, Std.WP.spec_ok] at hs
-  exact hs trivial
-
-private theorem eq_ok_iff {α} {m : Result α} {v : α} :
-    m = ok v ↔ Std.WP.spec m (fun x => x = v) := by
-  cases m <;> simp
+attribute [local step_simps] field_model.value scalar_model.value field_model.limbs_lt scalar_model.limbs_lt
 
 private theorem asNat_eq_limbValue {ty : UScalarTy} {n : Usize} (a : Std.Array (UScalar ty) n) (bits : Nat) :
     a.asNat bits = limbValue a.val bits n.val := by
@@ -288,58 +246,21 @@ theorem fn_pre_implies_post_scalar_zero : contract scalar.zero := by
   simp only [Std.WP.spec_ok]
   check_contract
 
-attribute [local step_simps] field_model.same
-
-local macro "check_choice" : tactic => `(tactic|(
-  rw [eq_ok_iff]
-  step*
-  all_goals try simp_all
-  all_goals step* <;> contract_arith))
-
-theorem fn_pre_implies_post_field_conditional_select (a b choice) :
-    contract field.conditional_select a b choice := by
-  intro _
-  step with field.conditional_select_spec as ⟨r, hzero, hone⟩
-  cases hc : choice.flag <;> check_choice
-
-theorem fn_pre_implies_post_field_conditional_assign (a b choice) :
-    contract field.conditional_assign a b choice := by
-  intro _
-  step with field.conditional_assign_spec as ⟨r, hzero, hone⟩
-  cases hc : choice.flag <;> check_choice
-
-theorem fn_pre_implies_post_field_conditional_swap (a b choice) :
-    contract field.conditional_swap a b choice := by
-  intro _
-  step with field.conditional_swap_spec as ⟨result, hzero, hone⟩
-  obtain ⟨r, s⟩ := result
-  cases hc : choice.flag <;> check_choice
-
-theorem fn_pre_implies_post_field_conditional_negate (a choice) :
-    contract field.conditional_negate a choice := by
-  intro h
-  have ha_limbs : field.FieldElement51.LimbsLt 54 a := by read_contract h
-  unfold field.conditional_negate
-  step with field.FieldElement51.conditional_negate_spec as ⟨r, hzero, hone⟩
-  cases hc : choice.flag <;> check_choice
-
 theorem fn_pre_implies_post_scalar_conditional_add_l (a condition) :
     contract scalar.conditional_add_l a condition := by
   intro h
   have ha_limbs : a.LimbsLt 52 := by read_contract h
   step with scalar.conditional_add_l_spec as ⟨result, hzero, hone, hbound⟩
   obtain ⟨carry, r⟩ := result
-  cases hc : condition.flag
-  · specialize hzero hc
-    check_choice
-  · specialize hone hc
+  cases condition
+  · specialize hzero rfl
+    check_contract
+  · specialize hone rfl
     rw [eq_ok_iff]
     step as ⟨bound, hb⟩
     have hvalid : bound = true := by
       simpa only [hb, decide_eq_true_eq, scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq] using hbound
     rw [ite_eq_left hvalid]
-    step as ⟨byte, hbyte⟩
-    simp [hbyte, hc]
     step*
     dsimp only at hone
     simp only [scalar.Scalar52.asNat_def, asNat_eq_limbValue] at hone

@@ -4,28 +4,7 @@ import Arithmetic.Scalar.Model
 open Aeneas Std Result
 open e04
 
-/-! Interpret the executable Rust spec helpers. The loop invariants
-follow e03's `pow2_spec` and byte-value proofs. Backend correctness is proved
-separately by the proofs adapted from the reference fork.
--/
-
-@[step] theorem pow2_spec (k : Std.U32) :
-    model.pow2 k ⦃ z => z.toInt = (2 : Int) ^ k.val ⦄ := by
-  unfold model.pow2
-  step
-  unfold model.pow2_loop
-  apply Std.loop.spec_decr_nat
-    (measure := fun p => p.1.«end».val - p.1.start.val)
-    (inv := fun p => p.1.start.val ≤ k.val ∧ p.1.«end» = k ∧
-      p.2.toInt = (2 : Int) ^ p.1.start.val)
-  · rintro ⟨it, p⟩ ⟨hle, hend, hp⟩
-    unfold model.pow2_loop.body
-    by_cases hlt : it.start.val < it.«end».val
-    · step with (Std.core.iter.range.IteratorRange.next_U32_some_spec it hlt)
-      step*
-    · step with (Std.core.iter.range.IteratorRange.next_U32_none_spec it (by omega))
-      step*
-  · simp_all
+/-! Interpret the executable Rust spec helpers. -/
 
 @[step] theorem p_spec :
     field.p ⦃ z => z.toInt = (curve25519.p : Int) ∧ z.toInt ≠ 0 ⦄ := by
@@ -111,14 +90,14 @@ local macro "check_bounds " xs:term:max " width " bits:term:max " using " body:i
 @[step] theorem bounded_spec (a : Std.Array Std.U64 5#usize) (bits : Std.U32) :
     model.bounded a bits ⦃ b => b = decide (∀ i < 5, a.val[i]!.val < 2 ^ bits.val) ⦄ := by
   unfold model.bounded
-  step
+  step*
   unfold model.bounded_loop
   check_bounds a.val width bits.val using model.bounded_loop.body
 
 @[step] theorem wide_bounded_spec (a : Std.Array Std.U128 9#usize) (bits : Std.U32) :
     model.wide_bounded a bits ⦃ b => b = decide (∀ i < 9, a.val[i]!.val < 2 ^ bits.val) ⦄ := by
   unfold model.wide_bounded
-  step
+  step*
   unfold model.wide_bounded_loop
   check_bounds a.val width bits.val using model.wide_bounded_loop.body
 

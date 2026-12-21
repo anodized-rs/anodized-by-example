@@ -7,7 +7,6 @@ public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.Bitwise
 public import Arithmetic.Helpers.Bytes
 public import Arithmetic.Helpers.Scalar52
-public import Arithmetic.External
 public import Arithmetic.Scalar.Zero
 public import Arithmetic.Helpers.StepSpecs
 public import Arithmetic.Helpers.Array

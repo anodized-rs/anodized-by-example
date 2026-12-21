@@ -26,3 +26,10 @@ set_option maxRecDepth 2048
 @[rust_type "anodized_logic::arithmetic::int"]
 axiom anodized_logic.arithmetic.int : Type
 
+/-- [anodized_logic::arithmetic::nat]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic.rs', lines 46:0-46:14
+    Name pattern: [anodized_logic::arithmetic::nat]
+    Visibility: public -/
+@[rust_type "anodized_logic::arithmetic::nat"]
+axiom anodized_logic.arithmetic.nat : Type
+

@@ -6,7 +6,6 @@ public import Arithmetic.Scalar.Index
 public import Arithmetic.Scalar.IndexMut
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.Scalar52
-public import Arithmetic.Conditional
 public import Arithmetic.Helpers.StepSpecs
 public import Mathlib.Tactic.ReduceModChar
 public import Arithmetic.Helpers.Bitwise
@@ -31,16 +30,16 @@ private theorem carry_step {Sa Ss SL P cin s l c carry1 : ℕ} (hIH : Sa + P * c
     _ = _ := by rw [hIH]; ring
 
 /-- The loop of `conditional_add_l` adds `c · L` limb by limb, where `c = 1` if
-`condition = 1` and `c = 0` otherwise. -/
+`condition = true` and `c = 0` otherwise. -/
 @[local step]
-private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : conditional.Choice)
+private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : Bool)
     (mask : U64)
     (hself : self.LimbsLt 52)
     (hmask : mask.val = 2 ^ 52 - 1) :
     conditional_add_l_loop { start := 0#usize, «end» := 5#usize } condition self 0#u64 mask
     ⦃ (c : U64) (r : Scalar52) =>
       r.asNat + montgomeryRadix * (c.val / 2 ^ 52) =
-        self.asNat + (if condition.flag = true then 1 else 0) * Scalar52.asNat constants.L ∧
+        self.asNat + (if condition = true then 1 else 0) * Scalar52.asNat constants.L ∧
       r.LimbsLt 52 ⦄ := by
   unfold conditional_add_l_loop
   apply loop.spec_decr_nat (measure := fun (iter, _, _) => 5 - iter.start.val)
@@ -50,7 +49,7 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : condi
       ∑ j ∈ Finset.range iter.start.val, 2 ^ (52 * j) * a[j]!.val
         + 2 ^ (52 * iter.start.val) * (carry.val / 2 ^ 52) =
         ∑ j ∈ Finset.range iter.start.val, 2 ^ (52 * j) * self[j]!.val
-        + (if condition.flag = true then 1 else 0) *
+        + (if condition = true then 1 else 0) *
           ∑ j ∈ Finset.range iter.start.val, 2 ^ (52 * j) * constants.L[j]!.val)
   · rintro ⟨iter, a, carry⟩ ⟨hend, hstart, hcarry, ha, hrest, hsum⟩
     unfold conditional_add_l_loop.body
@@ -58,16 +57,19 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : condi
     · step with core.iter.range.IteratorRange.next_Usize_some_spec as ⟨o, iter1, ho, hstart1, hend1⟩
       subst ho
       have hak : a[iter.start.val]! = self[iter.start.val]! := hrest _ hlt le_rfl
-      step as ⟨l, hl⟩
-      step as ⟨addend, haddend0, haddend1⟩
-      have hlk : l.val < 2 ^ 52 := hl ▸ constants.L_spec.2 _ hlt
-      have haddend : addend.val = (if condition.flag = true then 1 else 0) * l.val := by
-        cases h : condition.flag <;> simp [h, haddend0, haddend1]
+      apply spec_bind (Pₘ := fun addend : U64 =>
+        addend.val = (if condition then 1 else 0) * constants.L[iter.start.val]!.val)
+      · cases condition
+        · simp
+        · rw [ite_eq_left rfl]
+          step as ⟨l, hl⟩
+          simp [hl]
+      intro addend haddend
       have haddend_lt : addend.val < 2 ^ 52 := by
-        cases h : condition.flag
-        · simp [haddend0 h]
-        · rw [haddend1 h]
-          exact hlk
+        rw [haddend]
+        cases condition
+        · simp
+        · simpa using constants.L_spec.2 _ hlt
       step as ⟨cin, hcin, _⟩
       have hcin' : cin.val = carry.val / 2 ^ 52 := by rw [hcin, Nat.shiftRight_eq_div_pow]
       have hcin_le : cin.val ≤ 1 := by rw [hcin']; scalar_tac
@@ -88,7 +90,7 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : condi
       · rw [hback, Array.getElem!_Nat_set_ne _ _ _ _ (by scalar_tac)]
         exact hrest i hi (by scalar_tac)
       · rw [hback, hstart1, Array.sum_range_succ_set _ _ _ _ (by scalar_tac), Finset.sum_range_succ,
-          Finset.sum_range_succ, Nat.mul_succ, pow_add, hi5, ← hl, ← hak, ← hs]
+          Finset.sum_range_succ, Nat.mul_succ, pow_add, hi5, ← hak, ← hs]
         exact carry_step hsum (by rw [hcarry1, hi4, hcin', haddend])
     · step with core.iter.range.IteratorRange.next_Usize_none_spec as ⟨o, iter1, ho, hiter1⟩
       subst ho
@@ -106,11 +108,11 @@ private theorem eq_mod_of_add_mul_eq {r q x M : ℕ} (hr : r < M) (h : r + M * q
   rw [← h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
 
 @[step]
-theorem _root_.e04.scalar.conditional_add_l_spec (self : Scalar52) (condition : conditional.Choice)
+theorem _root_.e04.scalar.conditional_add_l_spec (self : Scalar52) (condition : Bool)
     (hself : self.LimbsLt 52) :
     e04.scalar.conditional_add_l self condition ⦃ (_ : U64) (r : Scalar52) =>
-      (condition.flag = false → r.asNat = self.asNat) ∧
-      (condition.flag = true → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
+      (condition = false → r.asNat = self.asNat) ∧
+      (condition = true → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
       r.LimbsLt 52 ⦄ := by
   unfold e04.scalar.conditional_add_l
   step as ⟨two_pow_52, htwo_pow_52⟩
@@ -127,11 +129,11 @@ theorem _root_.e04.scalar.conditional_add_l_spec (self : Scalar52) (condition : 
   · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_left rfl, one_mul]
 
 @[step]
-theorem conditional_add_l_spec (self : Scalar52) (condition : conditional.Choice)
+theorem conditional_add_l_spec (self : Scalar52) (condition : Bool)
     (hself : self.LimbsLt 52) :
     e04.scalar.Scalar52.conditional_add_l self condition ⦃ (_ : U64) (r : Scalar52) =>
-      (condition.flag = false → r.asNat = self.asNat) ∧
-      (condition.flag = true → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
+      (condition = false → r.asNat = self.asNat) ∧
+      (condition = true → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
       r.LimbsLt 52 ⦄ :=
   e04.scalar.conditional_add_l_spec self condition hself
 

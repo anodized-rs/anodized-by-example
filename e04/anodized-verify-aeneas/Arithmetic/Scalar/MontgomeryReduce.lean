@@ -7,7 +7,6 @@ public import Arithmetic.Constants.Lfactor
 public import Arithmetic.Scalar.M
 public import Arithmetic.Scalar.Sub
 public import Arithmetic.Helpers.Limbs
-public import Arithmetic.External
 public import Arithmetic.Helpers.StepSpecs
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.ReduceModChar

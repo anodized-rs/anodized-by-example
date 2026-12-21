@@ -30,10 +30,7 @@ pub fn limb_sum(r: &FieldElement51, a: &FieldElement51, b: &FieldElement51) -> b
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::conditional::{Choice, ConditionallySelectable};
-    use crate::field::{
-        conditional_negate, from_bytes, from_limbs, minus_one, negate, one, p, zero,
-    };
+    use crate::field::{from_bytes, from_limbs, minus_one, one, p, zero};
     use crate::model::{self, bytes};
 
     #[test]
@@ -69,23 +66,6 @@ mod test {
         let mut negative = a;
         negative.negate();
         assert!(same(&(-&a), &negative));
-        for flag in [false, true] {
-            let choice = Choice::from(flag);
-            let expected = if flag { b } else { a };
-            assert!(same(
-                &FieldElement51::conditional_select(&a, &b, choice),
-                &expected
-            ));
-            let mut assigned = a;
-            assigned.conditional_assign(&b, choice);
-            assert!(same(&assigned, &expected));
-            let (mut ra, mut rb) = (a, b);
-            FieldElement51::conditional_swap(&mut ra, &mut rb, choice);
-            assert!(same(&ra, &expected));
-            assert!(same(&rb, &if flag { a } else { b }));
-            let negated = conditional_negate(a, choice);
-            assert!(same(&negated, &if flag { negate(a) } else { a }));
-        }
 
         for k in [1, 2, 8] {
             assert_eq!(

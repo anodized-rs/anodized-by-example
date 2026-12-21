@@ -12,8 +12,7 @@ Aeneas declares the external integer operations. `AnodizedIntModel` states their
 
 Operators and in-place methods delegate to the specified field and scalar operations.
 The constant accessors carry their specs next to the constants in `field` and `scalar`.
-The constructors and indexing traits have adjacent value-returning adapters. The blanket-trait
-adapter is grouped with the conditional field operations implemented here.
+The constructors and indexing traits have adjacent value-returning adapters.
 -/
 
 open Aeneas Std.Result
@@ -40,8 +39,11 @@ recall fn_pre_implies_post_field_mul_m :
  Classical.choice,
  Quot.sound,
  anodized_logic.arithmetic.int,
+ anodized_logic.arithmetic.nat,
  I32.Insts.Anodized_logicArithmeticIntOperand.as_int,
  I32.Insts.CoreOpsArithMulintint.mul,
+ U32.Insts.Anodized_logicArithmeticNatOperand.as_nat,
+ anodized_logic.arithmetic.int_methods.int.pow,
  anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand.as_int,
  anodized_logic.arithmetic.int.Insts.CoreCloneClone.clone,
  anodized_logic.arithmetic.int.Insts.CoreCmpPartialEqint.eq,
@@ -289,34 +291,6 @@ recall fn_pre_implies_post_field_negate :
     field.negate a ⦃ result =>
       field.__anodized_fn_ensures_negate a a result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.conditional_select`. -/
-recall fn_pre_implies_post_field_conditional_select :
-  ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : conditional.Choice),
-    field.__anodized_fn_requires_conditional_select a b choice = ok true →
-    field.conditional_select a b choice ⦃ result =>
-      field.__anodized_fn_ensures_conditional_select a b choice (a, b, choice) result = ok true ⦄
-
-/-- The extracted precondition implies the postcondition for `e04.field.conditional_assign`. -/
-recall fn_pre_implies_post_field_conditional_assign :
-  ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : conditional.Choice),
-    field.__anodized_fn_requires_conditional_assign a b choice = ok true →
-    field.conditional_assign a b choice ⦃ result =>
-      field.__anodized_fn_ensures_conditional_assign a b choice (a, b, choice) result = ok true ⦄
-
-/-- The extracted precondition implies the postcondition for `e04.field.conditional_swap`. -/
-recall fn_pre_implies_post_field_conditional_swap :
-  ∀ (a : field.FieldElement51) (b : field.FieldElement51) (choice : conditional.Choice),
-    field.__anodized_fn_requires_conditional_swap a b choice = ok true →
-    field.conditional_swap a b choice ⦃ result =>
-      field.__anodized_fn_ensures_conditional_swap a b choice (a, b, choice) result = ok true ⦄
-
-/-- The extracted precondition implies the postcondition for `e04.field.conditional_negate`. -/
-recall fn_pre_implies_post_field_conditional_negate :
-  ∀ (a : field.FieldElement51) (choice : conditional.Choice),
-    field.__anodized_fn_requires_conditional_negate a choice = ok true →
-    field.conditional_negate a choice ⦃ result =>
-      field.__anodized_fn_ensures_conditional_negate a choice (a, choice) result = ok true ⦄
-
 /-- The extracted precondition implies the postcondition for `e04.field.zero`. -/
 recall fn_pre_implies_post_field_zero :
   field.__anodized_fn_requires_zero = ok true →
@@ -349,7 +323,7 @@ recall fn_pre_implies_post_scalar_shr1_assign :
 
 /-- The extracted precondition implies the postcondition for `e04.scalar.conditional_add_l`. -/
 recall fn_pre_implies_post_scalar_conditional_add_l :
-  ∀ (a : scalar.Scalar52) (condition : conditional.Choice),
+  ∀ (a : scalar.Scalar52) (condition : Bool),
     scalar.__anodized_fn_requires_conditional_add_l a condition = ok true →
     scalar.conditional_add_l a condition ⦃ result =>
       scalar.__anodized_fn_ensures_conditional_add_l a condition (a, condition) result = ok true ⦄
