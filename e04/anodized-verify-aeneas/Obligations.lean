@@ -10,7 +10,7 @@ Each `recall` requires an existing theorem with exactly the stated spec.
 
 Aeneas declares the external integer operations. `AnodizedIntModel` states their laws.
 
-Operators and in-place methods delegate to the specified field and scalar operations.
+Field operators delegate to specified functions. In-place methods capture the original receiver.
 The constant accessors carry their specs next to the constants in `field`, `scalar`, and `constants`.
 The constructors and indexing traits have adjacent value-returning adapters.
 -/
@@ -254,9 +254,9 @@ recall fn_pre_implies_post_field_add :
 /-- The extracted precondition implies the postcondition for `e04.field.add_assign`. -/
 recall fn_pre_implies_post_field_add_assign :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51),
-    field.__anodized_fn_requires_add_assign a b = ok true →
-    field.add_assign a b ⦃ result =>
-      field.__anodized_fn_ensures_add_assign a b (a, b) result = ok true ⦄
+    field.__anodized_fn_requires_add_assign a b = ok (true, a) →
+    field.add_assign a b ⦃ a' =>
+      field.__anodized_fn_ensures_add_assign a' b (a, b) () = ok (true, a', a) ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.sub`. -/
 recall fn_pre_implies_post_field_sub :
@@ -268,9 +268,9 @@ recall fn_pre_implies_post_field_sub :
 /-- The extracted precondition implies the postcondition for `e04.field.sub_assign`. -/
 recall fn_pre_implies_post_field_sub_assign :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51),
-    field.__anodized_fn_requires_sub_assign a b = ok true →
-    field.sub_assign a b ⦃ result =>
-      field.__anodized_fn_ensures_sub_assign a b (a, b) result = ok true ⦄
+    field.__anodized_fn_requires_sub_assign a b = ok (true, a) →
+    field.sub_assign a b ⦃ a' =>
+      field.__anodized_fn_ensures_sub_assign a' b (a, b) () = ok (true, a', a) ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.mul`. -/
 recall fn_pre_implies_post_field_mul :
@@ -282,9 +282,9 @@ recall fn_pre_implies_post_field_mul :
 /-- The extracted precondition implies the postcondition for `e04.field.mul_assign`. -/
 recall fn_pre_implies_post_field_mul_assign :
   ∀ (a : field.FieldElement51) (b : field.FieldElement51),
-    field.__anodized_fn_requires_mul_assign a b = ok true →
-    field.mul_assign a b ⦃ result =>
-      field.__anodized_fn_ensures_mul_assign a b (a, b) result = ok true ⦄
+    field.__anodized_fn_requires_mul_assign a b = ok (true, a) →
+    field.mul_assign a b ⦃ a' =>
+      field.__anodized_fn_ensures_mul_assign a' b (a, b) () = ok (true, a', a) ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.neg`. -/
 recall fn_pre_implies_post_field_neg :
@@ -293,12 +293,12 @@ recall fn_pre_implies_post_field_neg :
     field.neg a ⦃ result =>
       field.__anodized_fn_ensures_neg a a result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.field.negate`. -/
-recall fn_pre_implies_post_field_negate :
-  ∀ (a : field.FieldElement51),
-    field.__anodized_fn_requires_negate a = ok true →
-    field.negate a ⦃ result =>
-      field.__anodized_fn_ensures_negate a a result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.field.FieldElement51.negate`. -/
+recall fn_pre_implies_post_field_FieldElement51_negate :
+  ∀ (self : field.FieldElement51),
+    field.FieldElement51.__anodized_fn_requires_negate self = ok (true, self) →
+    field.FieldElement51.negate self ⦃ self' =>
+      field.FieldElement51.__anodized_fn_ensures_negate self' self () = ok (true, self', self) ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.field.sixteen_p`. -/
 recall fn_pre_implies_post_field_sixteen_p :
@@ -348,24 +348,25 @@ recall fn_pre_implies_post_field_minus_one :
     field.minus_one ⦃ result =>
       field.__anodized_fn_ensures_minus_one () result = ok true ⦄
 
-/-- The extracted precondition implies the postcondition for `e04.scalar.shr1_assign`. -/
-recall fn_pre_implies_post_scalar_shr1_assign :
-  ∀ (a : scalar.Scalar52),
-    scalar.__anodized_fn_requires_shr1_assign a = ok true →
-    scalar.shr1_assign a ⦃ result =>
-      scalar.__anodized_fn_ensures_shr1_assign a a result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.scalar.Scalar52.shr1_assign`. -/
+recall fn_pre_implies_post_scalar_Scalar52_shr1_assign :
+  ∀ (self : scalar.Scalar52),
+    scalar.Scalar52.__anodized_fn_requires_shr1_assign self = ok (true, self) →
+    scalar.Scalar52.shr1_assign self ⦃ (carry : Std.U64) (self' : scalar.Scalar52) =>
+      scalar.Scalar52.__anodized_fn_ensures_shr1_assign self' self carry = ok (true, self', self) ⦄
 
 -- The reverse range in the shift loop uses Aeneas's default Iterator.rev.
-/-- info: 'e04.scalar.shr1_assign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'e04.scalar.Scalar52.shr1_assign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms e04.scalar.shr1_assign_spec
+#print axioms e04.scalar.Scalar52.shr1_assign_spec
 
-/-- The extracted precondition implies the postcondition for `e04.scalar.conditional_add_l`. -/
-recall fn_pre_implies_post_scalar_conditional_add_l :
-  ∀ (a : scalar.Scalar52) (condition : Bool),
-    scalar.__anodized_fn_requires_conditional_add_l a condition = ok true →
-    scalar.conditional_add_l a condition ⦃ result =>
-      scalar.__anodized_fn_ensures_conditional_add_l a condition (a, condition) result = ok true ⦄
+/-- The extracted precondition implies the postcondition for `e04.scalar.Scalar52.conditional_add_l`. -/
+recall fn_pre_implies_post_scalar_Scalar52_conditional_add_l :
+  ∀ (self : scalar.Scalar52) (condition : Bool),
+    scalar.Scalar52.__anodized_fn_requires_conditional_add_l self condition = ok (true, self) →
+    scalar.Scalar52.conditional_add_l self condition ⦃ (carry : Std.U64) (self' : scalar.Scalar52) =>
+      scalar.Scalar52.__anodized_fn_ensures_conditional_add_l self' condition (self, condition) carry =
+        ok (true, self', self) ⦄
 
 /-- The extracted precondition implies the postcondition for `e04.scalar.zero`. -/
 recall fn_pre_implies_post_scalar_zero :
