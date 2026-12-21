@@ -43,7 +43,7 @@ open scoped Helpers.MLtStep
 
 /-- `part1` under the weaker bound on `sum` met inside `montgomery_reduce`, with the bounds on
 its outputs. -/
-private theorem part1_lt_spec (sum : U128) (hsum : sum.val + 2 ^ 104 ≤ 2 ^ 128) :
+theorem part1_lt_spec (sum : U128) (hsum : sum.val + 2 ^ 104 ≤ 2 ^ 128) :
     part1 sum ⦃ (c : U128) (p : U64) =>
       p.val = sum.val * constants.LFACTOR.val % 2 ^ 52 ∧
       c.val * 2 ^ 52 = sum.val + p.val * constants.L[0]!.val ∧ p.val < 2 ^ 52 ∧
@@ -70,14 +70,6 @@ private theorem part1_lt_spec (sum : U128) (hsum : sum.val + 2 ^ 104 ≤ 2 ^ 128
   refine Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero ?_)
   rw [hp']
   exact add_mul_lfactor_mod constants.LFACTOR_spec.2 L_mod_two_pow_52_eq
-
-@[step]
-theorem part1_spec (sum : U128) (hsum : sum.val + 2 ^ 104 ≤ 2 ^ 128) :
-    part1 sum ⦃ (c : U128) (p : U64) =>
-      p.val = sum.val * constants.LFACTOR.val % 2 ^ 52 ∧
-      c.val * 2 ^ 52 = sum.val + p.val * constants.L[0]!.val ⦄ := by
-  step with part1_lt_spec as ⟨c, p, hp, hc, _⟩
-  exact ⟨hp, hc⟩
 
 @[step]
 theorem part2_spec (sum : U128) :

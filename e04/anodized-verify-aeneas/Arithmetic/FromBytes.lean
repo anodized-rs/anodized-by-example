@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Helpers.AsNat
 public import Arithmetic.Helpers.Limbs
@@ -109,26 +110,34 @@ theorem load8_at_spec (input : Slice U8) (i : Usize) (hi : i.val + 8 ≤ input.l
 
 open scoped Helpers.MaskStep
 
-@[step]
-theorem from_bytes_spec (bytes : Array U8 32#usize) :
-    from_bytes bytes ⦃ (r : FieldElement51) =>
-      r.asNat = bytes.asNat 8 % 2 ^ 255 ∧ r.LimbsLt 51 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_field_from_bytes (bytes) :
+    contract field.from_bytes bytes := by
+  intro _
+  unfold field.from_bytes
   unfold from_bytes
   step as ⟨two_pow_51, h_two_pow_51⟩
   step as ⟨mask, h_mask⟩
   have h_mask' : mask.val = 2 ^ 51 - 1 := by scalar_tac
   step*
-  unfold FieldElement51.LimbsLt
-  rw [FieldElement51.asNat_eq, Nat.forall_lt_five]
-  simp only [Array.getElem!_Nat_eq, Array.make_val, List.getElem!_cons_zero,
-    List.getElem!_cons_succ]
-  simp only [*, Nat.shiftRight_eq_div_pow, Array.getElem!_to_slice]
-  rw [Array.limb_of_window_zero bytes 0 (by simp),
-    Array.limb_of_window bytes 6 3 (by simp) (by norm_num),
-    Array.limb_of_window bytes 12 6 (by simp) (by norm_num),
-    Array.limb_of_window bytes 19 1 (by simp) (by norm_num),
-    Array.limb_of_window bytes 24 12 (by simp) (by norm_num)]
-  simp only [Nat.reduceMul, Nat.reduceAdd, pow_zero, Nat.div_one]
-  exact ⟨Nat.limbs51_eq_mod _, Nat.mod_lt _ (by positivity), Nat.mod_lt _ (by positivity),
-    Nat.mod_lt _ (by positivity), Nat.mod_lt _ (by positivity), Nat.mod_lt _ (by positivity)⟩
+  let r : FieldElement51 := Array.make 5#usize [i2, i5, i8, i11, i14] (by simp)
+  have hv : r.asNat = bytes.asNat 8 % 2 ^ 255 ∧ r.LimbsLt 51 := by
+    unfold r
+    unfold FieldElement51.LimbsLt
+    rw [FieldElement51.asNat_eq, Nat.forall_lt_five]
+    simp only [Array.getElem!_Nat_eq, Array.make_val, List.getElem!_cons_zero,
+      List.getElem!_cons_succ]
+    simp only [*, Nat.shiftRight_eq_div_pow, Array.getElem!_to_slice]
+    rw [Array.limb_of_window_zero bytes 0 (by simp),
+      Array.limb_of_window bytes 6 3 (by simp) (by norm_num),
+      Array.limb_of_window bytes 12 6 (by simp) (by norm_num),
+      Array.limb_of_window bytes 19 1 (by simp) (by norm_num),
+      Array.limb_of_window bytes 24 12 (by simp) (by norm_num)]
+    simp only [Nat.reduceMul, Nat.reduceAdd, pow_zero, Nat.div_one]
+    exact ⟨Nat.limbs51_eq_mod _, Nat.mod_lt _ (by positivity), Nat.mod_lt _ (by positivity),
+      Nat.mod_lt _ (by positivity), Nat.mod_lt _ (by positivity), Nat.mod_lt _ (by positivity)⟩
+  clear * - hv
+  check_contract
+
 end e04.field.FieldElement51

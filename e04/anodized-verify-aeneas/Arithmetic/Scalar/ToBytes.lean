@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Arithmetic.Helpers.Montgomery
@@ -88,11 +89,13 @@ private theorem to_bytes.bytes_eq (l0 l1 l2 l3 l4 : U64) (h0 : l0.val < 2 ^ 52)
   linear_combination g0 + 2 ^ 56 * g1 + 2 ^ 104 * g2 + 2 ^ 160 * g3 + 2 ^ 208 * g4
     + 2 ^ 52 * d1 + 2 ^ 156 * d3
 
-@[step]
-theorem to_bytes_spec (self : Scalar52) (hself : self.LimbsLt 52)
-    (hself' : self.asNat < 2 ^ 256) :
-    to_bytes self ⦃ (r : Array U8 32#usize) =>
-      r.asNat 8 = self.asNat ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_to_bytes (self) :
+    contract scalar.Scalar52.to_bytes self := by
+  intro hpre
+  have hself : self.LimbsLt 52 := by read_contract hpre
+  have hself' : self.asNat < 2 ^ 256 := by read_contract hpre
   rw [Scalar52.asNat_eq] at hself'
   have h4 := top_limb_lt hself'
   unfold Scalar52.LimbsLt at hself
@@ -101,13 +104,17 @@ theorem to_bytes_spec (self : Scalar52) (hself : self.LimbsLt 52)
   obtain ⟨h0, h1, h2, h3, -⟩ := hself
   unfold to_bytes
   step*
-  subst_vars
-  rw [Scalar52.asNat_eq]
-  simp (disch := simp) only [Array.getElem!_Nat_eq, getElem!_pos]
-  simp only [Array.asNat_def, Array.set_val_eq, Array.repeat_val, UScalar.ofNatCore_val_eq,
-    List.replicate_succ, List.replicate_zero, List.set_cons_zero, List.set_cons_succ,
-    List.map_cons, List.map_nil, Nat.ofDigits_cons, Nat.ofDigits_nil]
-  simp only [*, UScalar.cast_val_eq, UScalar.val_or, UScalarTy.U8_numBits_eq]
-  exact to_bytes.bytes_eq _ _ _ _ _ h0 h1 h2 h3 h4
+  rename_i r
+  have hv : r.asNat 8 = self.asNat := by
+    subst_vars
+    rw [Scalar52.asNat_eq]
+    simp (disch := simp) only [Array.getElem!_Nat_eq, getElem!_pos]
+    simp only [Array.asNat_def, Array.set_val_eq, Array.repeat_val, UScalar.ofNatCore_val_eq,
+      List.replicate_succ, List.replicate_zero, List.set_cons_zero, List.set_cons_succ,
+      List.map_cons, List.map_nil, Nat.ofDigits_cons, Nat.ofDigits_nil]
+    simp only [*, UScalar.cast_val_eq, UScalar.val_or, UScalarTy.U8_numBits_eq]
+    exact to_bytes.bytes_eq _ _ _ _ _ h0 h1 h2 h3 h4
+  clear * - hv
+  check_contract
 
 end e04.scalar.Scalar52

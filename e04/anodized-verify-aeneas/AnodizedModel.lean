@@ -1,5 +1,8 @@
-import Lean
-import translation.Funs
+module
+public import Lean
+public import translation.Funs
+import all Aeneas.Std.Core.Cmp
+@[expose] public section
 
 /-!
 Aeneas declares the external integer type and functions in the generated translation.
@@ -141,7 +144,7 @@ run_cmd
 attribute [scoped step_simps] e04.anodized.__.eval e04.anodized.__.apply_keep
 
 -- Anodized short-circuits successive checks. Expose each branch to `step`.
-private theorem bind_if_result {α β : Type} (c : Prop) [Decidable c]
+theorem bind_if_result {α β : Type} (c : Prop) [Decidable c]
     (x y : Result α) (k : α → Result β) :
     Std.bind (if c then x else y) k = (if c then Std.bind x k else Std.bind y k) := by
   split <;> rfl

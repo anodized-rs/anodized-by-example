@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.SquareLimbs
 public section
@@ -35,11 +36,15 @@ private theorem pow2k_loop_spec (k : U32) (a : Array U64 5#usize) (hk : 0 < k.va
         by scalar_tac⟩
   · exact ⟨hk, le_refl _, ha, by simp⟩
 
-@[step]
-theorem pow2k_spec (self : FieldElement51) (k : U32) (hk : 0 < k.val)
-    (hself : self.LimbsLt 54) :
-    pow2k self k ⦃ (r : FieldElement51) =>
-      r.asNat % curve25519.p = self.asNat ^ 2 ^ k.val % curve25519.p ∧ r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_field_FieldElement51_pow2k (self k) :
+    contract field.FieldElement51.pow2k self k := by
+  intro h
+  have hk : 0 < k.val := by read_contract h
+  have hself : self.LimbsLt 54 := by read_contract h
   unfold pow2k
   step*
+  check_contract
+
 end e04.field.FieldElement51

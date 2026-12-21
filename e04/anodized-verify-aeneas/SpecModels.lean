@@ -1,5 +1,7 @@
-import AnodizedModel
-import Arithmetic.Scalar.Model
+module
+public import AnodizedModel
+public import Arithmetic.Scalar.Model
+@[expose] public section
 
 open Aeneas Std Result
 open e04
@@ -121,7 +123,7 @@ set_option exponentiation.threshold 260 in
   induction xs with
   | nil => simp [pure]
   | cons x xs ih =>
-    simpa [List.zip, List.zipWith, List.allM, core.cmp.PartialEqU64,
+    simpa [List.zip, List.zipWith, core.cmp.PartialEqU64,
       core.cmp.impls.PartialEqU64.ne] using ih
 
 @[step] theorem limb_sum_spec (r a b : field.FieldElement51)
@@ -187,3 +189,35 @@ set_option exponentiation.threshold 260 in
     · step with (Std.core.iter.range.IteratorRange.next_U32_none_spec it (by omega))
       step*
   · simp [hr, hm, Int.tmod_eq_emod_of_nonneg hx]
+
+-- Keep digit sums symbolic while matching the backend arithmetic.
+attribute [irreducible] limbValue
+
+namespace Anodized
+
+attribute [scoped step_simps] field_model.value scalar_model.value field_model.limbs_lt scalar_model.limbs_lt
+
+theorem asNat_eq_limbValue {ty : UScalarTy} {n : Usize} (a : Std.Array (UScalar ty) n) (bits : Nat) :
+    a.asNat bits = limbValue a.val bits n.val := by
+  simp [limbValue, Array.asNat_eq_sum, Array.getElem!_Nat_eq]
+
+/-- Convert values in executable predicates to the natural-number representations used by
+the arithmetic theorems. Rust's signed remainder agrees with modulo on these operands. -/
+scoped macro "contract_arith" : tactic => `(tactic| set_option exponentiation.threshold 520 in (
+  simp_all +contextual [asNat_eq_limbValue,
+    field.FieldElement51.asNat_def, scalar.Scalar52.asNat_def, field.FieldElement51.LimbsLt,
+    scalar.Scalar52.LimbsLt, Array.getElem!_Nat_eq, getElem!_pos, curve25519.p_eq_numeral,
+    curve25519.L_eq_numeral, scalar.montgomeryRadix_def, pow_two, Nat.mul_assoc]
+  all_goals try simp (disch := positivity) only [Int.tmod_eq_emod_of_nonneg] at *
+  all_goals try norm_cast at *
+  all_goals first | assumption | (repeat' constructor) <;> assumption | omega | grind))
+
+scoped macro "read_contract" h:term : tactic => `(tactic|(
+  apply of_requires_ok $h
+  step* <;> contract_arith))
+
+scoped macro "check_contract" : tactic => `(tactic|(
+  rw [eq_ok_iff]
+  step* <;> contract_arith))
+
+end Anodized

@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Helpers.FieldMul
 public import Arithmetic.Helpers.Limbs
@@ -89,16 +90,21 @@ private theorem mul.prod_spec (self rhs : FieldElement51)
   step*
   simpa [*] using hc
 
-@[step]
-theorem mul_spec (self rhs : FieldElement51)
-    (hself : self.LimbsLt 54) (hrhs : rhs.LimbsLt 54) :
-    mul self rhs ⦃ (r : FieldElement51) =>
-      r.asNat % curve25519.p = self.asNat * rhs.asNat % curve25519.p ∧ r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_field_mul (self rhs) :
+    contract field.mul self rhs := by
+  intro hpre
+  have hself : self.LimbsLt 54 := by read_contract hpre
+  have hrhs : rhs.LimbsLt 54 := by read_contract hpre
   rw [mul_eq]
   step*
-  refine ⟨?_, by assumption⟩
-  rw [FieldElement51.asNat_eq self, FieldElement51.asNat_eq rhs]
-  simp only [*]
-  exact mul_coeffs_mod_p (by ring) (by ring) (by ring) (by ring) (by ring)
-end e04.field
+  rename_i r hr hr_lt
+  have hvalue : r.asNat % curve25519.p = self.asNat * rhs.asNat % curve25519.p := by
+    rw [hr, FieldElement51.asNat_eq self, FieldElement51.asNat_eq rhs]
+    simp only [*]
+    exact mul_coeffs_mod_p (by ring) (by ring) (by ring) (by ring) (by ring)
+  clear * - hr_lt hvalue
+  check_contract
 
+end e04.field

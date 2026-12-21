@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Arithmetic.Scalar.MontgomeryReduce
@@ -10,16 +11,19 @@ open e04.scalar (Scalar52)
 
 namespace e04.scalar.Scalar52
 
-@[step]
-theorem montgomery_square_spec (self : Scalar52) (hself : self.LimbsLt 52)
-    (hself' : self.asNat ^ 2 < montgomeryRadix * L) :
-    montgomery_square self ⦃ (r : Scalar52) =>
-      r.asNat * montgomeryRadix % L = self.asNat ^ 2 % L ∧ r.asNat < L ∧
-      r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_montgomery_square (self) :
+    contract scalar.Scalar52.montgomery_square self := by
+  intro hpre
+  have hself : self.LimbsLt 52 := by read_contract hpre
+  have hself' : self.asNat ^ 2 < montgomeryRadix * L := by read_contract hpre
   unfold montgomery_square
   step with square_internal_spec self hself as ⟨aa, haa_eq, haa_lt⟩
   step with montgomery_reduce_spec aa (fun i hi => (haa_lt i hi).trans (by decide))
     (haa_eq ▸ hself') as ⟨r, hr, hrL, hr_lt⟩
-  exact ⟨haa_eq ▸ hr, hrL, hr_lt⟩
+  rw [haa_eq] at hr
+  clear * - hr hrL hr_lt
+  check_contract
 
 end e04.scalar.Scalar52

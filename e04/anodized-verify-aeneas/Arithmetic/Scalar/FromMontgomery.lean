@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.ReduceModChar
@@ -57,11 +58,12 @@ private theorem from_montgomery_loop_spec (self : Scalar52) :
     rw [Array.getElem!_Nat_eq, Array.repeat_val, List.getElem!_replicate _ (n := (9#usize).val) hi]
     rfl
 
-@[step]
-theorem from_montgomery_spec (self : Scalar52) (hself : self.LimbsLt 52) :
-    from_montgomery self ⦃ (r : Scalar52) =>
-      r.asNat * montgomeryRadix % L = self.asNat % L ∧ r.asNat < L ∧
-      r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_from_montgomery (self) :
+    contract scalar.Scalar52.from_montgomery self := by
+  intro hpre
+  have hself : self.LimbsLt 52 := by read_contract hpre
   unfold from_montgomery
   step as ⟨limbs, hlow, hhigh⟩
   have hval : limbs.asNat 52 = self.asNat := by
@@ -80,6 +82,8 @@ theorem from_montgomery_spec (self : Scalar52) (hself : self.LimbsLt 52) :
   have hlt : limbs.asNat 52 < montgomeryRadix * L :=
     hval ▸ (Scalar52.asNat_lt self hself).trans_le (Nat.le_mul_of_pos_right _ L_pos)
   step with montgomery_reduce_spec limbs hbound hlt as ⟨r, hr, hrL, hr_lt⟩
-  exact ⟨hval ▸ hr, hrL, hr_lt⟩
+  rw [hval] at hr
+  clear * - hr hrL hr_lt
+  check_contract
 
 end e04.scalar.Scalar52

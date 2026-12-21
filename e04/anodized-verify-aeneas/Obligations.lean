@@ -356,9 +356,13 @@ recall fn_pre_implies_post_scalar_Scalar52_shr1_assign :
       scalar.Scalar52.__anodized_fn_ensures_shr1_assign self' self carry = ok (true, self', self) ⦄
 
 -- The reverse range in the shift loop uses Aeneas's default Iterator.rev.
-/-- info: 'e04.scalar.Scalar52.shr1_assign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'e04.scalar.Scalar52.shr1_assign' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms e04.scalar.Scalar52.shr1_assign_spec
+#print axioms e04.scalar.Scalar52.shr1_assign
+
+/-- info: 'e04.scalar.Scalar52.shr1_assign_loop_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms e04.scalar.Scalar52.shr1_assign_loop_spec
 
 /-- The extracted precondition implies the postcondition for `e04.scalar.Scalar52.conditional_add_l`. -/
 recall fn_pre_implies_post_scalar_Scalar52_conditional_add_l :

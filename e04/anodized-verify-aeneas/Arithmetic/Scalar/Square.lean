@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Arithmetic.Constants.RR
@@ -14,11 +15,13 @@ open e04.scalar (Scalar52)
 
 namespace e04.scalar.Scalar52
 
-@[step]
-theorem square_spec (self : Scalar52) (hself : self.LimbsLt 52)
-    (hself' : self.asNat ^ 2 < montgomeryRadix * L) :
-    square self ⦃ (r : Scalar52) =>
-      r.asNat = self.asNat ^ 2 % L ∧ r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_square (self) :
+    contract scalar.Scalar52.square self := by
+  intro hpre
+  have hself : self.LimbsLt 52 := by read_contract hpre
+  have hself' : self.asNat ^ 2 < montgomeryRadix * L := by read_contract hpre
   unfold square
   obtain ⟨hRR, hRR_lt⟩ := constants.RR_spec
   generalize hR2 : montgomeryRadix ^ 2 % L = R2 at hRR
@@ -31,10 +34,11 @@ theorem square_spec (self : Scalar52) (hself : self.LimbsLt 52)
   step with mul_internal_spec t constants.RR ht_lt hRR_lt as ⟨tRR, htRR_eq, htRR_lt⟩
   step with montgomery_reduce_spec tRR (fun i hi => (htRR_lt i hi).trans (by decide))
     (htRR_eq ▸ htRR) as ⟨r, hr, hrL, hr_lt⟩
-  refine ⟨?_, hr_lt⟩
   rw [htRR_eq, hRR, ← hR2] at hr
   have h := mod_L_of_mul_montgomeryRadix_eq_mul_RR hr
   rw [Nat.mod_eq_of_lt hrL] at h
-  rw [h, ht, haa_eq]
+  rw [ht, haa_eq] at h
+  clear * - h hr_lt
+  check_contract
 
 end e04.scalar.Scalar52

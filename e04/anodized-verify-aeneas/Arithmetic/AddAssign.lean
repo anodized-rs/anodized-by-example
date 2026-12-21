@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Helpers.StepSpecs
 public import Arithmetic.Helpers.Array
@@ -40,11 +41,14 @@ private theorem add_assign_loop_spec (self rhs : FieldElement51)
     · step*
   · simp
 
-@[step]
-theorem add_assign_spec (self rhs : FieldElement51)
-    (hself : self.LimbsLt 54) (hrhs : rhs.LimbsLt 54) :
-    add_assign self rhs ⦃ (r : FieldElement51) =>
-      ∀ i : ℕ, i < 5 → r[i]!.val = self[i]!.val + rhs[i]!.val ⦄ := by
-  unfold add_assign
-  step*
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_field_add_assign (a : field.FieldElement51) (b : field.FieldElement51) :
+    field.__anodized_fn_requires_add_assign a b = ok (true, a) →
+    field.add_assign a b ⦃ a' =>
+      field.__anodized_fn_ensures_add_assign a' b (a, b) () = ok (true, a', a) ⦄ := by
+  intro h
+  unfold field.add_assign
+  step with add_assign_loop_spec <;> first | check_contract | read_contract h
+
 end e04.field

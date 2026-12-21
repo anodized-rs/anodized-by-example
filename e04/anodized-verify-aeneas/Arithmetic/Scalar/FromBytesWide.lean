@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.LinearCombination
@@ -255,10 +256,11 @@ private theorem from_bytes_wide.bytes_eq (bytes : Array U8 64#usize) (w : Array 
   generalize (2 : ℕ) ^ 64 = B
   ring
 
-@[step]
-theorem from_bytes_wide_spec (bytes : Array U8 64#usize) :
-    from_bytes_wide bytes ⦃ (r : Scalar52) =>
-      r.asNat = bytes.asNat 8 % L ∧ r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_from_bytes_wide (bytes) :
+    contract scalar.Scalar52.from_bytes_wide bytes := by
+  intro _
   unfold from_bytes_wide
   step with from_bytes_wide_loop0_spec as ⟨w, hw⟩
   have hbytes := from_bytes_wide.bytes_eq bytes w hw
@@ -283,11 +285,14 @@ theorem from_bytes_wide_spec (bytes : Array U8 64#usize) :
     iterate 4 exact Nat.mod_lt _ (by norm_num)
     rw [Nat.shiftRight_eq_div_pow]
     exact Nat.div_lt_of_lt_mul (hw7_lt.trans (by norm_num))
-  refine ⟨from_bytes_wide.mod_L_eq (by assumption) (by assumption) (by assumption) ?_,
-    by assumption⟩
-  rw [hbytes, Scalar52.asNat_set_five _ _ _ _ _ _ (by simp only [*]; rfl),
-    Scalar52.asNat_set_five _ _ _ _ _ _ (by simp only [*]; rfl)]
-  simp only [*, UScalar.val_or]
-  exact from_bytes_wide.limbs_eq w0 w1 w2 w3 w4 w5 w6 w7
+  rename_i r hr hb
+  have hv : r.asNat = bytes.asNat 8 % L := by
+    refine from_bytes_wide.mod_L_eq hr (by assumption) (by assumption) ?_
+    rw [hbytes, Scalar52.asNat_set_five _ _ _ _ _ _ (by simp only [*]; rfl),
+      Scalar52.asNat_set_five _ _ _ _ _ _ (by simp only [*]; rfl)]
+    simp only [*, UScalar.val_or]
+    exact from_bytes_wide.limbs_eq w0 w1 w2 w3 w4 w5 w6 w7
+  clear * - hv hb
+  check_contract
 
 end e04.scalar.Scalar52

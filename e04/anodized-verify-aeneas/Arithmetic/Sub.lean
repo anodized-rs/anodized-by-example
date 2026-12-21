@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Reduce
 public import Arithmetic.SixteenP
@@ -25,11 +26,13 @@ private theorem sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut_spe
   unfold sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
   step*
 
-@[step]
-theorem sub_spec (self rhs : FieldElement51)
-    (hself : self.LimbsLt 54) (hrhs : rhs.LimbsLt 54) :
-    sub self rhs ⦃ (r : FieldElement51) =>
-      (r.asNat + rhs.asNat) % curve25519.p = self.asNat % curve25519.p ∧ r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_field_sub (self rhs) :
+    contract field.sub self rhs := by
+  intro hpre
+  have hself : self.LimbsLt 54 := by read_contract hpre
+  have hrhs : rhs.LimbsLt 54 := by read_contract hpre
   unfold sub
   apply spec_bind (core.array.from_fn.spec 5#usize _ (self, rhs) (fun _ c => c = (self, rhs))
     (fun i x => x.val + rhs[i]!.val = self[i]!.val + SIXTEEN_P[i]!.val) rfl
@@ -40,11 +43,13 @@ theorem sub_spec (self rhs : FieldElement51)
         rw [Array.getElem!_Nat_eq, getElem!_pos a.val i (by simpa using hi)]
         exact ha i (by simpa using hi)
     step as ⟨r, hr, hr_lt, hr_2p⟩
-    refine ⟨?_, hr_lt⟩
     have hsum : FieldElement51.asNat a + rhs.asNat = self.asNat + FieldElement51.asNat SIXTEEN_P :=
       by simpa only [e04.field.FieldElement51.asNat_def] using
         Array.asNat_add_eq_add 51 a rhs self SIXTEEN_P hlimbs
-    rw [Nat.add_mod, hr, ← Nat.add_mod, hsum, SIXTEEN_P_spec.1, Nat.add_mul_mod_self_right]
+    have hvalue : (r.asNat + rhs.asNat) % curve25519.p = self.asNat % curve25519.p := by
+      rw [Nat.add_mod, hr, ← Nat.add_mod, hsum, SIXTEEN_P_spec.1, Nat.add_mul_mod_self_right]
+    clear ha hlimbs hsum
+    check_contract
   · subst hc
     exact sub.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut_spec
       self rhs i hi (hself i.val hi) (hrhs i.val hi)

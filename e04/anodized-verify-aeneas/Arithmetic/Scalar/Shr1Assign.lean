@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.LinearCombination
@@ -30,7 +31,7 @@ namespace e04.scalar.Scalar52
 /-- The loop of `shr1_assign` shifts the limbs right by one bit, from the top limb down,
 moving each limb's low bit into the next limb below. -/
 @[local step]
-private theorem shr1_assign_loop_spec (self : Scalar52)
+theorem shr1_assign_loop_spec (self : Scalar52)
     (iter : core.iter.adapters.rev.Rev (core.ops.range.Range Usize))
     (hiter : iter.iter = { start := 0#usize, «end» := 5#usize })
     (hself : self.LimbsLt 52) :
@@ -98,11 +99,16 @@ private theorem shr1_assign_loop_spec (self : Scalar52)
     rw [show (0#u64).val = 0 from rfl, Nat.mul_zero, Nat.add_zero, two_mul]
     simp only [Scalar52.asNat_def, Array.asNat_eq_sum]
 
-@[step]
-theorem shr1_assign_spec (self : Scalar52) (hself : self.LimbsLt 52) :
-    e04.scalar.Scalar52.shr1_assign self ⦃ (c : U64) (r : Scalar52) =>
-      2 * r.asNat + c.val = self.asNat ∧ c.val < 2 ∧ r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_shr1_assign (self : scalar.Scalar52) :
+    scalar.Scalar52.__anodized_fn_requires_shr1_assign self = ok (true, self) →
+    scalar.Scalar52.shr1_assign self ⦃ (carry : Std.U64) (self' : scalar.Scalar52) =>
+      scalar.Scalar52.__anodized_fn_ensures_shr1_assign self' self carry = ok (true, self', self) ⦄ := by
+  intro h
+  have hself : self.LimbsLt 52 := by read_contract h
   unfold shr1_assign
   step*
+  check_contract
 
 end e04.scalar.Scalar52

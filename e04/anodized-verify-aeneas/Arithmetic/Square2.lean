@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.SquareLimbs
 public import Arithmetic.Helpers.Limbs
@@ -61,10 +62,12 @@ private theorem square2_loop_spec (iter : core.slice.iter.IterMut U64)
       simp [hj]
   · exact ⟨rfl, le_refl _, hi, fun im him => ⟨im, rfl, him, fun j hj => by simp⟩⟩
 
-@[step]
-theorem square2_spec (self : FieldElement51) (hself : self.LimbsLt 54) :
-    square2 self ⦃ (r : FieldElement51) =>
-      r.asNat % curve25519.p = 2 * self.asNat ^ 2 % curve25519.p ∧ r.LimbsLt 53 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_field_FieldElement51_square2 (self) :
+    contract field.FieldElement51.square2 self := by
+  intro hpre
+  have hself : self.LimbsLt 54 := by read_contract hpre
   unfold square2
   step as ⟨sq, hsq, hsq_lt⟩
   step as ⟨it, back, hit, hi0, hback⟩
@@ -80,13 +83,18 @@ theorem square2_spec (self : FieldElement51) (hself : self.LimbsLt 54) :
     rw [Array.getElem!_Nat_eq, hback im (by scalar_tac), hval i (by scalar_tac), hi0,
       ite_eq_left (Nat.zero_le _), hit, ← Array.getElem!_Nat_eq]
   simp only [WP.spec_ok, hr]
-  refine ⟨?_, fun i hi => ?_⟩
-  · have h2 : FieldElement51.asNat (back im) = 2 * FieldElement51.asNat sq := by
-      rw [FieldElement51.asNat_eq, FieldElement51.asNat_eq, hdbl 0 (by simp), hdbl 1 (by simp),
-        hdbl 2 (by simp), hdbl 3 (by simp), hdbl 4 (by simp)]
-      ring
-    rw [h2, Nat.mul_mod, hsq, ← Nat.mul_mod]
-  · rw [hdbl i hi]
+  have h2 : FieldElement51.asNat (back im) = 2 * FieldElement51.asNat sq := by
+    rw [FieldElement51.asNat_eq, FieldElement51.asNat_eq, hdbl 0 (by simp), hdbl 1 (by simp),
+      hdbl 2 (by simp), hdbl 3 (by simp), hdbl 4 (by simp)]
+    ring
+  have hbound : FieldElement51.LimbsLt 53 (back im) := by
+    intro i hi
+    rw [hdbl i hi]
     have := hsq_lt i hi
     scalar_tac
+  have hvalue : FieldElement51.asNat (back im) % curve25519.p = 2 * self.asNat ^ 2 % curve25519.p := by
+    rw [h2, Nat.mul_mod, hsq, ← Nat.mul_mod]
+  clear * - hbound hvalue
+  check_contract
+
 end e04.field.FieldElement51

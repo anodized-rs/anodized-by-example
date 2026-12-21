@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 public import Arithmetic.Scalar.Model
 public import Mathlib.Tactic.LinearCombination
@@ -131,10 +132,11 @@ private theorem from_bytes.limbs_eq (w0 w1 w2 w3 : U64) :
   linear_combination 2 ^ 52 * g1 + 2 ^ 104 * g2 + 2 ^ 156 * g3 + 2 ^ 208 * g4 + d0
     + 2 ^ 64 * d1 + 2 ^ 128 * d2 + 2 ^ 192 * d3
 
-@[step]
-theorem from_bytes_spec (bytes : Array U8 32#usize) :
-    from_bytes bytes ⦃ (r : Scalar52) =>
-      r.asNat = bytes.asNat 8 ∧ r.LimbsLt 52 ⦄ := by
+open Anodized e04
+
+theorem _root_.fn_pre_implies_post_scalar_Scalar52_from_bytes (bytes) :
+    contract scalar.Scalar52.from_bytes bytes := by
+  intro _
   unfold from_bytes
   step with from_bytes_loop0_spec as ⟨w, hw⟩
   have hbytes : bytes.asNat 8
@@ -155,12 +157,17 @@ theorem from_bytes_spec (bytes : Array U8 32#usize) :
   step as ⟨top_mask, htop_mask⟩
   have htop_mask' : top_mask.val = 2 ^ 48 - 1 := by scalar_tac
   step*
-  refine ⟨?_, Scalar52.getElem!_set_five_lt _ _ _ _ _ _ (by simp only [*]; rfl) ?_ ?_ ?_ ?_ ?_⟩
-  · rw [Scalar52.asNat_set_five _ _ _ _ _ _ (by simp only [*]; rfl), hbytes]
-    simp only [*, UScalar.val_or]
-    exact from_bytes.limbs_eq w0 w1 w2 w3
-  all_goals simp only [*]
-  iterate 4 exact Nat.mod_lt _ (by norm_num)
-  exact (Nat.mod_lt _ (by norm_num)).trans (by norm_num)
+  let r : Scalar52 := index_mut_back4 i20
+  have hv : r.asNat = bytes.asNat 8 ∧ r.LimbsLt 52 := by
+    unfold r
+    refine ⟨?_, Scalar52.getElem!_set_five_lt _ _ _ _ _ _ (by simp only [*]; rfl) ?_ ?_ ?_ ?_ ?_⟩
+    · rw [Scalar52.asNat_set_five _ _ _ _ _ _ (by simp only [*]; rfl), hbytes]
+      simp only [*, UScalar.val_or]
+      exact from_bytes.limbs_eq w0 w1 w2 w3
+    all_goals simp only [*]
+    iterate 4 exact Nat.mod_lt _ (by norm_num)
+    exact (Nat.mod_lt _ (by norm_num)).trans (by norm_num)
+  clear * - hv
+  check_contract
 
 end e04.scalar.Scalar52

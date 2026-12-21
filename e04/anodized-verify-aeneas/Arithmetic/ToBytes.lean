@@ -1,4 +1,5 @@
 module
+public import SpecModels
 public import Arithmetic.Model
 import Aeneas.Tactic.Solver.ScalarTac.Init
 import Mathlib.Tactic.LinearCombination
@@ -252,11 +253,12 @@ private theorem canonical_mod (x : ℕ) (hx : x < 2 * curve25519.p) :
       Nat.mod_eq_of_lt (by scalar_tac),
       Nat.add_mod_left, Nat.mod_eq_of_lt hy]
 
+open Anodized e04
+
 open scoped Helpers.IndexStep Helpers.UpdateStep in
-@[step]
-theorem to_bytes_spec (self : FieldElement51) :
-    to_bytes self ⦃ (r : Array U8 32#usize) =>
-      r.asNat 8 = self.asNat % curve25519.p ⦄ := by
+theorem _root_.fn_pre_implies_post_field_FieldElement51_to_bytes (self) :
+    contract field.FieldElement51.to_bytes self := by
+  intro _
   rw [to_bytes_eq]
   step as ⟨fe, hfe_mod, hfe, hfe_lt⟩
   step as ⟨i, hi⟩
@@ -271,5 +273,9 @@ theorem to_bytes_spec (self : FieldElement51) :
       simpa only [i116_post, UScalar.val_and, i115_post, hmask] using
         (Nat.and_two_pow_eq_zero_of_lt s32_post1)
     scalar_tac
-  · simpa only [s32_post, limbs9_post, hq, canonical_mod _ hfe_lt] using hfe_mod
+  have hv : s32.asNat 8 = self.asNat % curve25519.p := by
+    simpa only [s32_post, limbs9_post, hq, canonical_mod _ hfe_lt] using hfe_mod
+  clear * - hv
+  check_contract
+
 end e04.field.FieldElement51
