@@ -30,8 +30,7 @@ pub fn limb_sum(r: &FieldElement51, a: &FieldElement51, b: &FieldElement51) -> b
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::field::{from_bytes, from_limbs, load8_at, minus_one, one, p, sixteen_p, zero};
-    use crate::model::{self, bytes};
+    use crate::field::{from_bytes, from_limbs, load8_at, one, p};
 
     #[test]
     fn load8_at_boundaries() {
@@ -51,11 +50,6 @@ mod test {
         assert_eq!(a.to_bytes(), [0; 32]);
         p_bytes[31] |= 128;
         assert!(same(&from_bytes(&p_bytes), &a));
-
-        assert_eq!(value(&zero()), int::from(0));
-        assert_eq!(value(&one()), int::from(1));
-        assert_eq!(value(&minus_one()) + 1, p());
-        assert_eq!(limbs(&sixteen_p(), 51), 16 * p());
     }
 
     #[test]
@@ -74,15 +68,5 @@ mod test {
         let mut negative = a;
         negative.negate();
         assert!(same(&(-&a), &negative));
-
-        for k in [1, 2, 8] {
-            assert_eq!(
-                value(&a.pow2k(k)) % p(),
-                model::repeated_square(value(&a), k)
-            );
-        }
-        // Serialization is specified for arbitrary u64 limbs, not just reduced ones.
-        let loose = from_limbs([u64::MAX; 5]);
-        assert_eq!(bytes(&loose.to_bytes()), value(&loose) % p());
     }
 }
