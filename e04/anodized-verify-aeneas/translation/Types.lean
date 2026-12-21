@@ -227,520 +227,520 @@ def field.__anodized_fn_ensures_sixteen_p.closure_2.closure :=
   Array Std.U64 5#usize
 
 /-- [e04::field::FieldElement51]
-    Source: 'e04/src/field.rs', lines 64:0-64:47
+    Source: 'e04/src/field.rs', lines 55:0-55:47
     Visibility: public -/
 @[reducible]
 def field.FieldElement51 := Array Std.U64 5#usize
 
 /-- [e04::field::__anodized_fn_ensures_add_assign::{closure#1}]
-    Source: 'e04/src/field.rs', lines 88:13-88:35 -/
+    Source: 'e04/src/field.rs', lines 79:13-79:35 -/
 def field.__anodized_fn_ensures_add_assign.closure_1 :=
   field.FieldElement51 × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_add_assign::{closure}]
-    Source: 'e04/src/field.rs', lines 82:0-89:2 -/
+    Source: 'e04/src/field.rs', lines 73:0-80:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_add_assign.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_add_assign::{closure#1}]
-    Source: 'e04/src/field.rs', lines 85:8-85:23 -/
+    Source: 'e04/src/field.rs', lines 76:8-76:23 -/
 @[reducible]
 def field.__anodized_fn_requires_add_assign.closure_1 := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_add_assign::{closure}]
-    Source: 'e04/src/field.rs', lines 84:8-84:23 -/
+    Source: 'e04/src/field.rs', lines 75:8-75:23 -/
 @[reducible]
 def field.__anodized_fn_requires_add_assign.closure := field.FieldElement51
 
 /-- [e04::field::add_assign::{closure#1}]
-    Source: 'e04/src/field.rs', lines 82:0-89:2 -/
+    Source: 'e04/src/field.rs', lines 73:0-80:2 -/
 @[reducible]
 def field.add_assign.closure_1 := Unit
 
 /-- [e04::field::add_assign::{closure}]
-    Source: 'e04/src/field.rs', lines 82:0-89:2 -/
+    Source: 'e04/src/field.rs', lines 73:0-80:2 -/
 @[reducible]
 def field.add_assign.closure := Unit
 
 /-- [e04::field::__anodized_fn_ensures_add::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 116:17-116:35 -/
+    Source: 'e04/src/field.rs', lines 107:17-107:35 -/
 def field.__anodized_fn_ensures_add.closure.closure :=
   field.FieldElement51 × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_add::{closure}]
-    Source: 'e04/src/field.rs', lines 111:0-117:2 -/
+    Source: 'e04/src/field.rs', lines 102:0-108:2 -/
 def field.__anodized_fn_ensures_add.closure :=
   Bool × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_add::{closure#1}]
-    Source: 'e04/src/field.rs', lines 114:8-114:23 -/
+    Source: 'e04/src/field.rs', lines 105:8-105:23 -/
 @[reducible]
 def field.__anodized_fn_requires_add.closure_1 := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_add::{closure}]
-    Source: 'e04/src/field.rs', lines 113:8-113:23 -/
+    Source: 'e04/src/field.rs', lines 104:8-104:23 -/
 @[reducible]
 def field.__anodized_fn_requires_add.closure := field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}::{closure}]
-    Source: 'e04/src/field.rs', lines 478:12-478:61 -/
+    Source: 'e04/src/field.rs', lines 469:12-469:61 -/
 def field.FieldElement51.__anodized_fn_ensures_reduce.closure_2.closure :=
   field.FieldElement51 × Array Std.U64 5#usize
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#2}]
-    Source: 'e04/src/field.rs', lines 450:0-450:7 -/
+    Source: 'e04/src/field.rs', lines 441:0-441:7 -/
 def field.FieldElement51.__anodized_fn_ensures_reduce.closure_2 :=
   Bool × Array Std.U64 5#usize
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 477:12-477:31 -/
+    Source: 'e04/src/field.rs', lines 468:12-468:31 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_reduce.closure_1.closure :=
   field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure#1}]
-    Source: 'e04/src/field.rs', lines 450:0-450:7 -/
+    Source: 'e04/src/field.rs', lines 441:0-441:7 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_reduce.closure_1 := Bool
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 476:12-476:28 -/
+    Source: 'e04/src/field.rs', lines 467:12-467:28 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_reduce.closure.closure :=
   field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_reduce::{closure}]
-    Source: 'e04/src/field.rs', lines 450:0-450:7 -/
+    Source: 'e04/src/field.rs', lines 441:0-441:7 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_reduce.closure := Bool
 
 /-- [e04::field::sub::{closure}]
-    Source: 'e04/src/field.rs', lines 194:48-194:82 -/
+    Source: 'e04/src/field.rs', lines 185:48-185:82 -/
 def field.sub.closure := field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 178:8-178:54 -/
+    Source: 'e04/src/field.rs', lines 169:8-169:54 -/
 def field.__anodized_fn_ensures_sub.closure_1.closure :=
   field.FieldElement51 × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure#1}]
-    Source: 'e04/src/field.rs', lines 171:0-180:2 -/
+    Source: 'e04/src/field.rs', lines 162:0-171:2 -/
 def field.__anodized_fn_ensures_sub.closure_1 :=
   Bool × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 177:8-177:24 -/
+    Source: 'e04/src/field.rs', lines 168:8-168:24 -/
 @[reducible]
 def field.__anodized_fn_ensures_sub.closure.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_sub::{closure}]
-    Source: 'e04/src/field.rs', lines 171:0-180:2 -/
+    Source: 'e04/src/field.rs', lines 162:0-171:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_sub.closure := Bool
 
 /-- [e04::field::__anodized_fn_requires_sub::{closure#1}]
-    Source: 'e04/src/field.rs', lines 174:8-174:23 -/
+    Source: 'e04/src/field.rs', lines 165:8-165:23 -/
 @[reducible]
 def field.__anodized_fn_requires_sub.closure_1 := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_sub::{closure}]
-    Source: 'e04/src/field.rs', lines 173:8-173:23 -/
+    Source: 'e04/src/field.rs', lines 164:8-164:23 -/
 @[reducible]
 def field.__anodized_fn_requires_sub.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{closure#2}]
-    Source: 'e04/src/field.rs', lines 147:8-147:58 -/
+    Source: 'e04/src/field.rs', lines 138:8-138:58 -/
 def field.__anodized_fn_ensures_sub_assign.closure_2 :=
   field.FieldElement51 × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{closure#1}]
-    Source: 'e04/src/field.rs', lines 146:8-146:23 -/
+    Source: 'e04/src/field.rs', lines 137:8-137:23 -/
 @[reducible]
 def field.__anodized_fn_ensures_sub_assign.closure_1 := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_sub_assign::{closure}]
-    Source: 'e04/src/field.rs', lines 139:0-149:2 -/
+    Source: 'e04/src/field.rs', lines 130:0-140:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_sub_assign.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_sub_assign::{closure#1}]
-    Source: 'e04/src/field.rs', lines 142:8-142:23 -/
+    Source: 'e04/src/field.rs', lines 133:8-133:23 -/
 @[reducible]
 def field.__anodized_fn_requires_sub_assign.closure_1 := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_sub_assign::{closure}]
-    Source: 'e04/src/field.rs', lines 141:8-141:23 -/
+    Source: 'e04/src/field.rs', lines 132:8-132:23 -/
 @[reducible]
 def field.__anodized_fn_requires_sub_assign.closure := field.FieldElement51
 
 /-- [e04::field::mul::__anodized_fn_ensures_m::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 259:24-259:67 -/
+    Source: 'e04/src/field.rs', lines 250:24-250:67 -/
 def field.mul.__anodized_fn_ensures_m.closure.closure :=
   Std.U128 × Std.U64 × Std.U64
 
 /-- [e04::field::mul::__anodized_fn_ensures_m::{closure}]
-    Source: 'e04/src/field.rs', lines 259:4-259:69 -/
+    Source: 'e04/src/field.rs', lines 250:4-250:69 -/
 def field.mul.__anodized_fn_ensures_m.closure := Bool × Std.U64 × Std.U64
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 251:8-251:52 -/
+    Source: 'e04/src/field.rs', lines 242:8-242:52 -/
 def field.__anodized_fn_ensures_mul.closure_1.closure :=
   field.FieldElement51 × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure#1}]
-    Source: 'e04/src/field.rs', lines 244:0-253:2 -/
+    Source: 'e04/src/field.rs', lines 235:0-244:2 -/
 def field.__anodized_fn_ensures_mul.closure_1 :=
   Bool × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 250:8-250:24 -/
+    Source: 'e04/src/field.rs', lines 241:8-241:24 -/
 @[reducible]
 def field.__anodized_fn_ensures_mul.closure.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_mul::{closure}]
-    Source: 'e04/src/field.rs', lines 244:0-253:2 -/
+    Source: 'e04/src/field.rs', lines 235:0-244:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_mul.closure := Bool
 
 /-- [e04::field::__anodized_fn_requires_mul::{closure#1}]
-    Source: 'e04/src/field.rs', lines 247:8-247:23 -/
+    Source: 'e04/src/field.rs', lines 238:8-238:23 -/
 @[reducible]
 def field.__anodized_fn_requires_mul.closure_1 := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_mul::{closure}]
-    Source: 'e04/src/field.rs', lines 246:8-246:23 -/
+    Source: 'e04/src/field.rs', lines 237:8-237:23 -/
 @[reducible]
 def field.__anodized_fn_requires_mul.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{closure#2}]
-    Source: 'e04/src/field.rs', lines 220:8-220:56 -/
+    Source: 'e04/src/field.rs', lines 211:8-211:56 -/
 def field.__anodized_fn_ensures_mul_assign.closure_2 :=
   field.FieldElement51 × field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{closure#1}]
-    Source: 'e04/src/field.rs', lines 219:8-219:23 -/
+    Source: 'e04/src/field.rs', lines 210:8-210:23 -/
 @[reducible]
 def field.__anodized_fn_ensures_mul_assign.closure_1 := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_mul_assign::{closure}]
-    Source: 'e04/src/field.rs', lines 212:0-222:2 -/
+    Source: 'e04/src/field.rs', lines 203:0-213:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_mul_assign.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_mul_assign::{closure#1}]
-    Source: 'e04/src/field.rs', lines 215:8-215:23 -/
+    Source: 'e04/src/field.rs', lines 206:8-206:23 -/
 @[reducible]
 def field.__anodized_fn_requires_mul_assign.closure_1 := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_requires_mul_assign::{closure}]
-    Source: 'e04/src/field.rs', lines 214:8-214:23 -/
+    Source: 'e04/src/field.rs', lines 205:8-205:23 -/
 @[reducible]
 def field.__anodized_fn_requires_mul_assign.closure := field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::negate::{closure}]
-    Source: 'e04/src/field.rs', lines 468:50-468:78 -/
+    Source: 'e04/src/field.rs', lines 459:50-459:78 -/
 @[reducible]
 def field.FieldElement51.negate.closure := Array Std.U64 5#usize
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_negate::{closure#2}]
-    Source: 'e04/src/field.rs', lines 464:12-464:66 -/
+    Source: 'e04/src/field.rs', lines 455:12-455:66 -/
 def field.FieldElement51.__anodized_fn_ensures_negate.closure_2 :=
   field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_negate::{closure#1}]
-    Source: 'e04/src/field.rs', lines 463:12-463:30 -/
+    Source: 'e04/src/field.rs', lines 454:12-454:30 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_negate.closure_1 :=
   field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_negate::{closure}]
-    Source: 'e04/src/field.rs', lines 450:0-450:7 -/
+    Source: 'e04/src/field.rs', lines 441:0-441:7 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_negate.closure :=
   field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_negate::{closure}]
-    Source: 'e04/src/field.rs', lines 460:18-460:36 -/
+    Source: 'e04/src/field.rs', lines 451:18-451:36 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_requires_negate.closure :=
   field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 377:8-377:52 -/
+    Source: 'e04/src/field.rs', lines 368:8-368:52 -/
 def field.__anodized_fn_ensures_neg.closure_1.closure :=
   field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure#1}]
-    Source: 'e04/src/field.rs', lines 373:0-379:2 -/
+    Source: 'e04/src/field.rs', lines 364:0-370:2 -/
 def field.__anodized_fn_ensures_neg.closure_1 := Bool × field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 376:8-376:24 -/
+    Source: 'e04/src/field.rs', lines 367:8-367:24 -/
 @[reducible]
 def field.__anodized_fn_ensures_neg.closure.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_neg::{closure}]
-    Source: 'e04/src/field.rs', lines 373:0-379:2 -/
+    Source: 'e04/src/field.rs', lines 364:0-370:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_neg.closure := Bool
 
 /-- [e04::field::__anodized_fn_requires_neg::{closure}]
-    Source: 'e04/src/field.rs', lines 374:14-374:29 -/
+    Source: 'e04/src/field.rs', lines 365:14-365:29 -/
 @[reducible]
 def field.__anodized_fn_requires_neg.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs::{closure}]
-    Source: 'e04/src/field.rs', lines 412:0-412:34 -/
+    Source: 'e04/src/field.rs', lines 403:0-403:34 -/
 def field.__anodized_fn_ensures_from_limbs.closure :=
   Bool × Array Std.U64 5#usize
 
 /-- [e04::field::__anodized_fn_ensures_from_limbs::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 412:20-412:32 -/
+    Source: 'e04/src/field.rs', lines 403:20-403:32 -/
 def field.__anodized_fn_ensures_from_limbs.closure.closure :=
   Array Std.U64 5#usize × Array Std.U64 5#usize
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure}]
-    Source: 'e04/src/field.rs', lines 418:0-423:2 -/
+    Source: 'e04/src/field.rs', lines 409:0-414:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_zero.closure := Bool
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure#1}]
-    Source: 'e04/src/field.rs', lines 418:0-423:2 -/
+    Source: 'e04/src/field.rs', lines 409:0-414:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_zero.closure_1 := Bool
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 420:8-420:24 -/
+    Source: 'e04/src/field.rs', lines 411:8-411:24 -/
 @[reducible]
 def field.__anodized_fn_ensures_zero.closure.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_zero::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 421:8-421:33 -/
+    Source: 'e04/src/field.rs', lines 412:8-412:33 -/
 @[reducible]
 def field.__anodized_fn_ensures_zero.closure_1.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure}]
-    Source: 'e04/src/field.rs', lines 429:0-434:2 -/
+    Source: 'e04/src/field.rs', lines 420:0-425:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_one.closure := Bool
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure#1}]
-    Source: 'e04/src/field.rs', lines 429:0-434:2 -/
+    Source: 'e04/src/field.rs', lines 420:0-425:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_one.closure_1 := Bool
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 431:8-431:24 -/
+    Source: 'e04/src/field.rs', lines 422:8-422:24 -/
 @[reducible]
 def field.__anodized_fn_ensures_one.closure.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_one::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 432:8-432:33 -/
+    Source: 'e04/src/field.rs', lines 423:8-423:33 -/
 @[reducible]
 def field.__anodized_fn_ensures_one.closure_1.closure := field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure}]
-    Source: 'e04/src/field.rs', lines 440:0-445:2 -/
+    Source: 'e04/src/field.rs', lines 431:0-436:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_minus_one.closure := Bool
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure#1}]
-    Source: 'e04/src/field.rs', lines 440:0-445:2 -/
+    Source: 'e04/src/field.rs', lines 431:0-436:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_minus_one.closure_1 := Bool
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 442:8-442:24 -/
+    Source: 'e04/src/field.rs', lines 433:8-433:24 -/
 @[reducible]
 def field.__anodized_fn_ensures_minus_one.closure.closure :=
   field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_minus_one::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 443:8-443:28 -/
+    Source: 'e04/src/field.rs', lines 434:8-434:28 -/
 @[reducible]
 def field.__anodized_fn_ensures_minus_one.closure_1.closure :=
   field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_load8_at::{closure}]
-    Source: 'e04/src/field.rs', lines 565:0-571:2 -/
+    Source: 'e04/src/field.rs', lines 556:0-562:2 -/
 def field.__anodized_fn_ensures_load8_at.closure :=
   Bool × Slice Std.U8 × Std.Usize
 
 /-- [e04::field::__anodized_fn_ensures_load8_at::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 570:17-570:56 -/
+    Source: 'e04/src/field.rs', lines 561:17-561:56 -/
 def field.__anodized_fn_ensures_load8_at.closure.closure :=
   Std.U64 × Slice Std.U8 × Std.Usize
 
 /-- [e04::field::__anodized_fn_requires_load8_at::{closure#1}]
-    Source: 'e04/src/field.rs', lines 568:8-568:28 -/
+    Source: 'e04/src/field.rs', lines 559:8-559:28 -/
 def field.__anodized_fn_requires_load8_at.closure_1 :=
   Std.Usize × Slice Std.U8
 
 /-- [e04::field::__anodized_fn_requires_load8_at::{closure}]
-    Source: 'e04/src/field.rs', lines 567:8-567:24 -/
+    Source: 'e04/src/field.rs', lines 558:8-558:24 -/
 @[reducible]
 def field.__anodized_fn_requires_load8_at.closure := Slice Std.U8
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure}]
-    Source: 'e04/src/field.rs', lines 576:0-581:2 -/
+    Source: 'e04/src/field.rs', lines 567:0-572:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_from_bytes.closure := Bool
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure#1}]
-    Source: 'e04/src/field.rs', lines 576:0-581:2 -/
+    Source: 'e04/src/field.rs', lines 567:0-572:2 -/
 def field.__anodized_fn_ensures_from_bytes.closure_1 :=
   Bool × Array Std.U8 32#usize
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 578:8-578:24 -/
+    Source: 'e04/src/field.rs', lines 569:8-569:24 -/
 @[reducible]
 def field.__anodized_fn_ensures_from_bytes.closure.closure :=
   field.FieldElement51
 
 /-- [e04::field::__anodized_fn_ensures_from_bytes::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 579:8-579:61 -/
+    Source: 'e04/src/field.rs', lines 570:8-570:61 -/
 def field.__anodized_fn_ensures_from_bytes.closure_1.closure :=
   field.FieldElement51 × Array Std.U8 32#usize
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure}]
-    Source: 'e04/src/field.rs', lines 586:0-586:7 -/
+    Source: 'e04/src/field.rs', lines 577:0-577:7 -/
 def field.FieldElement51.__anodized_fn_ensures_to_bytes.closure :=
   Bool × field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure}]
-    Source: 'e04/src/field.rs', lines 586:0-586:7 -/
+    Source: 'e04/src/field.rs', lines 577:0-577:7 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_pow2k.closure := Bool
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#1}]
-    Source: 'e04/src/field.rs', lines 586:0-586:7 -/
+    Source: 'e04/src/field.rs', lines 577:0-577:7 -/
 def field.FieldElement51.__anodized_fn_ensures_pow2k.closure_1 :=
   Bool × field.FieldElement51 × Std.U32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure}]
-    Source: 'e04/src/field.rs', lines 586:0-586:7 -/
+    Source: 'e04/src/field.rs', lines 577:0-577:7 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_square.closure := Bool
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}]
-    Source: 'e04/src/field.rs', lines 586:0-586:7 -/
+    Source: 'e04/src/field.rs', lines 577:0-577:7 -/
 def field.FieldElement51.__anodized_fn_ensures_square.closure_1 :=
   Bool × field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure}]
-    Source: 'e04/src/field.rs', lines 586:0-586:7 -/
+    Source: 'e04/src/field.rs', lines 577:0-577:7 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_square2.closure := Bool
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}]
-    Source: 'e04/src/field.rs', lines 586:0-586:7 -/
+    Source: 'e04/src/field.rs', lines 577:0-577:7 -/
 def field.FieldElement51.__anodized_fn_ensures_square2.closure_1 :=
   Bool × field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::square2::{closure}]
-    Source: 'e04/src/field.rs', lines 586:0-586:7 -/
+    Source: 'e04/src/field.rs', lines 577:0-577:7 -/
 @[reducible]
 def field.FieldElement51.square2.closure := Unit
 
 /-- [e04::field::{e04::field::FieldElement51}::square2::{closure#1}]
-    Source: 'e04/src/field.rs', lines 586:0-586:7 -/
+    Source: 'e04/src/field.rs', lines 577:0-577:7 -/
 @[reducible]
 def field.FieldElement51.square2.closure_1 := Unit
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_to_bytes::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 590:24-590:62 -/
+    Source: 'e04/src/field.rs', lines 581:24-581:62 -/
 def field.FieldElement51.__anodized_fn_ensures_to_bytes.closure.closure :=
   Array Std.U8 32#usize × field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 689:12-689:28 -/
+    Source: 'e04/src/field.rs', lines 680:12-680:28 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_pow2k.closure.closure :=
   field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_pow2k::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 690:12-690:69 -/
+    Source: 'e04/src/field.rs', lines 681:12-681:69 -/
 def field.FieldElement51.__anodized_fn_ensures_pow2k.closure_1.closure :=
   field.FieldElement51 × field.FieldElement51 × Std.U32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 724:12-724:28 -/
+    Source: 'e04/src/field.rs', lines 715:12-715:28 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_square.closure.closure :=
   field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 725:12-725:62 -/
+    Source: 'e04/src/field.rs', lines 716:12-716:62 -/
 def field.FieldElement51.__anodized_fn_ensures_square.closure_1.closure :=
   field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 742:12-742:28 -/
+    Source: 'e04/src/field.rs', lines 733:12-733:28 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_ensures_square2.closure.closure :=
   field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_ensures_square2::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 743:12-743:66 -/
+    Source: 'e04/src/field.rs', lines 734:12-734:66 -/
 def field.FieldElement51.__anodized_fn_ensures_square2.closure_1.closure :=
   field.FieldElement51 × field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure#1}]
-    Source: 'e04/src/field.rs', lines 686:12-686:30 -/
+    Source: 'e04/src/field.rs', lines 677:12-677:30 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_requires_pow2k.closure_1 :=
   field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_pow2k::{closure}]
-    Source: 'e04/src/field.rs', lines 685:12-685:17 -/
+    Source: 'e04/src/field.rs', lines 676:12-676:17 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_requires_pow2k.closure := Std.U32
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square::{closure}]
-    Source: 'e04/src/field.rs', lines 722:18-722:36 -/
+    Source: 'e04/src/field.rs', lines 713:18-713:36 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_requires_square.closure :=
   field.FieldElement51
 
 /-- [e04::field::{e04::field::FieldElement51}::__anodized_fn_requires_square2::{closure}]
-    Source: 'e04/src/field.rs', lines 740:18-740:36 -/
+    Source: 'e04/src/field.rs', lines 731:18-731:36 -/
 @[reducible]
 def field.FieldElement51.__anodized_fn_requires_square2.closure :=
   field.FieldElement51
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 777:24-777:67 -/
+    Source: 'e04/src/field.rs', lines 768:24-768:67 -/
 def field.square_limbs.__anodized_fn_ensures_m.closure.closure :=
   Std.U128 × Std.U64 × Std.U64
 
 /-- [e04::field::square_limbs::__anodized_fn_ensures_m::{closure}]
-    Source: 'e04/src/field.rs', lines 777:4-777:69 -/
+    Source: 'e04/src/field.rs', lines 768:4-768:69 -/
 def field.square_limbs.__anodized_fn_ensures_m.closure :=
   Bool × Std.U64 × Std.U64
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure#1}::{closure}]
-    Source: 'e04/src/field.rs', lines 769:8-769:87 -/
+    Source: 'e04/src/field.rs', lines 760:8-760:87 -/
 def field.__anodized_fn_ensures_square_limbs.closure_1.closure :=
   Array Std.U64 5#usize × Array Std.U64 5#usize
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure#1}]
-    Source: 'e04/src/field.rs', lines 765:0-771:2 -/
+    Source: 'e04/src/field.rs', lines 756:0-762:2 -/
 def field.__anodized_fn_ensures_square_limbs.closure_1 :=
   Bool × Array Std.U64 5#usize
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure}::{closure}]
-    Source: 'e04/src/field.rs', lines 768:8-768:30 -/
+    Source: 'e04/src/field.rs', lines 759:8-759:30 -/
 @[reducible]
 def field.__anodized_fn_ensures_square_limbs.closure.closure :=
   Array Std.U64 5#usize
 
 /-- [e04::field::__anodized_fn_ensures_square_limbs::{closure}]
-    Source: 'e04/src/field.rs', lines 765:0-771:2 -/
+    Source: 'e04/src/field.rs', lines 756:0-762:2 -/
 @[reducible]
 def field.__anodized_fn_ensures_square_limbs.closure := Bool
 
 /-- [e04::field::__anodized_fn_requires_square_limbs::{closure}]
-    Source: 'e04/src/field.rs', lines 766:14-766:36 -/
+    Source: 'e04/src/field.rs', lines 757:14-757:36 -/
 @[reducible]
 def field.__anodized_fn_requires_square_limbs.closure := Array Std.U64 5#usize
 
@@ -1239,77 +1239,77 @@ def scalar.Scalar52.__anodized_fn_ensures_mul.closure_1.closure :=
   scalar.Scalar52 × scalar.Scalar52 × scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 450:12-450:28 -/
+    Source: 'e04/src/scalar.rs', lines 449:12-449:28 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_ensures_square.closure.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_square::{closure#1}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 451:12-451:67 -/
+    Source: 'e04/src/scalar.rs', lines 450:12-450:67 -/
 def scalar.Scalar52.__anodized_fn_ensures_square.closure_1.closure :=
   scalar.Scalar52 × scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 468:12-468:28 -/
+    Source: 'e04/src/scalar.rs', lines 467:12-467:28 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#1}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 469:12-469:38 -/
+    Source: 'e04/src/scalar.rs', lines 468:12-468:38 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_1.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_mul::{closure#2}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 470:12-470:95 -/
+    Source: 'e04/src/scalar.rs', lines 469:12-469:95 -/
 def scalar.Scalar52.__anodized_fn_ensures_montgomery_mul.closure_2.closure :=
   scalar.Scalar52 × scalar.Scalar52 × scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 485:12-485:28 -/
+    Source: 'e04/src/scalar.rs', lines 484:12-484:28 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#1}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 486:12-486:38 -/
+    Source: 'e04/src/scalar.rs', lines 485:12-485:38 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_1.closure
   :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_montgomery_square::{closure#2}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 487:12-488:61 -/
+    Source: 'e04/src/scalar.rs', lines 486:12-487:61 -/
 def scalar.Scalar52.__anodized_fn_ensures_montgomery_square.closure_2.closure
   :=
   scalar.Scalar52 × scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 500:12-500:28 -/
+    Source: 'e04/src/scalar.rs', lines 499:12-499:28 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_as_montgomery::{closure#1}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 501:12-501:70 -/
+    Source: 'e04/src/scalar.rs', lines 500:12-500:70 -/
 def scalar.Scalar52.__anodized_fn_ensures_as_montgomery.closure_1.closure :=
   scalar.Scalar52 × scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 514:12-514:28 -/
+    Source: 'e04/src/scalar.rs', lines 513:12-513:28 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#1}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 515:12-515:38 -/
+    Source: 'e04/src/scalar.rs', lines 514:12-514:38 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_1.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_ensures_from_montgomery::{closure#2}::{closure}]
-    Source: 'e04/src/scalar.rs', lines 516:12-516:87 -/
+    Source: 'e04/src/scalar.rs', lines 515:12-515:87 -/
 def scalar.Scalar52.__anodized_fn_ensures_from_montgomery.closure_2.closure :=
   scalar.Scalar52 × scalar.Scalar52
 
@@ -1422,52 +1422,52 @@ def scalar.Scalar52.__anodized_fn_requires_mul.closure_1 := scalar.Scalar52
 def scalar.Scalar52.__anodized_fn_requires_mul.closure := scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure#1}]
-    Source: 'e04/src/scalar.rs', lines 447:12-447:71 -/
+    Source: 'e04/src/scalar.rs', lines 446:12-446:71 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_requires_square.closure_1 := scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_square::{closure}]
-    Source: 'e04/src/scalar.rs', lines 446:12-446:30 -/
+    Source: 'e04/src/scalar.rs', lines 445:12-445:30 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_requires_square.closure := scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#2}]
-    Source: 'e04/src/scalar.rs', lines 465:12-465:65 -/
+    Source: 'e04/src/scalar.rs', lines 464:12-464:65 -/
 def scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_2 :=
   scalar.Scalar52 × scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure#1}]
-    Source: 'e04/src/scalar.rs', lines 464:12-464:27 -/
+    Source: 'e04/src/scalar.rs', lines 463:12-463:27 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure_1 :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_mul::{closure}]
-    Source: 'e04/src/scalar.rs', lines 463:12-463:27 -/
+    Source: 'e04/src/scalar.rs', lines 462:12-462:27 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_requires_montgomery_mul.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure#1}]
-    Source: 'e04/src/scalar.rs', lines 482:12-482:71 -/
+    Source: 'e04/src/scalar.rs', lines 481:12-481:71 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure_1 :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_montgomery_square::{closure}]
-    Source: 'e04/src/scalar.rs', lines 481:12-481:30 -/
+    Source: 'e04/src/scalar.rs', lines 480:12-480:30 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_requires_montgomery_square.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_as_montgomery::{closure}]
-    Source: 'e04/src/scalar.rs', lines 498:18-498:36 -/
+    Source: 'e04/src/scalar.rs', lines 497:18-497:36 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_requires_as_montgomery.closure :=
   scalar.Scalar52
 
 /-- [e04::scalar::{e04::scalar::Scalar52}::__anodized_fn_requires_from_montgomery::{closure}]
-    Source: 'e04/src/scalar.rs', lines 512:18-512:36 -/
+    Source: 'e04/src/scalar.rs', lines 511:18-511:36 -/
 @[reducible]
 def scalar.Scalar52.__anodized_fn_requires_from_montgomery.closure :=
   scalar.Scalar52

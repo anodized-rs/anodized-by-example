@@ -129,30 +129,6 @@ theorem asNat_eq_sum_blocks {ty : UScalarTy} {n : Usize} (bits w m : ℕ) (a : A
     rw [← Nat.mul_assoc, ← Nat.pow_add]
     ring_nf
 
-/-- Limbs of `8 * bits` bits, each made of the next 8 digits of `b` (and zero limbs above), have the
-value of `b`. -/
-theorem asNat_limbs_eq {tyL tyB : UScalarTy} {n m : Usize} (bits k : ℕ)
-    (L : Array (UScalar tyL) n) (b : Array (UScalar tyB) m) (hm : m.val = 8 * k) (hk : k ≤ n.val)
-    (hL : ∀ i < n.val, L[i]!.val < 2 ^ (8 * bits))
-    (hLb : ∀ i < k, ∀ j : ℕ, j < 8 → L[i]!.val / 2 ^ (bits * j) % 2 ^ bits = b[8 * i + j]!.val)
-    (hz : ∀ i, k ≤ i → i < n.val → L[i]!.val = 0) :
-    L.asNat (8 * bits) = b.asNat bits := by
-  rw [asNat_eq_sum_blocks bits 8 k b (by rw [hm]), asNat_eq_sum,
-    ← Finset.sum_range_add_sum_Ico _ hk]
-  have h0 : ∑ i ∈ Finset.Ico k n.val, 2 ^ (8 * bits * i) * L[i]!.val = 0 :=
-    Finset.sum_eq_zero fun i hi => by
-      rw [Finset.mem_Ico] at hi
-      rw [hz i hi.1 hi.2, Nat.mul_zero]
-  rw [h0, Nat.add_zero, Nat.mul_comm 8 bits]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  have hi' := Finset.mem_range.mp hi
-  refine congrArg (2 ^ (bits * 8 * i) * ·) ?_
-  have hsum := Nat.sum_digits_eq_mod (2 ^ bits) 8 L[i]!.val
-  rw [← pow_mul, Nat.mod_eq_of_lt (by rw [Nat.mul_comm]; exact hL i (hi'.trans_le hk))] at hsum
-  rw [← hsum]
-  refine Finset.sum_congr rfl fun j hj => ?_
-  rw [← pow_mul, hLb i hi' j (Finset.mem_range.mp hj)]
-
 /-! ## Bounds and digits -/
 
 /-- An array with digits below `2 ^ bits` represents a number below `2 ^ (bits * n)`. -/
@@ -161,33 +137,6 @@ theorem asNat_lt {ty : UScalarTy} {n : Usize} (bits : ℕ) (a : Array (UScalar t
     a.asNat bits < 2 ^ (bits * n.val) := by
   rw [asNat_eq_sum]
   exact Nat.sum_pow_mul_lt bits n.val (fun j => a[j]!.val) h
-
-/-- The value modulo `2 ^ (bits * m)` of an array with digits below `2 ^ bits` is given by its first
-`m` digits. -/
-theorem asNat_mod_pow_eq_sum {ty : UScalarTy} {n : Usize} (bits m : ℕ) (a : Array (UScalar ty) n)
-    (hmn : m ≤ n.val) (ha : ∀ j < n.val, a[j]!.val < 2 ^ bits) :
-    a.asNat bits % 2 ^ (bits * m) = ∑ j ∈ Finset.range m, 2 ^ (bits * j) * a[j]!.val := by
-  have hdvd : 2 ^ (bits * m) ∣ ∑ j ∈ Finset.Ico m n.val, 2 ^ (bits * j) * a[j]!.val :=
-    Finset.dvd_sum fun j hj => Dvd.dvd.mul_right
-      (Nat.pow_dvd_pow 2 (Nat.mul_le_mul_left _ (Finset.mem_Ico.mp hj).1)) _
-  obtain ⟨c, hc⟩ := hdvd
-  have hlt := Nat.sum_pow_mul_lt bits m (fun j => a[j]!.val) fun j hj => ha j (by omega)
-  rw [asNat_eq_sum, ← Finset.sum_range_add_sum_Ico _ hmn, hc, Nat.add_mul_mod_self_left,
-    Nat.mod_eq_of_lt hlt]
-
-/-- Modulo any `m` dividing the radix `2^bits`, the value of a nonempty array is that of its first
-digit (e.g. the parity of a byte string is the parity of its first byte). -/
-theorem asNat_mod_of_dvd {ty : UScalarTy} {n : Usize} (bits : ℕ) {m : ℕ} (hm : m ∣ 2 ^ bits)
-    (a : Array (UScalar ty) n) (hn : 0 < n.val) : a.asNat bits % m = a[0]!.val % m := by
-  have h : a.val.length = n.val := by simp
-  simp only [Array.asNat_def, Array.getElem!_Nat_eq]
-  generalize a.val = l at h ⊢
-  match l, h with
-  | [], h => simp at h; scalar_tac
-  | x :: l, _ =>
-    obtain ⟨k, hk⟩ := hm
-    simp only [List.map_cons, Nat.ofDigits_cons, List.getElem!_cons_zero]
-    rw [hk, Nat.mul_assoc, Nat.add_mul_mod_self_left]
 
 /-- Digit `j` of an array whose digits are below `2 ^ bits`. -/
 theorem asNat_div_pow_mod {ty : UScalarTy} {n : Usize} (bits : ℕ) (a : Array (UScalar ty) n)
@@ -208,18 +157,6 @@ theorem asNat_div_pow_mod {ty : UScalarTy} {n : Usize} (bits : ℕ) (a : Array (
   · rw [List.getElem?_eq_none (Nat.not_lt.mp hj), Option.map_none, Option.getD_none,
       Option.getD_none, UScalar.default_val]
     rfl
-
-/-- The last digit of an array whose digits are below `2 ^ bits` is its value divided by
-`2 ^ (bits * (n - 1))`. -/
-theorem getElem!_last_eq_asNat_div {ty : UScalarTy} {n : Usize} (bits : ℕ)
-    (a : Array (UScalar ty) n) (ha : ∀ i < n.val, a[i]!.val < 2 ^ bits) (hn : 0 < n.val) :
-    a[n.val - 1]!.val = a.asNat bits / 2 ^ (bits * (n.val - 1)) := by
-  have hpow : bits * (n.val - 1) + bits = bits * n.val := by
-    rw [← Nat.mul_succ, Nat.succ_eq_add_one, Nat.sub_add_cancel hn]
-  rw [← asNat_div_pow_mod bits a ha (n.val - 1), Nat.mod_eq_of_lt]
-  apply Nat.div_lt_of_lt_mul
-  rw [← Nat.pow_add, hpow]
-  exact asNat_lt bits a ha
 
 /-- An array of `n`-bit scalars is determined by its value in radix `2 ^ n`. -/
 theorem eq_of_asNat_eq {ty : UScalarTy} {n : Usize} {a b : Array (UScalar ty) n}
@@ -276,19 +213,5 @@ theorem asNat_set_add {ty : UScalarTy} {n : Usize} (bits : ℕ) (a : Array (USca
       rw [Array.getElem!_Nat_set_ne _ _ _ _ (Ne.symm (Finset.ne_of_mem_erase hj))]
   rw [hrest]
   ring
-
-/-- An array that is the concatenation of two byte arrays `b ++ c`: `b` holds its value modulo
-`2 ^ (8 |b|)`, `c` the quotient. -/
-theorem asNat_append_eq {n m k : Usize} (a : Array U8 n) (b : Array U8 m) (c : Array U8 k)
-    (h : a.val = b.val ++ c.val) :
-    b.asNat 8 = a.asNat 8 % 2 ^ (8 * m.val) ∧ c.asNat 8 = a.asNat 8 / 2 ^ (8 * m.val) := by
-  have hb := asNat_lt 8 b (fun i _ => (b[i]!).hBounds)
-  have hsplit : a.asNat 8 = b.asNat 8 + 2 ^ (8 * m.val) * c.asNat 8 := by
-    rw [asNat_def, asNat_def, asNat_def, h, List.map_append, Nat.ofDigits_append, List.length_map,
-      Array.length_eq, ← pow_mul]
-  have hpos : 0 < 2 ^ (8 * m.val) := Nat.two_pow_pos _
-  refine ⟨?_, ?_⟩
-  · rw [hsplit, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hb]
-  · rw [hsplit, Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hb, zero_add]
 
 end Aeneas.Std.Array

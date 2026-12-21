@@ -99,11 +99,6 @@ private theorem conditional_add_l_loop_spec (self : Scalar52) (condition : Bool)
       exact hsum
   · exact ⟨rfl, by simp, by simp, hself, by simp, fun _ _ _ => rfl, by simp⟩
 
-/-- A number below `M` that differs from `x` by a multiple of `M` is `x % M`. -/
-private theorem eq_mod_of_add_mul_eq {r q x M : ℕ} (hr : r < M) (h : r + M * q = x) :
-    r = x % M := by
-  rw [← h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
-
 open Anodized e04
 
 theorem _root_.fn_pre_implies_post_scalar_Scalar52_conditional_add_l
@@ -148,18 +143,20 @@ theorem conditional_add_l_spec (self : Scalar52) (condition : Bool)
       (condition = false → r.asNat = self.asNat) ∧
       (condition = true → r.asNat = (self.asNat + L) % montgomeryRadix) ∧
       r.LimbsLt 52 ⦄ := by
-  unfold conditional_add_l
-  step as ⟨two_pow_52, htwo_pow_52⟩
-  step as ⟨mask, hmask⟩
-  have hmask' : mask.val = 2 ^ 52 - 1 := by scalar_tac
-  step with conditional_add_l_loop_spec as ⟨c, r, hsum, _, hr⟩
-  have_contract order := fn_pre_implies_post_constants_order
-  rw [order.2] at hsum
-  have hr_lt := Scalar52.asNat_lt r hr
-  have hself_lt := Scalar52.asNat_lt self hself
+  have_contract add := fn_pre_implies_post_scalar_Scalar52_conditional_add_l self condition
+  step with add hself as ⟨carry, r, post⟩
+  split at post
+  case isFalse => simp at post
+  rename_i hr
+  apply of_requires_ok post
+  step*
+  simp only [*, decide_eq_true_eq, ← Int.natCast_mul, ← Int.natCast_add, Int.ofNat_inj]
+  intro hsum
+  have hmod := congrArg (· % montgomeryRadix) hsum
+  rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (Scalar52.asNat_lt r hr)] at hmod
+  rw [hmod, UScalar.cast_fromBool_val_eq]
   refine ⟨fun h => ?_, fun h => ?_, hr⟩
-  · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_right (by decide), zero_mul, add_zero,
-      Nat.mod_eq_of_lt hself_lt]
-  · rw [eq_mod_of_add_mul_eq hr_lt hsum, h, ite_eq_left rfl, one_mul]
+  · rw [h, Bool.toNat_false, zero_mul, add_zero, Nat.mod_eq_of_lt (Scalar52.asNat_lt self hself)]
+  · rw [h, Bool.toNat_true, one_mul]
 
 end e04.scalar.Scalar52

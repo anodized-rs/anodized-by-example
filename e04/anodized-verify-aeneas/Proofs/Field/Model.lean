@@ -11,11 +11,9 @@ open Aeneas Aeneas.Std
 
 namespace curve25519
 @[expose] def p : Nat := 2 ^ 255 - 19
-theorem p_def : p = 2 ^ 255 - 19 := rfl
 theorem p_add_nineteen : p + 19 = 2 ^ 255 := by decide
 theorem p_eq_numeral :
     p = 57896044618658097711785492504343953926634992332820282019728792003956564819949 := by decide
-theorem p_pos : 0 < p := by decide
 end curve25519
 
 namespace e04

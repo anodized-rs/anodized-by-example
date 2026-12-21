@@ -51,15 +51,6 @@ pub(crate) fn sixteen_p() -> [u64; 5] {
 /// In the 64-bit implementation, a `FieldElement` is represented in
 /// radix \\(2\^{51}\\) as five `u64`s; the coefficients are allowed to
 /// grow up to \\(2\^{54}\\) between reductions modulo \\(p\\).
-///
-/// # Note
-///
-/// The `curve25519_dalek::field` module provides a type alias
-/// `curve25519_dalek::field::FieldElement` to either `FieldElement51`
-/// or `FieldElement2625`.
-///
-/// The backend-specific type `FieldElement51` should not be used
-/// outside of the `curve25519_dalek::field` module.
 #[derive(Copy, Clone)]
 pub struct FieldElement51(pub(crate) [u64; 5]);
 

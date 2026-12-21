@@ -440,7 +440,6 @@ impl Scalar52 {
 
     /// Compute `a^2` (mod l)
     #[inline(never)]
-    #[allow(dead_code)] // XXX we don't expose square() via the Scalar API
     #[spec(
         requires: [
             limbs_lt(self, 52),
