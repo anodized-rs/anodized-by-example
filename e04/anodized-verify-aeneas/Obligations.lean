@@ -42,6 +42,7 @@ recall fn_pre_implies_post_field_mul_m :
  anodized_logic.arithmetic.nat,
  I32.Insts.Anodized_logicArithmeticIntOperand.as_int,
  I32.Insts.CoreOpsArithMulintint.mul,
+ U128.Insts.Anodized_logicArithmeticIntOperand.as_int,
  U32.Insts.Anodized_logicArithmeticNatOperand.as_nat,
  U64.Insts.CoreOpsArithMulintint.mul,
  anodized_logic.arithmetic.int_methods.int.pow,

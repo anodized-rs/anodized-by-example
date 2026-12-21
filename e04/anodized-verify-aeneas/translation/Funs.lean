@@ -69,6 +69,15 @@ def I32.Insts.Anodized_logicArithmeticIntOperand :
   as_int := I32.Insts.Anodized_logicArithmeticIntOperand.as_int
 }
 
+/-- Trait implementation: [anodized_logic::arithmetic::int_compat::{impl anodized_logic::arithmetic::IntOperand for u128}]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 35:8-35:31; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 75:0-77:1
+    Name pattern: [anodized_logic::arithmetic::IntOperand<u128>] -/
+@[reducible, rust_trait_impl "anodized_logic::arithmetic::IntOperand<u128>"]
+def U128.Insts.Anodized_logicArithmeticIntOperand :
+  anodized_logic.arithmetic.IntOperand Std.U128 := {
+  as_int := U128.Insts.Anodized_logicArithmeticIntOperand.as_int
+}
+
 /-- Trait implementation: [anodized_logic::arithmetic::nat_compat::{impl anodized_logic::arithmetic::NatOperand for u32}]
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/nat_compat.rs', lines 59:8-59:31; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/nat_compat.rs', lines 65:0-65:53
     Name pattern: [anodized_logic::arithmetic::NatOperand<u32>] -/
@@ -118,12 +127,9 @@ def constants.l : Result anodized_logic.arithmetic.int := do
   let i1 ←
     anodized_logic.arithmetic.int_methods.int.pow
       U32.Insts.Anodized_logicArithmeticNatOperand i 252#u32
-  let i2 ←
-    anodized_logic.arithmetic.int.Insts.CoreConvertFromU128.from
-      27742317777372353535851937790883648493#u128
   anodized_logic.arithmetic.int.Insts.CoreOpsArithAddRint.add
-    anodized_logic.arithmetic.int.Insts.Anodized_logicArithmeticIntOperand i1
-    i2
+    U128.Insts.Anodized_logicArithmeticIntOperand i1
+    27742317777372353535851937790883648493#u128
 
 /-- [e04::constants::L]
     Source: 'e04/src/constants.rs', lines 25:0-31:3

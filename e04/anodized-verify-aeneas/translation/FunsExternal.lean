@@ -44,6 +44,17 @@ axiom I32.Insts.Anodized_logicArithmeticIntOperand.as_int
   Std.I32 → Result (alloc.borrow.Cow anodized_logic.arithmetic.int
     anodized_logic.arithmetic.int)
 
+/-- [anodized_logic::arithmetic::int_compat::{impl anodized_logic::arithmetic::IntOperand for u128}::as_int]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 36:12-36:44; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 75:0-77:1
+    Name pattern: [anodized_logic::arithmetic::int_compat::{anodized_logic::arithmetic::IntOperand<u128>}::as_int]
+    Visibility: public -/
+@[rust_fun
+  "anodized_logic::arithmetic::int_compat::{anodized_logic::arithmetic::IntOperand<u128>}::as_int"]
+axiom U128.Insts.Anodized_logicArithmeticIntOperand.as_int
+  :
+  Std.U128 → Result (alloc.borrow.Cow anodized_logic.arithmetic.int
+    anodized_logic.arithmetic.int)
+
 /-- [anodized_logic::arithmetic::int_compat::{impl core::convert::From<i32> for anodized_logic::arithmetic::int}::from]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 40:12-40:39; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anodized-logic-0.11.0/src/arithmetic/int_compat.rs', lines 75:0-77:1
     Name pattern: [anodized_logic::arithmetic::int_compat::{core::convert::From<anodized_logic::arithmetic::int, i32>}::from]

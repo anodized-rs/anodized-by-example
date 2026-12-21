@@ -13,19 +13,26 @@ open anodized_logic.arithmetic (int)
 -- Aeneas uses one namespace per translation, so Anodized's trait implementations
 -- and spec helpers appear under `e04` even though they come from dependencies.
 -- See https://github.com/AeneasVerif/aeneas/issues/1581 for separate crate translation.
+open e04.anodized_logic.arithmetic (IntOperand)
 open e04.anodized_logic.arithmetic.int.Insts renaming
   Anodized_logicArithmeticIntOperand → intOperand,
   CoreCmpPartialEqint → intEq,
   CoreCmpPartialOrdint → intOrd
 open e04.I32.Insts renaming Anodized_logicArithmeticIntOperand → i32Operand
+open e04.U128.Insts renaming Anodized_logicArithmeticIntOperand → u128Operand
+
+/-- The integer value returned by an extracted operand's `as_int` method. -/
+class ModelsIntOperand (equivInt : int ≃ Int) {R : Type} (op : IntOperand R)
+    (value : outParam (R → Int)) : Prop where
+  asInt_spec (x : R) :
+    op.as_int x ⦃ v => equivInt (match v with | .Borrowed i | .Owned i => i) = value x ⦄
 
 /-- The laws relating the extracted Anodized operations to Lean integers. -/
 structure AnodizedIntModel where
   equivInt : int ≃ Int
-  asInt_spec (x : int) :
-    intOperand.as_int x = ok (.Borrowed x)
-  asIntI32_spec (x : Std.I32) :
-    i32Operand.as_int x = ok (.Owned (equivInt.symm x.val))
+  int_spec : ModelsIntOperand equivInt intOperand equivInt
+  i32_spec : ModelsIntOperand equivInt i32Operand (fun x => x.val)
+  u128_spec : ModelsIntOperand equivInt u128Operand (fun x => x.val)
   clone_spec (x : int) :
     int.Insts.CoreCloneClone.clone x = ok x
   fromI32_spec (x : Std.I32) :
@@ -40,16 +47,21 @@ structure AnodizedIntModel where
     int.Insts.CoreCmpPartialEqint.eq x y ⦃ b => b = decide (equivInt x = equivInt y) ⦄
   partial_cmp_spec (x y : int) :
     int.Insts.CoreCmpPartialOrdint.partial_cmp x y = ok (some (compare (equivInt x) (equivInt y)))
-  add_spec (x y : int) :
-    int.Insts.CoreOpsArithAddRint.add intOperand x y ⦃ z => equivInt z = equivInt x + equivInt y ⦄
-  addI32_spec (x : int) (y : Std.I32) :
-    int.Insts.CoreOpsArithAddRint.add i32Operand x y ⦃ z => equivInt z = equivInt x + y.val ⦄
-  subI32_spec (x : int) (y : Std.I32) :
-    int.Insts.CoreOpsArithSubRint.sub i32Operand x y ⦃ z => equivInt z = equivInt x - y.val ⦄
-  mul_spec (x y : int) :
-    int.Insts.CoreOpsArithMulRint.mul intOperand x y ⦃ z => equivInt z = equivInt x * equivInt y ⦄
-  mulAssignI32_spec (x : int) (y : Std.I32) :
-    int.Insts.CoreOpsArithMulAssign.mul_assign i32Operand x y ⦃ z => equivInt z = equivInt x * y.val ⦄
+  add_spec {R : Type} (op : IntOperand R) {value : R → Int}
+      [ModelsIntOperand equivInt op value] (x : int) (y : R) :
+    int.Insts.CoreOpsArithAddRint.add op x y ⦃ z => equivInt z = equivInt x + value y ⦄
+  sub_spec {R : Type} (op : IntOperand R) {value : R → Int}
+      [ModelsIntOperand equivInt op value] (x : int) (y : R) :
+    int.Insts.CoreOpsArithSubRint.sub op x y ⦃ z => equivInt z = equivInt x - value y ⦄
+  mul_spec {R : Type} (op : IntOperand R) {value : R → Int}
+      [ModelsIntOperand equivInt op value] (x : int) (y : R) :
+    int.Insts.CoreOpsArithMulRint.mul op x y ⦃ z => equivInt z = equivInt x * value y ⦄
+  mulAssign_spec {R : Type} (op : IntOperand R) {value : R → Int}
+      [ModelsIntOperand equivInt op value] (x : int) (y : R) :
+    int.Insts.CoreOpsArithMulAssign.mul_assign op x y ⦃ z => equivInt z = equivInt x * value y ⦄
+  rem_spec {R : Type} (op : IntOperand R) {value : R → Int}
+      [ModelsIntOperand equivInt op value] (x : int) (y : R) (h : value y ≠ 0) :
+    int.Insts.CoreOpsArithRemRint.rem op x y ⦃ z => equivInt z = Int.tmod (equivInt x) (value y) ⦄
   i32Mul_spec (x : Std.I32) (y : int) :
     I32.Insts.CoreOpsArithMulintint.mul x y ⦃ z => equivInt z = x.val * equivInt y ⦄
   u64Mul_spec (x : Std.U64) (y : int) :
@@ -57,8 +69,6 @@ structure AnodizedIntModel where
   pow_spec (x : int) (k : Std.U32) :
     anodized_logic.arithmetic.int_methods.int.pow e04.U32.Insts.Anodized_logicArithmeticNatOperand x k
       ⦃ z => equivInt z = equivInt x ^ k.val ⦄
-  rem_spec (x y : int) (h : equivInt y ≠ 0) :
-    int.Insts.CoreOpsArithRemRint.rem intOperand x y ⦃ z => equivInt z = Int.tmod (equivInt x) (equivInt y) ⦄
 
 /-- Trusted interpretation of the external declarations. -/
 axiom Anodized.logic : AnodizedIntModel
@@ -68,6 +78,10 @@ noncomputable abbrev anodized_logic.arithmetic.int.toInt (x : int) : Int :=
 
 namespace Anodized
 
+instance : ModelsIntOperand logic.equivInt intOperand logic.equivInt := logic.int_spec
+instance : ModelsIntOperand logic.equivInt i32Operand (fun x => x.val) := logic.i32_spec
+instance : ModelsIntOperand logic.equivInt u128Operand (fun x => x.val) := logic.u128_spec
+
 -- Register the model's laws with Aeneas.
 @[step_simps] abbrev int_clone_step := logic.clone_spec
 @[step] abbrev int_from_i32_step := logic.fromI32_spec
@@ -75,15 +89,14 @@ namespace Anodized
 @[step] abbrev int_from_u64_step := logic.fromU64_spec
 @[step] abbrev int_from_u128_step := logic.fromU128_spec
 @[step] abbrev int_eq_int_step := logic.eq_spec
-@[step] abbrev int_add_int_step := logic.add_spec
-@[step] abbrev int_add_i32_step := logic.addI32_spec
-@[step] abbrev int_sub_i32_step := logic.subI32_spec
-@[step] abbrev int_mul_int_step := logic.mul_spec
-@[step] abbrev int_mul_assign_i32_step := logic.mulAssignI32_spec
+@[step] abbrev int_add_step := @logic.add_spec
+@[step] abbrev int_sub_step := @logic.sub_spec
+@[step] abbrev int_mul_step := @logic.mul_spec
+@[step] abbrev int_mul_assign_step := @logic.mulAssign_spec
+@[step] abbrev int_rem_step := @logic.rem_spec
 @[step] abbrev i32_mul_int_step := logic.i32Mul_spec
 @[step] abbrev u64_mul_int_step := logic.u64Mul_spec
 @[step] abbrev int_pow_u32_step := logic.pow_spec
-@[step] abbrev int_rem_int_step := logic.rem_spec
 
 -- Derive the comparison rules from Rust's default trait methods.
 @[step] theorem int_ne_int_step (x y : int) :

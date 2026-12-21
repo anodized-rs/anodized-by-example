@@ -18,7 +18,7 @@ use anodized::{arithmetic::int, spec};
 
 /// The scalar order represented by [`L`], as an unbounded integer for specs.
 pub fn l() -> int {
-    int::from(2).pow(252_u32) + int::from(27742317777372353535851937790883648493_u128)
+    int::from(2).pow(252_u32) + 27742317777372353535851937790883648493_u128
 }
 
 /// `L` is the order of base point, i.e. 2^252 + 27742317777372353535851937790883648493
