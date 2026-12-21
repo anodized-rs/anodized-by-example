@@ -1,7 +1,7 @@
 module
-public import Proofs.Model
-public import Proofs.Helpers.Array
-public import Proofs.Helpers.Bitwise
+public import translation.Funs
+public import Proofs.Shared.Array
+public import Proofs.Shared.Bitwise
 public section
 
 /-! # Opt-in `step` specs

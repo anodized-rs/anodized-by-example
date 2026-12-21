@@ -1,12 +1,9 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Helpers.AsNat
-public import Proofs.Helpers.Limbs
-public import Proofs.Helpers.StepSpecs
+public import Proofs.Contracts
+public import Proofs.Shared.StepSpecs
 public import Mathlib.Tactic.ReduceModChar
-public import Proofs.Helpers.Array
-public import Proofs.Helpers.Bitwise
+public import Proofs.Shared.Array
+public import Proofs.Shared.Bitwise
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

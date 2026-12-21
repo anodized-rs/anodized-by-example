@@ -1,8 +1,34 @@
 module
-public import Proofs.Model
 public import Proofs.Scalar.Model
-public import Proofs.Helpers.Radix
 public section
+
+/-! The group order in radix `2^52` and the Montgomery constants modulo the group order. -/
+
+namespace curve25519
+
+/-- `L` in radix `2^52`, the representation of dalek's `Scalar52`. -/
+theorem L_eq_limbs :
+    L = 671914833335277 + 2 ^ 52 * 3916664325105025 + 2 ^ 104 * 1367801 + 2 ^ 156 * 0
+      + 2 ^ 208 * 17592186044416 := by
+  rw [L_eq_numeral]
+  decide
+
+theorem L_mod_two_pow_52 : L % 2 ^ 52 = 671914833335277 := by rw [L_eq_numeral]; decide
+
+/-- The Montgomery radix `2^260` modulo `L`. -/
+theorem two_pow_260_mod_L :
+    2 ^ 260 % L =
+      7237005577332262213973186563042994233755083008372585100823854863819240236781 := by
+  rw [L_eq_numeral]
+  decide +kernel
+
+theorem two_pow_520_mod_L :
+    2 ^ 520 % L =
+      4185850391763183796333492317919282507600454137915443218209456916606550724923 := by
+  rw [L_eq_numeral]
+  decide +kernel
+
+end curve25519
 
 /-! # Facts about the Montgomery radix `R = 2^260` modulo `L` -/
 
@@ -37,3 +63,22 @@ theorem scalar.montgomeryRadix_sq_mod_L :
   rw [scalar.montgomeryRadix_def, ← pow_mul, curve25519.two_pow_520_mod_L]
 
 end e04
+
+open curve25519
+
+namespace e04.scalar
+
+/-- Multiplication by the Montgomery radix can be cancelled modulo `L`. -/
+theorem mod_L_of_mul_montgomeryRadix {x y : ℕ}
+    (h : x * montgomeryRadix % L = y * montgomeryRadix % L) : x % L = y % L :=
+  Nat.ModEq.cancel_right_of_coprime montgomeryRadix_coprime_L.symm h
+
+/-- A Montgomery product with `RR = R^2 mod L` multiplies by `R` modulo `L`. -/
+theorem mod_L_of_mul_montgomeryRadix_eq_mul_RR {r x : ℕ}
+    (h : r * montgomeryRadix % L = x * (montgomeryRadix ^ 2 % L) % L) :
+    r % L = x * montgomeryRadix % L := by
+  rw [← Nat.mod_mod (x * montgomeryRadix) L]
+  apply mod_L_of_mul_montgomeryRadix
+  rw [h, Nat.mul_mod_mod, Nat.mod_mul_mod, Nat.mul_assoc, ← Nat.pow_two]
+
+end e04.scalar

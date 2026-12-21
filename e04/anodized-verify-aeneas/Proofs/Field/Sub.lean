@@ -1,9 +1,7 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Reduce
-public import Proofs.SixteenP
-public import Proofs.Helpers.AsNat
+public import Proofs.Contracts
+public import Proofs.Field.Reduce
+public import Proofs.Field.Constants
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

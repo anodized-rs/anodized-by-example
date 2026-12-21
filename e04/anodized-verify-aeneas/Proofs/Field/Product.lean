@@ -1,8 +1,7 @@
 module
-public import Proofs.Model
+public import Proofs.Field.Model
 import Mathlib.Data.ZMod.Basic
-import Proofs.Helpers.AsNat
-import Proofs.Helpers.StepSpecs
+import Proofs.Shared.StepSpecs
 public section
 
 /-! # Lemmas for the multiplication and squaring of `FieldElement51`

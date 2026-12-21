@@ -1,5 +1,5 @@
 module
-public import Proofs.Model
+public import translation.Funs
 public import Aeneas.Std.RangeIter
 public section
 

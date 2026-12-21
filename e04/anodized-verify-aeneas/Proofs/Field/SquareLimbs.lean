@@ -1,7 +1,6 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Helpers.FieldMul
-import Proofs.Helpers.Limbs
+public import Proofs.Contracts
+public import Proofs.Field.Product
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

@@ -1,12 +1,10 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
+public import Proofs.Contracts
 import Aeneas.Tactic.Solver.ScalarTac.Init
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.ReduceModChar
-import Proofs.Reduce
-import Proofs.Helpers.Limbs
-import Proofs.Helpers.StepSpecs
+import Proofs.Field.Reduce
+import Proofs.Shared.StepSpecs
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

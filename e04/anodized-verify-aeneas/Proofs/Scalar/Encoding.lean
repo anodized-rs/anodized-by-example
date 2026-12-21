@@ -1,31 +1,19 @@
 module
-public import Proofs.Model
 public import Proofs.Scalar.Model
-public import Proofs.Helpers.Limbs
-public import Proofs.Helpers.Array
-public import Proofs.Helpers.AsNat
-public import Proofs.Helpers.Bitwise
-public import Proofs.Helpers.Montgomery
+public import Proofs.Shared.Array
+public import Proofs.Shared.Bitwise
 public section
 
-/-! # Lemmas shared by the proofs of `backend/serial/u64/scalar.rs`
+/-- A byte shifted by fewer than 8 bytes fits in 64 bits. -/
+theorem Nat.byte_mul_two_pow_lt {x k : ℕ} (hx : x < 2 ^ 8) (hk : k < 8) :
+    x * 2 ^ (8 * k) < 2 ^ 64 :=
+  calc x * 2 ^ (8 * k) < 2 ^ 8 * 2 ^ (8 * k) := Nat.mul_lt_mul_of_pos_right hx (by positivity)
+    _ = 2 ^ (8 * (k + 1)) := by ring
+    _ ≤ 2 ^ 64 := Nat.pow_le_pow_right (by norm_num) (by omega)
 
-Five 52-bit limbs stay below the Montgomery radix `R = montgomeryRadix` (`Scalar52.asNat_lt`).
-Modulo `L`, `R` can be cancelled (`mod_L_of_mul_montgomeryRadix`), and a Montgomery product with
-`RR = R^2 mod L` multiplies by `R` (`mod_L_of_mul_montgomeryRadix_eq_mul_RR`). Five limbs
-written over a `Scalar52` give its value (`Scalar52.asNat_set_five`) and its limb bounds
-(`Scalar52.getElem!_set_five_lt`). `from_bytes` and `from_bytes_wide` cut their first limbs from
-64-bit words alike (`limb1_of_words`, `limb2_of_words`, `limb3_of_words`). -/
-
-open Aeneas Aeneas.Std curve25519
+open Aeneas Aeneas.Std
 
 namespace e04.scalar
-
-/-- Five limbs below `2 ^ 52` represent a number below the Montgomery radix. -/
-theorem Scalar52.asNat_lt (a : Scalar52) (h : a.LimbsLt 52) :
-    a.asNat < montgomeryRadix :=
-  a.asNat_def ▸ (Array.asNat_lt 52 a h).trans_eq
-    ((congrArg (2 ^ ·) (show 52 * (5#usize).val = 260 from rfl)).trans montgomeryRadix_def.symm)
 
 /-- Limb 1 of the 52-bit limbs cut from 64-bit words: word 0 without its low 52 bits, and the
 low 40 bits of word 1. -/
@@ -47,19 +35,6 @@ theorem limb3_of_words (w2 w3 : U64) :
     (w2.val >>> 28 ||| w3.val <<< 36 % U64.size) % 2 ^ 52
       = w2.val / 2 ^ 28 + 2 ^ 36 * (w3.val % 2 ^ 16) :=
   Nat.shiftRight_or_shiftLeft_mod _ (UScalar.hBounds _) (U64.two_pow_dvd_size (by norm_num))
-
-/-- Multiplication by the Montgomery radix can be cancelled modulo `L`. -/
-theorem mod_L_of_mul_montgomeryRadix {x y : ℕ}
-    (h : x * montgomeryRadix % L = y * montgomeryRadix % L) : x % L = y % L :=
-  Nat.ModEq.cancel_right_of_coprime montgomeryRadix_coprime_L.symm h
-
-/-- A Montgomery product with `RR = R^2 mod L` multiplies by `R` modulo `L`. -/
-theorem mod_L_of_mul_montgomeryRadix_eq_mul_RR {r x : ℕ}
-    (h : r * montgomeryRadix % L = x * (montgomeryRadix ^ 2 % L) % L) :
-    r % L = x * montgomeryRadix % L := by
-  rw [← Nat.mod_mod (x * montgomeryRadix) L]
-  apply mod_L_of_mul_montgomeryRadix
-  rw [h, Nat.mul_mod_mod, Nat.mod_mul_mod, Nat.mul_assoc, ← Nat.pow_two]
 
 /-- The value of five limbs written over a `Scalar52`. -/
 theorem Scalar52.asNat_set_five {r : Scalar52} (a : Scalar52) (x0 x1 x2 x3 x4 : U64)

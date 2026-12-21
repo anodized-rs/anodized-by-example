@@ -1,13 +1,10 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
+public import Proofs.Contracts
 public import Mathlib.Tactic.LinearCombination
-import Proofs.Helpers.Limbs
-import Proofs.Helpers.AsNat
-import Proofs.Helpers.StepSpecs
+import Proofs.Shared.StepSpecs
 import Aeneas.Tactic.Solver.ScalarTac.Init
-import Proofs.Helpers.Array
-import Proofs.Helpers.Bitwise
+import Proofs.Shared.Array
+import Proofs.Shared.Bitwise
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

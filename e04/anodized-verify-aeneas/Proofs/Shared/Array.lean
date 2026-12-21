@@ -1,5 +1,5 @@
 module
-public import Proofs.Model
+public import translation.Funs
 public import Aeneas.Std.Array.ArraySlice
 public import Aeneas.Std.Scalar.Notations
 import Aeneas.Tactic.Step.StepStar
@@ -7,7 +7,7 @@ public section
 
 /-! # Lemmas about Aeneas arrays and slices
 
-Reads and updates described with `getElem!` (opt-in `step` specs, see `Proofs.Helpers.StepSpecs`),
+Reads and updates described with `getElem!` (opt-in `step` specs, see `Proofs.Shared.StepSpecs`),
 the entries of array literals and of `Array.repeat`, rebuilding an array from its entries, and
 properties of the entries carried through `set`. -/
 

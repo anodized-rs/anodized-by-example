@@ -1,10 +1,21 @@
 module
-public import Proofs.Model
-public import Proofs.Scalar.Model
+public import Proofs.Contracts
 public section
 
-open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
-open e04.scalar (Scalar52)
+open Aeneas Std Result e04 Anodized
+
+theorem fn_pre_implies_post_field_mul_m (x y) :
+    contract field.mul.m x y := by
+  intro _
+  unfold field.mul.m
+  step*
+  check_contract
+
+theorem fn_pre_implies_post_field_square_limbs_m (x y) : contract field.square_limbs.m x y :=
+  fn_pre_implies_post_field_mul_m x y
+
+theorem fn_pre_implies_post_scalar_m (x y) : contract scalar.m x y :=
+  fn_pre_implies_post_field_mul_m x y
 
 namespace e04.scalar
 

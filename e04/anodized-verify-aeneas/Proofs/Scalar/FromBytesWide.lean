@@ -1,17 +1,13 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Scalar.Model
+public import Proofs.Contracts
 public import Mathlib.Tactic.LinearCombination
-public import Proofs.Constants.R
-public import Proofs.Constants.RR
+public import Proofs.Constants
 public import Proofs.Scalar.Add
-public import Proofs.Scalar.IndexMut
-public import Proofs.Helpers.Scalar52
+public import Proofs.Scalar.Index
+public import Proofs.Scalar.Montgomery
 public import Proofs.Scalar.MontgomeryMul
-public import Proofs.Helpers.AsNat
-public import Proofs.Helpers.Bytes
-public import Proofs.Helpers.StepSpecs
+public import Proofs.Scalar.Encoding
+public import Proofs.Shared.StepSpecs
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

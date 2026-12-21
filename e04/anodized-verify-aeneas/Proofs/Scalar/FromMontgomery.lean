@@ -1,13 +1,8 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Scalar.Model
+public import Proofs.Contracts
 public import Mathlib.Tactic.ReduceModChar
-public import Proofs.Helpers.Limbs
-public import Proofs.Helpers.StepSpecs
-public import Proofs.Helpers.Scalar52
+public import Proofs.Shared.StepSpecs
 public import Proofs.Scalar.MontgomeryReduce
-public import Proofs.Helpers.AsNat
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

@@ -1,9 +1,7 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Scalar.Model
-public import Proofs.Constants.RR
-public import Proofs.Helpers.Scalar52
+public import Proofs.Contracts
+public import Proofs.Constants
+public import Proofs.Scalar.Montgomery
 public import Proofs.Scalar.MontgomeryMul
 public section
 

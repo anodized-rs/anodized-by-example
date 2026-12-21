@@ -1,13 +1,10 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Scalar.Model
-public import Proofs.Constants.RR
-public import Proofs.Helpers.Scalar52
+public import Proofs.Contracts
+public import Proofs.Constants
+public import Proofs.Scalar.Montgomery
 public import Proofs.Scalar.MontgomeryReduce
 public import Proofs.Scalar.MulInternal
 public import Proofs.Scalar.SquareInternal
-public import Proofs.Helpers.Montgomery
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

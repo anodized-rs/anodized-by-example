@@ -1,8 +1,7 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Helpers.StepSpecs
-public import Proofs.Helpers.Array
+public import Proofs.Contracts
+public import Proofs.Shared.StepSpecs
+public import Proofs.Shared.Array
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

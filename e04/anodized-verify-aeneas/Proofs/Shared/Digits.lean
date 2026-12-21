@@ -1,16 +1,30 @@
 module
-public import Proofs.Model
+public import translation.Funs
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Mathlib.Tactic.LinearCombination
 public import Aeneas.Std.Scalar.Notations
 import Aeneas.Tactic.Step.Step
 public section
+
+/-! Arithmetic representations adapted from the reference fork's
+`ForHumans/Specs/Representation/Array` module.
+See e04/LICENSE for the upstream BSD-3-Clause license.
+-/
+
+open Aeneas Aeneas.Std
+
+@[expose] def Aeneas.Std.Array.asNat {ty : UScalarTy} {n : Usize} (bits : ℕ) (a : Array (UScalar ty) n) : ℕ :=
+  Nat.ofDigits (2 ^ bits) (a.val.map (·.val))
+
+theorem Aeneas.Std.Array.asNat_def {ty : UScalarTy} {n : Usize}
+    (bits : Nat) (a : Array (UScalar ty) n) :
+    a.asNat bits = Nat.ofDigits (2 ^ bits) (a.val.map (·.val)) := rfl
 
 /-! # Lemmas about `Array.asNat`
 
 The value of an array as little-endian digits in radix `2 ^ bits`: as a sum (`asNat_eq_sum`),
 unfolded for five and nine digits, its bounds, its digits, its injectivity, and how it changes
 when a digit is set. -/
-
-open Aeneas Aeneas.Std
 
 /-! ## Digits of natural numbers -/
 

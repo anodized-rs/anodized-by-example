@@ -1,22 +1,13 @@
 module
-public import translation.Funs
-public import Mathlib.Data.Nat.Digits.Lemmas
-public import Mathlib.Tactic.LinearCombination
+public import Proofs.Shared.Digits
 public section
 
-/-! Arithmetic representations adapted from the reference fork's
-`ForHumans/Specs/Representation/{Array,FieldElement51}` modules.
+/-! Field representation adapted from the reference fork's
+`ForHumans/Specs/Representation/FieldElement51` module.
 See e04/LICENSE for the upstream BSD-3-Clause license.
 -/
 
 open Aeneas Aeneas.Std
-
-@[expose] def Aeneas.Std.Array.asNat {ty : UScalarTy} {n : Usize} (bits : ℕ) (a : Array (UScalar ty) n) : ℕ :=
-  Nat.ofDigits (2 ^ bits) (a.val.map (·.val))
-
-theorem Aeneas.Std.Array.asNat_def {ty : UScalarTy} {n : Usize}
-    (bits : Nat) (a : Array (UScalar ty) n) :
-    a.asNat bits = Nat.ofDigits (2 ^ bits) (a.val.map (·.val)) := rfl
 
 namespace curve25519
 @[expose] def p : Nat := 2 ^ 255 - 19
@@ -35,4 +26,11 @@ abbrev field.FieldElement51.LimbsLt (n : Nat) (a : field.FieldElement51) : Prop 
 theorem field.FieldElement51.asNat_def (a : field.FieldElement51) :
     a.asNat = Array.asNat 51 a := rfl
 attribute [scalar_tac_simps] field.FieldElement51.LimbsLt
+
+/-- The value of a `FieldElement51` from its five limbs. -/
+theorem field.FieldElement51.asNat_eq (a : field.FieldElement51) :
+    a.asNat = a[0]!.val + 2 ^ 51 * a[1]!.val + 2 ^ 102 * a[2]!.val + 2 ^ 153 * a[3]!.val
+      + 2 ^ 204 * a[4]!.val := by
+  simp only [field.FieldElement51.asNat_def, Array.asNat_five]
+
 end e04

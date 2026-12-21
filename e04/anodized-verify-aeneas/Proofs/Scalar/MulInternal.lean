@@ -1,12 +1,9 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Scalar.Model
+public import Proofs.Contracts
 public import Mathlib.Tactic.IntervalCases
-public import Proofs.Scalar.M
-public import Proofs.Helpers.AsNat
-public import Proofs.Helpers.StepSpecs
-public import Proofs.Helpers.Array
+public import Proofs.Shared.LimbMul
+public import Proofs.Shared.StepSpecs
+public import Proofs.Shared.Array
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519

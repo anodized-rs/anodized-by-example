@@ -1,19 +1,15 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Scalar.Model
+public import Proofs.Contracts
 public import Mathlib.Tactic.LinearCombination
-public import Proofs.Constants.L
-public import Proofs.Scalar.M
+public import Proofs.Constants
+public import Proofs.Shared.LimbMul
 public import Proofs.Scalar.Sub
-public import Proofs.Helpers.Limbs
-public import Proofs.Helpers.StepSpecs
+public import Proofs.Shared.StepSpecs
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.ReduceModChar
-public import Proofs.Helpers.Array
-public import Proofs.Helpers.AsNat
-public import Proofs.Helpers.Bitwise
-public import Proofs.Helpers.Radix
+public import Proofs.Shared.Array
+public import Proofs.Shared.Bitwise
+public import Proofs.Scalar.Montgomery
 public section
 
 open Aeneas Aeneas.Std Result Aeneas.Std.WP curve25519
@@ -274,3 +270,13 @@ theorem _root_.fn_pre_implies_post_scalar_Scalar52_montgomery_reduce (limbs) :
   exact ⟨hrlimbs, hrL, reduce_mod hT hr⟩
 
 end e04.scalar.Scalar52
+
+open e04 Anodized
+
+theorem fn_pre_implies_post_scalar_Scalar52_montgomery_reduce_part1 (sum) :
+    contract scalar.Scalar52.montgomery_reduce.part1 sum := by
+  intro h
+  have hsum : sum.val + 2 ^ 104 ≤ 2 ^ 128 := by read_contract h
+  step with scalar.Scalar52.montgomery_reduce.part1_lt_spec as ⟨result, hcarry, hword, _⟩
+  obtain ⟨carry, word⟩ := result
+  check_contract

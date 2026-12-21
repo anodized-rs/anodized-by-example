@@ -1,7 +1,5 @@
 module
-public import Proofs.SpecModels
-public import Proofs.Model
-public import Proofs.Scalar.Model
+public import Proofs.Contracts
 public import Proofs.Scalar.MontgomeryReduce
 public import Proofs.Scalar.MulInternal
 public section
