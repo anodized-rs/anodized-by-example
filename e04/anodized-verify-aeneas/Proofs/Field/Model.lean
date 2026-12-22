@@ -1,0 +1,34 @@
+module
+public import Proofs.Shared.Digits
+public section
+
+/-! Field representation adapted from the reference fork's
+`ForHumans/Specs/Representation/FieldElement51` module.
+See e04/LICENSE for the upstream BSD-3-Clause license.
+-/
+
+open Aeneas Aeneas.Std
+
+namespace curve25519
+@[expose] def p : Nat := 2 ^ 255 - 19
+theorem p_add_nineteen : p + 19 = 2 ^ 255 := by decide
+theorem p_eq_numeral :
+    p = 57896044618658097711785492504343953926634992332820282019728792003956564819949 := by decide
+end curve25519
+
+namespace e04
+@[expose] def field.FieldElement51.asNat (a : field.FieldElement51) : Nat := Array.asNat 51 a
+abbrev field.FieldElement51.LimbsLt (n : Nat) (a : field.FieldElement51) : Prop :=
+  ∀ i < 5, a[i]!.val < 2 ^ n
+
+theorem field.FieldElement51.asNat_def (a : field.FieldElement51) :
+    a.asNat = Array.asNat 51 a := rfl
+attribute [scalar_tac_simps] field.FieldElement51.LimbsLt
+
+/-- The value of a `FieldElement51` from its five limbs. -/
+theorem field.FieldElement51.asNat_eq (a : field.FieldElement51) :
+    a.asNat = a[0]!.val + 2 ^ 51 * a[1]!.val + 2 ^ 102 * a[2]!.val + 2 ^ 153 * a[3]!.val
+      + 2 ^ 204 * a[4]!.val := by
+  simp only [field.FieldElement51.asNat_def, Array.asNat_five]
+
+end e04
